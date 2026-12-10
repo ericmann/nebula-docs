@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share a document</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5E5A}a:hover{color:#0A4442}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; min-height: 100vh; background: #EEF0EC; color: #1B2420; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #D5DAD3">
+<a href="Editor.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600">Back to document</a>
+<span style="color: #55605A">Q1 2027 operating plan</span>
+</header>
+<main style="box-sizing: border-box; width: 100%; max-width: 920px; margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: 'Source Serif 4', serif; font-size: 30px; font-weight: 600">Share "Q1 2027 operating plan"</h1>
+<section aria-label="General access" style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Everyone at Tidewater Supply Co.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="general" style="font-size: 12px; color: #55605A">Members who are not listed below</label>
+<select id="general" style="min-height: 44px; min-width: 260px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit">
+<option>No access</option><option selected>Can view</option><option>Can comment</option><option>Can edit</option>
+</select>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0F5E5A; color: #FFFFFF; font: inherit; font-weight: 600">Save</button>
+</div>
+<div style="font-size: 13px; color: #55605A">Guests never get access this way. A guest sees a document only when you add them by name.</div>
+</section>
+<section aria-label="People with access" style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">People with access</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="font-size: 12px; color: #55605A">
+<th scope="col" style="padding: 8px 12px 8px 0; font-weight: 500; border-bottom: 1px solid #D5DAD3">Person</th>
+<th scope="col" style="padding: 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Role on this document</th>
+<th scope="col" style="padding: 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Comes from</th>
+<th scope="col" style="padding: 8px 0 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Change</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="5">
+<tr>
+<td style="padding: 12px 12px 12px 0; border-bottom: 1px solid #E6EAE4"><strong>{{p.name}}</strong><div style="font-size: 12px; color: #55605A">{{p.org}}</div></td>
+<td style="padding: 12px; border-bottom: 1px solid #E6EAE4"><span style="display: inline-block; padding: 2px 10px; border-radius: 999px; background: #E3ECE8; color: #17443F; font-size: 12px; font-weight: 600">{{p.role}}</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #E6EAE4; color: #55605A">{{p.from}}</td>
+<td style="padding: 12px 0 12px 12px; border-bottom: 1px solid #E6EAE4">
+<sc-if value="{{p.editable}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<select aria-label="{{p.selectLabel}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit"><option>Viewer</option><option>Commenter</option><option>Editor</option></select>
+<button type="button" aria-label="{{p.removeLabel}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #8F1D17; font: inherit">Remove</button>
+</div>
+</sc-if>
+<sc-if value="{{p.locked}}" hint-placeholder-val="{{ false }}"><span style="color: #55605A">{{p.note}}</span></sc-if>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="border-top: 1px solid #E6EAE4; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px">
+<label for="who" style="font-size: 12px; color: #55605A">Add a person</label>
+<select id="who" style="min-height: 44px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit">
+<option>Choose a member or guest</option><option>Aiko Tanabe (member)</option><option>Luis Ferreira (member)</option><option>Wren Tolliver (guest)</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="as" style="font-size: 12px; color: #55605A">Role</label>
+<select id="as" style="min-height: 44px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit"><option>Viewer</option><option selected>Commenter</option><option>Editor</option></select>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0F5E5A; color: #FFFFFF; font: inherit; font-weight: 600">Add</button>
+</div>
+<div style="font-size: 13px; color: #55605A">Someone not in the list has to join first. Send them the join link from Admin; an admin approves them as a member or a guest.</div>
+</section>
+<section aria-label="Ownership" style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Ownership</h2>
+<div>You own this document. Only the owner can share it, move it to the trash, or delete it.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="newowner" style="font-size: 12px; color: #55605A">Transfer to</label>
+<select id="newowner" style="min-height: 44px; min-width: 260px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit"><option>Choose a member</option><option>Ines Halloran</option><option>Tomas Varga</option></select>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">Transfer ownership</button>
+</div>
+<div style="font-size: 13px; color: #55605A">Every change on this page is recorded in the audit log with your name and the time.</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+const rows = [
+{ name: 'You (Maya Lindqvist)', org: 'Admin', role: 'Owner', from: 'Created the document', editable: false, note: 'Owner' },
+{ name: 'Ines Halloran', org: 'Member', role: 'Editor', from: 'Added by you, Dec 2', editable: true },
+{ name: 'Dev Okafor', org: 'Member', role: 'Commenter', from: 'Added by you, Dec 6', editable: true },
+{ name: 'Renee Marsh', org: 'Member', role: 'Commenter', from: 'Folder "Planning / 2027"', editable: false, note: 'Change it on the folder' },
+{ name: 'Priya Raman', org: 'Guest', role: 'Viewer', from: 'Added by you, Dec 8', editable: true }
+];
+return { people: rows.map((r) => ({ ...r, locked: !r.editable, selectLabel: 'Role for ' + r.name, removeLabel: 'Remove ' + r.name })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Version history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5E5A}a:hover{color:#0A4442}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column; min-height: 100vh; background: #EEF0EC; color: #1B2420; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<header style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #D5DAD3">
+<a href="Editor.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600">Back to document</a>
+<span style="color: #55605A">Q1 2027 operating plan</span>
+</header>
+<main style="box-sizing: border-box; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: 'Source Serif 4', serif; font-size: 30px; font-weight: 600">Version history</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-label="Versions" style="flex: 1 1 360px; background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Versions</h2>
+<sc-for list="{{versions}}" as="v" hint-placeholder-count="8">
+<a href="History.dc.html" aria-current="{{v.current}}" style="{{v.style}}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between">
+<strong>{{v.label}}</strong>
+<span style="padding: 2px 10px; border-radius: 999px; background: #E3ECE8; color: #17443F; font-size: 12px; font-weight: 600">{{v.kind}}</span>
+</div>
+<div style="font-size: 12px; color: #55605A">{{v.when}} · {{v.who}} · {{v.words}}</div>
+</a>
+</sc-for>
+<div style="margin-top: 12px; font-size: 12px; color: #55605A">Automatic versions are saved at most every 10 minutes while someone is editing, and whenever a different person saves. The newest 200 are kept. Named versions are kept until you delete them.</div>
+</section>
+<section aria-label="Selected version" style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div>
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Version 31: "Sent to leadership"</h2>
+<div style="font-size: 12px; color: #55605A">Dec 4, 9:15 AM · named by you · 2,106 words</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">Make a copy</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0F5E5A; color: #FFFFFF; font: inherit; font-weight: 600">Restore this version</button>
+</div>
+</div>
+<div style="background: #FFF4D1; border: 1px solid #E2C773; border-radius: 8px; padding: 12px 16px">Restoring keeps everything. The current text is saved as its own version first, so you can come back to it.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 260px">
+<label for="vname" style="font-size: 12px; color: #55605A">Name</label>
+<input id="vname" type="text" value="Sent to leadership" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #AEB8B0; border-radius: 8px; font: inherit">
+</div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">Rename</button>
+</div>
+</div>
+<article aria-label="Read-only preview of version 31" style="box-sizing: border-box; background: #FFFFFF; border: 1px solid #D5DAD3; padding: 48px 56px; font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.6">
+<div style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600; color: #55605A; margin-bottom: 16px">Read-only preview</div>
+<div style="font-size: 30px; font-weight: 600; line-height: 1.2">Q1 2027 operating plan</div>
+<h2 style="margin: 20px 0 8px; font-size: 22px; font-weight: 600">1. Where we are</h2>
+<p style="margin: 0 0 16px">Peak season closed with order volume up on last year and checkout errors at their lowest rate since we started measuring. The gains came from work that finished in October.</p>
+<h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 600">2. Priorities for the quarter</h2>
+<p style="margin: 0">We will hold checkout reliability where it is and spend the quarter on supplier intake, which is now the slowest step between a signed contract and a first shipment.</p>
+</article>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const base = 'display: block; padding: 12px; border-radius: 8px; text-decoration: none; color: #1B2420; ';
+const rows = [
+['Current version (42)', 'Current', 'Today, 2:14 PM', 'you', '2,418 words', false],
+['Version 41', 'Automatic', 'Today, 1:52 PM', 'you', '2,390 words', false],
+['Version 38', 'Automatic', 'Yesterday, 4:40 PM', 'Ines Halloran', '2,301 words', false],
+['Before restore', 'Before restore', 'Dec 6, 10:03 AM', 'you', '2,290 words', false],
+['Sent to leadership', 'Named', 'Dec 4, 9:15 AM', 'you', '2,106 words', true],
+['Version 22', 'Automatic', 'Dec 3, 3:28 PM', 'you', '1,874 words', false],
+['First full draft', 'Named', 'Dec 2, 5:10 PM', 'you', '1,640 words', false],
+['Imported from plan-v3.docx', 'Import', 'Dec 1, 8:47 AM', 'you', '1,212 words', false]
+];
+return { versions: rows.map((r) => ({ label: r[0], kind: r[1], when: r[2], who: r[3], words: r[4], current: r[5] ? 'true' : 'false', style: base + (r[5] ? 'background: #E3ECE8; border: 1px solid #0F5E5A' : 'border: 1px solid transparent') })) };
+}
+}
+</script>
+</body>
+</html>

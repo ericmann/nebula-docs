@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0F5E5A}a:hover{color:#0A4442}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #EEF0EC; color: #1B2420; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 1.45">
+<nav aria-label="Main" style="flex: 1 1 220px; box-sizing: border-box; padding: 24px 16px; background: #1B2420; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: 'Source Serif 4', serif; font-size: 22px; font-weight: 600; color: #FFFFFF; padding: 0 12px">Nebula Docs</div>
+<div style="font-size: 12px; color: #B9C4BD; padding: 0 12px 16px">Tidewater Supply Co.</div>
+<a href="Main.dc.html" style="padding: 10px 12px; border-radius: 6px; color: #D6DED9; text-decoration: none">Home</a>
+<a href="Main.dc.html" style="padding: 10px 12px; border-radius: 6px; color: #D6DED9; text-decoration: none">Shared with me</a>
+<a href="Main.dc.html" style="padding: 10px 12px; border-radius: 6px; color: #D6DED9; text-decoration: none">Starred</a>
+<a href="Main.dc.html" style="padding: 10px 12px; border-radius: 6px; color: #D6DED9; text-decoration: none">Trash</a>
+<a href="Admin.dc.html" aria-current="page" style="margin-top: 16px; padding: 10px 12px; border-radius: 6px; background: #2F3D36; color: #FFFFFF; font-weight: 600; text-decoration: none">Admin</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: 'Source Serif 4', serif; font-size: 30px; font-weight: 600">Admin</h1>
+<section aria-label="Counts" style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{counts}}" as="c" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 16px 20px; flex: 1 1 180px">
+<div style="font-size: 12px; color: #55605A">{{c.label}}</div>
+<div style="font-family: 'Source Serif 4', serif; font-size: 26px; font-weight: 600">{{c.value}}</div>
+<div style="font-size: 12px; color: #55605A">{{c.note}}</div>
+</div>
+</sc-for>
+</section>
+<section aria-label="People" style="background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">People</h2>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">Copy join link</button>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 680px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="font-size: 12px; color: #55605A">
+<th scope="col" style="padding: 8px 12px 8px 0; font-weight: 500; border-bottom: 1px solid #D5DAD3">Name</th>
+<th scope="col" style="padding: 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Role</th>
+<th scope="col" style="padding: 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Status</th>
+<th scope="col" style="padding: 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Owns</th>
+<th scope="col" style="padding: 8px 0 8px 12px; font-weight: 500; border-bottom: 1px solid #D5DAD3">Action</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="6">
+<tr>
+<td style="padding: 12px 12px 12px 0; border-bottom: 1px solid #E6EAE4"><strong>{{p.name}}</strong></td>
+<td style="padding: 12px; border-bottom: 1px solid #E6EAE4">
+<select aria-label="{{p.roleLabel}}" style="min-height: 44px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit"><option>{{p.role}}</option></select>
+</td>
+<td style="padding: 12px; border-bottom: 1px solid #E6EAE4"><span style="{{p.pill}}">{{p.status}}</span></td>
+<td style="padding: 12px; border-bottom: 1px solid #E6EAE4; color: #55605A">{{p.owns}}</td>
+<td style="padding: 12px 0 12px 12px; border-bottom: 1px solid #E6EAE4"><button type="button" aria-label="{{p.actionLabel}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">{{p.action}}</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div style="font-size: 13px; color: #55605A">A member sees documents shared with everyone. A guest sees only documents shared with them by name. Sign-in carries no email address, so people join with the code and you approve them here.</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-label="Organization settings" style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Organization</h2>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="code" style="font-size: 12px; color: #55605A">Join code (16 characters or more)</label>
+<input id="code" type="text" value="tidewater-docs-2027-q1" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #AEB8B0; border-radius: 8px; font: inherit">
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<label for="default" style="font-size: 12px; color: #55605A">New documents start as</label>
+<select id="default" style="min-height: 44px; padding: 0 10px; border: 1px solid #AEB8B0; border-radius: 8px; background: #FFFFFF; font: inherit"><option selected>Private to the owner</option><option>Everyone can view</option><option>Everyone can comment</option></select>
+</div>
+<button type="button" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 8px; border: 0; background: #0F5E5A; color: #FFFFFF; font: inherit; font-weight: 600">Save</button>
+</section>
+<section aria-label="Document recovery" style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #D5DAD3; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Document recovery</h2>
+<div style="color: #55605A">Admins see titles and owners, never the text. Transferring or restoring a document is recorded in the audit log.</div>
+<sc-for list="{{recover}}" as="r" hint-placeholder-count="3">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid #E6EAE4">
+<div><strong>{{r.title}}</strong><div style="font-size: 12px; color: #55605A">{{r.detail}}</div></div>
+<button type="button" aria-label="{{r.label}}" style="min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid #AEB8B0; background: #FFFFFF; color: #1B2420; font: inherit">{{r.action}}</button>
+</div>
+</sc-for>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1230}}'>
+class Component extends DCLogic {
+renderVals() {
+const pill = 'display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; ';
+const tone = { Active: 'background: #DDF3EC; color: #0A5C47', Pending: 'background: #FFF3D6; color: #7A4700', Deactivated: 'background: #E6EAE4; color: #3D4A43' };
+const rows = [
+['Maya Lindqvist (you)', 'Admin', 'Active', '18 documents', 'Deactivate'],
+['Ines Halloran', 'Member', 'Active', '9 documents', 'Deactivate'],
+['Dev Okafor', 'Member', 'Active', '11 documents', 'Deactivate'],
+['Priya Raman', 'Guest', 'Active', 'None', 'Deactivate'],
+['Wren Tolliver', 'Guest', 'Pending', 'None', 'Approve'],
+['Luis Ferreira', 'Member', 'Deactivated', '4 documents', 'Reactivate']
+];
+return {
+counts: [
+{ label: 'People', value: '14', note: '11 members, 2 guests, 1 pending' },
+{ label: 'Documents', value: '42', note: '3 in the trash' },
+{ label: 'Storage', value: '38 MB', note: 'Text 6 MB, images 32 MB' },
+{ label: 'Saves, last 7 days', value: '1,204', note: '2 conflicts, 0 failed' }
+],
+people: rows.map((r) => ({ name: r[0], role: r[1], status: r[2], owns: r[3], action: r[4], pill: pill + tone[r[2]], roleLabel: 'Role for ' + r[0], actionLabel: r[4] + ' ' + r[0] })),
+recover: [
+{ title: 'Returns carrier contract notes', detail: 'Owner: Luis Ferreira (deactivated) · last edited Nov 12', action: 'Transfer ownership', label: 'Transfer ownership of Returns carrier contract notes' },
+{ title: 'Holiday shipping cutoffs', detail: 'In the trash, deleted by Dev Okafor on Dec 5 · 26 days left', action: 'Restore', label: 'Restore Holiday shipping cutoffs' },
+{ title: 'Vendor scorecard template', detail: 'Owner: Luis Ferreira (deactivated) · last edited Oct 30', action: 'Transfer ownership', label: 'Transfer ownership of Vendor scorecard template' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
