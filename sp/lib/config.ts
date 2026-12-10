@@ -1,6 +1,88 @@
-// Every tunable lives here (docs/SPEC.md section 5). The starter holds only the product label; Phase 0 adds the rest.
+// Every tunable lives here (docs/SPEC.md section 5, rule 9). No tunable's number is written anywhere else.
+// This file imports nothing: client/ and video/ import it too.
 export const config = {
   labels: {
     product: "Nebula Docs",
+  },
+  body: {
+    maxBytes: 2000000, // ⚠️ ASSUMPTION, tuned after S2
+    chunkChars: 48000,
+    schemaVersion: 1,
+  },
+  save: {
+    idleMs: 2000,
+    minIntervalMs: 5000,
+    retryMs: [2000, 5000, 15000],
+  },
+  lock: {
+    heartbeatMs: 30000, // ⚠️ ASSUMPTION
+    ttlMs: 120000, // ⚠️ ASSUMPTION
+  },
+  snapshot: {
+    minIntervalMs: 600000, // ⚠️ ASSUMPTION
+    keepAuto: 200, // ⚠️ ASSUMPTION
+  },
+  trash: {
+    keepDays: 30,
+  },
+  image: {
+    maxBytes: 5000000, // ⚠️ ASSUMPTION, tuned after S3
+    types: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+  },
+  limits: {
+    titleMax: 191,
+    commentMax: 4000, // ⚠️ ASSUMPTION
+    quoteMax: 500, // ⚠️ ASSUMPTION
+    headerMax: 120,
+    openThreadsMax: 200,
+    pageSize: 50,
+  },
+  folder: {
+    maxDepth: 8,
+  },
+  page: {
+    dpi: 96,
+    marginMinMil: 250,
+    textMinMil: 2000,
+    gapPx: 16,
+  },
+  paging: {
+    debounceMs: 60, // ⚠️ ASSUMPTION
+    budgetMs: 150, // ⚠️ ASSUMPTION
+  },
+  zoom: {
+    steps: [50, 75, 90, 100, 125, 150, 200],
+  },
+  fonts: {
+    document: ["Source Serif 4", "Geist", "Geist Mono"],
+    sizesPt: [9, 10, 11, 12, 14, 18, 26],
+  },
+  join: {
+    codeMinLength: 16,
+  },
+  rate: {
+    write: "30/min",
+    save: "30/min",
+  },
+  notify: {
+    email: {
+      enabled: false,
+    },
+  },
+  admin: {
+    countDays: 7,
+  },
+  orgDefaults: {
+    generalAccess: "none" as const,
+  },
+  docDefaults: {
+    paper: "letter" as const,
+    orientation: "portrait" as const,
+    marginMil: 1000,
+    footerKind: "number_center" as const,
+    firstPageDifferent: true,
+    bodyFont: "Source Serif 4",
+    bodySizePt: 11,
+    lineHeight: 1.5,
   },
 };
