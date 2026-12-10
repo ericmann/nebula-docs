@@ -6,7 +6,7 @@ Started: 2026-12-10T16:47:38.850Z
 ## Tasks
 
 - [x] P0-01 Preflight: verify the operator's provisioning
-- [ ] P0-02 Core foundations: config, types, errors
+- [x] P0-02 Core foundations: config, types, errors
 - [ ] P0-03 Clocks, client skeleton and the client build
 - [ ] P0-04 Editor harness skeleton
 - [ ] P0-05 Static rule tests
@@ -226,3 +226,10 @@ Versions: node v24.11.1, npm 11.21.3, sf 0.15.1, Playwright 1.65.2, Chromium cac
 ELEVENLABS_API_KEY not set; hyperframes not installed; marginalia docs absent; sextant-video present.
 Session: exit 0, signedIn true, Space returns 404 (nothing published).
 Recorded in docs/flight-env.md.
+
+### P0-02 — e800386
+
+config.ts: every SPEC 5 key plus fonts.sizesPt, admin.countDays, orgDefaults.generalAccess, docDefaults (paper, orientation, marginMil, footerKind, firstPageDifferent, bodyFont, bodySizePt, lineHeight). Imports nothing; starter labels.product kept. Literal defaults typed `as const`.
+types.ts: OrgRole, MemberStatus, DocRole, GrantRole, Access, Actor, DocFacts, Caps.
+errors.ts: Forbidden/NotFound/Invalid/Conflict extend Error with readonly kind (class name) and code (digest recipe: forbidden, not_found, invalid_input; Conflict.code is the conflict code). new Invalid(codes, message?) copies codes; new Conflict(code, detail|null, message?). Also exports type ConflictDetail.
+Tests: tests/lib/config.test.ts (4 named + product), tests/lib/errors.test.ts (3).
