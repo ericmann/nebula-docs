@@ -1,0 +1,11 @@
+/* Starter stylesheet. The shells and tokens of docs/mock/README.md arrive in Phase 1. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #16181d;
+}
+.main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}

@@ -1,0 +1,27 @@
+{
+  "name": "nebula-docs",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint sp/lib client tests --max-warnings 0 --no-error-on-unmatched-pattern",
+    "test": "vitest",
+    "check": "sf check",
+    "preflight": "node tools/check-starter.mjs",
+    "space:publish": "node tools/sf.mjs publish --no-open --json",
+    "space:status": "node tools/sf.mjs versions list --json",
+    "space:logs": "node tools/sf.mjs logs runtime --limit 100 --json",
+    "space:session": "node tools/session.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "playwright": "^1.65.2",
+    "spacefast": "^0.15.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}
