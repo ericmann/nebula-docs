@@ -5,7 +5,7 @@ Started: 2026-12-10T16:47:38.850Z
 
 ## Tasks
 
-- [~] P0-01 Preflight: verify the operator's provisioning
+- [x] P0-01 Preflight: verify the operator's provisioning
 - [ ] P0-02 Core foundations: config, types, errors
 - [ ] P0-03 Clocks, client skeleton and the client build
 - [ ] P0-04 Editor harness skeleton
@@ -216,3 +216,13 @@ Started: 2026-12-10T16:47:38.850Z
 ## Log
 
 (one entry per task, appended by implement)
+
+### P0-01 — 7744bc5
+
+All starter files, platform docs and .spacefast/space.json present. npm ci (lockfile already tracked). SPEC 7 commands green on untouched starter.
+.gitignore already covered every listed line: unchanged.
+CRON_KEY: ABSENT (human) (.flight/env missing).
+Versions: node v24.11.1, npm 11.21.3, sf 0.15.1, Playwright 1.65.2, Chromium cached.
+ELEVENLABS_API_KEY not set; hyperframes not installed; marginalia docs absent; sextant-video present.
+Session: exit 0, signedIn true, Space returns 404 (nothing published).
+Recorded in docs/flight-env.md.
