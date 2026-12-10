@@ -15,7 +15,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-08 Spike S3: image bytes
 - [x] P0-09 Spike S7: static files and fonts
 - [x] P0-10 Spike S4: the converter
-- [ ] P0-11 Spike S5: print
+- [x] P0-11 Spike S5: print
 - [ ] P0-12 Spike S6: compiler memory
 - [ ] P0-13 Spike S8: paged editing
 - [ ] P0-14 Spike digest
@@ -296,3 +296,10 @@ Use createPandocInstance(bytes) from pandoc-wasm/src/core.js in a module worker;
 pandoc.wasm 58.6 MB, served uncompressed (no content-encoding), max-age 1 year. Live: fetch 1.4 s, init 0.3 s, first conversion 2.3 s (1.4 s cached); each conversion ~0.2 s. Peak renderer ~390 MB.
 Round trip kept h1, nested ul, table+th, footnote.
 Publishes v10 (probe), v11 (cleanup, live). package.json/lockfile unchanged.
+
+### P0-11 — 3b06ca2
+
+Chromium printed exactly 3 pages for Letter (612x792pt) and A4 (595x842pt), each page's first/last words its own. Print recipe: @page { size: <paper> <orientation>; margin: 0 }, html/body margin 0, page blocks of exact paper size, border-box, overflow hidden, break-after: page, last block break-after: auto (else blank extra page).
+Fidelity test: page.emulateMedia({media:"print"}); page.pdf({preferCSSPageSize:true, printBackground:true}); text per page via pdfjs-dist@6.5.438 (legacy/build/pdf.mjs, getTextContent items joined, whitespace collapsed). Add pdfjs-dist as devDependency in the fidelity task.
+Firefox: not measurable here (headless Firefox has no page.pdf) -> fallback notice "For exact pages, print from a Chromium-based browser".
+No publish; spike5 files and scratch deps removed.
