@@ -11,7 +11,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-04 Editor harness skeleton
 - [x] P0-05 Static rule tests
 - [x] P0-06 Spike S1: browser code and the server
-- [ ] P0-07 Spike S2: large text
+- [x] P0-07 Spike S2: large text
 - [ ] P0-08 Spike S3: image bytes
 - [ ] P0-09 Spike S7: static files and fonts
 - [ ] P0-10 Spike S4: the converter
@@ -265,3 +265,11 @@ JSON routes need X-WP-Nonce (401 without), then work; Origin == "https://"+host.
 dist/ is gitignored so never published: bundle must be copied under public/ (S7).
 Publishes: v1 (spike), v2 (cleanup, live). Table spike1Blobs kept. docs/publish-log.md started.
 Session: available (operator user id 2).
+
+### P0-07 — ae5d48f
+
+Save protocol: single (one mutation carries the whole body). f.text() and the abilities save path carried 64 KB..16 MB ASCII intact (2 MB save ~1 s, read ~0.4 s); no limit reached. Server .length/.slice equal browser's for ASCII (runtime even counts UTF-16 units for non-ASCII).
+Atomicity: a mutation's writes roll back on throw (2 writes + throw -> 0 rows). Flip-last kept anyway (SPEC 6.2).
+Body still chunked at body.chunkChars per SPEC 5.
+Platform lesson: table and action export names share one namespace (sf check F1221 "names two things").
+Publishes v3 (spike) and v4 (cleanup, live). Tables spike2Texts, spike2Atomic kept.
