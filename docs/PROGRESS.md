@@ -14,7 +14,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-07 Spike S2: large text
 - [x] P0-08 Spike S3: image bytes
 - [x] P0-09 Spike S7: static files and fonts
-- [ ] P0-10 Spike S4: the converter
+- [x] P0-10 Spike S4: the converter
 - [ ] P0-11 Spike S5: print
 - [ ] P0-12 Spike S6: compiler memory
 - [ ] P0-13 Spike S8: paged editing
@@ -288,3 +288,11 @@ Static recipe: public/ is served from "/". tools/build-client.mjs now copies dis
 Served: .js text/javascript, .woff2 font/woff2, 30 MB .bin whole (687 ms), all "private, no-store" + ETag; .wasm as application/octet-stream with max-age=31536000 -> use WebAssembly.instantiate(arrayBuffer), not instantiateStreaming. new Worker("/nebula/x.js") works; FontFace from same-origin woff2 loads.
 No route fallback needed (routes cannot return binary anyway, S3).
 Publishes v8 (probes), v9 (cleanup + real build, live).
+
+### P0-10 — b094afb
+
+Converter choice: pandoc. Install pandoc-wasm@1.1.0 (pandoc 3.10, GPL-2.0-or-later; dep @bjorn3/browser_wasi_shim ^0.4.2, "MIT OR Apache-2.0" -> licenses tool must accept SPDX OR).
+Use createPandocInstance(bytes) from pandoc-wasm/src/core.js in a module worker; never src/index.browser.js (imports .wasm). convert(options{from,to,input-files,output-file}, stdin, files{name:Blob}) -> {stdout, files}.
+pandoc.wasm 58.6 MB, served uncompressed (no content-encoding), max-age 1 year. Live: fetch 1.4 s, init 0.3 s, first conversion 2.3 s (1.4 s cached); each conversion ~0.2 s. Peak renderer ~390 MB.
+Round trip kept h1, nested ul, table+th, footnote.
+Publishes v10 (probe), v11 (cleanup, live). package.json/lockfile unchanged.
