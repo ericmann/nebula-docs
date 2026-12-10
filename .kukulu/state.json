@@ -26,6 +26,18 @@
       "stage": "plan",
       "round": 0,
       "at": "2026-12-10T16:03:18.712Z"
+    },
+    {
+      "event": "end",
+      "stage": "plan",
+      "round": 0,
+      "at": "2026-12-10T16:47:24.702Z"
+    },
+    {
+      "event": "start",
+      "stage": "implement",
+      "round": 0,
+      "at": "2026-12-10T16:47:24.702Z"
     }
   ],
   "harness": [
@@ -35,9 +47,9 @@
     }
   ],
   "offer": {
-    "stage": "plan",
+    "stage": "implement",
     "round": 0,
-    "progress": "-",
+    "progress": "f2e1682251e59e47c6fe9efd254a0cf9f7fc63572c1738d99dda11a1d5ef4877",
     "count": 1
   }
 }
