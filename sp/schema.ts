@@ -13,3 +13,20 @@ export const spike1Blobs = table(
   },
   { access: DENY },
 );
+
+// Spike S2 (docs/spikes/2-large-text.md). Kept, unused.
+export const spike2Texts = table(
+  {
+    tag: f.text().max(64),
+    body: f.text(),
+    size: f.integer().default(0),
+  },
+  { access: DENY },
+);
+
+export const spike2Atomic = table(
+  {
+    tag: f.text().max(64),
+  },
+  { access: DENY },
+);
