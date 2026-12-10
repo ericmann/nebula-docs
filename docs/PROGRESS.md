@@ -8,7 +8,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-01 Preflight: verify the operator's provisioning
 - [x] P0-02 Core foundations: config, types, errors
 - [x] P0-03 Clocks, client skeleton and the client build
-- [ ] P0-04 Editor harness skeleton
+- [x] P0-04 Editor harness skeleton
 - [ ] P0-05 Static rule tests
 - [ ] P0-06 Spike S1: browser code and the server
 - [ ] P0-07 Spike S2: large text
@@ -240,3 +240,9 @@ sp/platform/clock.ts exports nowMs() and nowSec(); client/platform/clock.ts expo
 client/main.ts exports mount(root) (sets data-nebula-ready="1"), mounts every [data-nebula-mount] on DOMContentLoaded (or immediately if already loaded).
 tools/build-client.mjs: esbuild IIFE bundle to dist/client/nebula-editor.js + nebula-editor.css (empty file written if absent). Script build:client added.
 No client/tsconfig.json: root tsconfig already covers client/ with DOM libs. esbuild already a devDependency; lockfile unchanged.
+
+### P0-04 — 134c63e
+
+tools/harness/index.html (#nebula-root data-nebula-mount="editor", loads harness.js and ../client/nebula-editor.css), harness.ts (imports mount from client/main.ts, sets window.nebulaHarness.mounted), serve.mjs (serves dist/ on 127.0.0.1, --port or ephemeral, prints URL, --check fetches /harness/index.html; exports startServer(port) -> {server,url}).
+build-client.mjs builds dist/harness/harness.js and copies index.html.
+Note: harness bundle includes client/main.ts, which also auto-mounts; mount must stay idempotent.
