@@ -1,2 +1,17 @@
 .kukulu/implement.lock
 .kukulu/worktrees/
+.spacefast/state.json
+/.spacefast-*
+.spacefast/.spacefast-*
+.spacefast/.space-link-*.tmp
+node_modules/
+dist/
+.spacefast/
+.flight/
+sp/_generated/
+sp/dist/
+test-results/
+playwright-report/
+video/out/
+video/assets/narration/
+video/assets/captures/
