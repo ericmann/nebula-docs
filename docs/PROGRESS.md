@@ -10,7 +10,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-03 Clocks, client skeleton and the client build
 - [x] P0-04 Editor harness skeleton
 - [x] P0-05 Static rule tests
-- [ ] P0-06 Spike S1: browser code and the server
+- [x] P0-06 Spike S1: browser code and the server
 - [ ] P0-07 Spike S2: large text
 - [ ] P0-08 Spike S3: image bytes
 - [ ] P0-09 Spike S7: static files and fonts
@@ -254,3 +254,14 @@ Exported-function detection: `export (async) function f` and `export const f = (
 Audit rule: body between `export ... admin*|manage*|share*|transfer*` and the next `export` must contain `audit.record(`.
 Trailer rule: merge-base with main (then origin/main); flags Co-authored-by, "Generated with", claude.ai code/chat/share URLs. NOTE for every later commit: never write those strings in a commit message, even when describing them.
 No vitest.config.ts: default include already covers tests/rules/. tests/rules is not in tsconfig include (lint covers it).
+
+### P0-06 — 6b39a5d
+
+Decision (b): bundle is a static file under public/, loaded with metadata.scripts [{src, strategy:"defer"}] and CSS with metadata.links [{rel:"stylesheet", href}]; it calls sp/actions query/mutation exports through the abilities endpoint /wp-json/wp-abilities/v1/abilities/nebula-docs/<kebab-name>/run (mutation: POST JSON {"input":{...}}; query: GET ?input[k]=v, values arrive as strings). X-WP-Nonce from a bound form's hidden _wpnonce. No sp/app/editor-mount.tsx, no /api/doc routes.
+Errors: HttpError(409,"stale",msg) -> 409 {"code":"sp_stale",message,data:{status,title}} (sp_ prefix). Conflict detail does not survive.
+Rate limit: 31st mutation call in a minute -> 429 HTML page, no Retry-After.
+(a) refused by sf check: client/ outside sp/ (F1210); bundle copy under sp/ -> "document isn't defined". Components cannot render <script>.
+JSON routes need X-WP-Nonce (401 without), then work; Origin == "https://"+host.
+dist/ is gitignored so never published: bundle must be copied under public/ (S7).
+Publishes: v1 (spike), v2 (cleanup, live). Table spike1Blobs kept. docs/publish-log.md started.
+Session: available (operator user id 2).
