@@ -13,7 +13,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-06 Spike S1: browser code and the server
 - [x] P0-07 Spike S2: large text
 - [x] P0-08 Spike S3: image bytes
-- [ ] P0-09 Spike S7: static files and fonts
+- [x] P0-09 Spike S7: static files and fonts
 - [ ] P0-10 Spike S4: the converter
 - [ ] P0-11 Spike S5: print
 - [ ] P0-12 Spike S6: compiler memory
@@ -281,3 +281,10 @@ Routes cannot return raw bytes (string body is UTF-8 encoded; Response body must
 image.maxBytes stays 5000000.
 Interpretation: files() needs a numeric maxBytes; sp/schema.ts now imports ./lib/config (constraint tunable-keys forbids the literal). CLAUDE.md says schema imports only spacepress: reviewer note.
 Publishes v5, v6 (spike), v7 (cleanup, live). Kept: bucket spike3Images, table spike3Chunks.
+
+### P0-09 — 9cba854
+
+Static recipe: public/ is served from "/". tools/build-client.mjs now copies dist/client/* (no .map) to public/nebula/ (cleared first); URL prefix /nebula/. public/nebula/ added to .gitignore (sf publish still ships ignored files under public/ — observed).
+Served: .js text/javascript, .woff2 font/woff2, 30 MB .bin whole (687 ms), all "private, no-store" + ETag; .wasm as application/octet-stream with max-age=31536000 -> use WebAssembly.instantiate(arrayBuffer), not instantiateStreaming. new Worker("/nebula/x.js") works; FontFace from same-origin woff2 loads.
+No route fallback needed (routes cannot return binary anyway, S3).
+Publishes v8 (probes), v9 (cleanup + real build, live).
