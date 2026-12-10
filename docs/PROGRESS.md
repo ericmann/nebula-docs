@@ -12,7 +12,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-05 Static rule tests
 - [x] P0-06 Spike S1: browser code and the server
 - [x] P0-07 Spike S2: large text
-- [ ] P0-08 Spike S3: image bytes
+- [x] P0-08 Spike S3: image bytes
 - [ ] P0-09 Spike S7: static files and fonts
 - [ ] P0-10 Spike S4: the converter
 - [ ] P0-11 Spike S5: print
@@ -273,3 +273,11 @@ Atomicity: a mutation's writes roll back on throw (2 writes + throw -> 0 rows). 
 Body still chunked at body.chunkChars per SPEC 5.
 Platform lesson: table and action export names share one namespace (sf check F1221 "names two things").
 Publishes v3 (spike) and v4 (cleanup, live). Tables spike2Texts, spike2Atomic kept.
+
+### P0-08 — 3028f4e
+
+Image recipe: storage. Server bucket API is read-only: get(id) (meta + signed url ~5 min), readText, readBase64. Browser uploads: POST /wp-json/spacepress/v1/files/<bucket>, FormData field "file", X-WP-Nonce -> 201 {data:{id,mime,size,ownerId,url,...}}; wrong type -> 422. Then a mutation attaches the file id (check ownerId == signed-in user id, mime, size, doc.edit). images.storageRef = bucket file id as text.
+Routes cannot return raw bytes (string body is UTF-8 encoded; Response body must be string; atob unavailable). /api/img/[id]/ = GET route, check access, 302 to meta.url. GET routes need no nonce.
+image.maxBytes stays 5000000.
+Interpretation: files() needs a numeric maxBytes; sp/schema.ts now imports ./lib/config (constraint tunable-keys forbids the literal). CLAUDE.md says schema imports only spacepress: reviewer note.
+Publishes v5, v6 (spike), v7 (cleanup, live). Kept: bucket spike3Images, table spike3Chunks.
