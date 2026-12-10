@@ -1,4 +1,5 @@
-import { f, table } from "spacepress";
+import { f, files, table } from "spacepress";
+import { config } from "./lib/config";
 
 // Every table is deny-all (docs/SPEC.md rule 6). Only sp/data/ reads them, through db.system.
 const DENY = { read: false, create: false, update: false, delete: false };
@@ -27,6 +28,22 @@ export const spike2Texts = table(
 export const spike2Atomic = table(
   {
     tag: f.text().max(64),
+  },
+  { access: DENY },
+);
+
+// Spike S3 (docs/spikes/3-image-bytes.md). Kept, unused.
+export const spike3Images = files({
+  accept: ["image/png", "image/jpeg", "image/webp", "image/gif"],
+  maxBytes: config.image.maxBytes,
+  access: { create: "authenticated", read: "owner", delete: "owner" },
+});
+
+export const spike3Chunks = table(
+  {
+    tag: f.text().max(64),
+    seq: f.integer().default(0),
+    body: f.text(),
   },
   { access: DENY },
 );

@@ -6,3 +6,6 @@ One line per publish: task, version, outcome, note.
 - P0-06 v2 activated: spike pages removed; spike1Blobs kept.
 - P0-07 v3 activated: spike S2 actions and page; tables spike2Texts, spike2Atomic.
 - P0-07 v4 activated: spike S2 page and actions removed; tables kept.
+- P0-08 v5 activated: spike S3 upload page, byte route; file bucket spike3Images, table spike3Chunks.
+- P0-08 v6 activated: spike S3 route gains a redirect to the signed URL.
+- P0-08 v7 activated: spike S3 pages, actions and route removed; bucket and table kept.
