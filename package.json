@@ -12,7 +12,8 @@
     "space:publish": "node tools/sf.mjs publish --no-open --json",
     "space:status": "node tools/sf.mjs versions list --json",
     "space:logs": "node tools/sf.mjs logs runtime --limit 100 --json",
-    "space:session": "node tools/session.mjs"
+    "space:session": "node tools/session.mjs",
+    "build:client": "node tools/build-client.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
