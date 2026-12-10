@@ -1,7 +1,7 @@
 // Bundles client/main.ts into dist/client/nebula-editor.js and nebula-editor.css (docs/SPEC.md section 4),
 // and the harness (tools/harness/) into dist/harness/.
 import { build } from "esbuild";
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,4 +40,23 @@ for (const f of [join(outdir, "nebula-editor.js"), css, join(harnessDir, "harnes
     process.exit(1);
   }
 }
+// Static recipe (docs/spikes/7-static-files.md): the Space serves public/ from "/", so the published client files
+// are copied to public/nebula/ and load from /nebula/. The directory is generated and git-ignored; sf publish still ships it.
+const publicDir = join(root, "public", "nebula");
+rmSync(publicDir, { recursive: true, force: true });
+mkdirSync(publicDir, { recursive: true });
+function copyTree(from, to) {
+  for (const name of readdirSync(from)) {
+    if (name.endsWith(".map")) continue;
+    const src = join(from, name);
+    const dst = join(to, name);
+    if (statSync(src).isDirectory()) {
+      mkdirSync(dst, { recursive: true });
+      copyTree(src, dst);
+    } else {
+      copyFileSync(src, dst);
+    }
+  }
+}
+copyTree(outdir, publicDir);
 console.log("build-client: ok");
