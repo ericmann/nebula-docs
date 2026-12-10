@@ -16,9 +16,9 @@
     "mergeMethod": "merge",
     "syncBase": true,
     "metrics": true,
-    "holdUnclassified": false
+    "holdUnclassified": true
   },
-  "signing": null,
+  "signing": "on",
   "rounds": [],
   "timeline": [
     {
@@ -51,5 +51,8 @@
     "round": 0,
     "progress": "f2e1682251e59e47c6fe9efd254a0cf9f7fc63572c1738d99dda11a1d5ef4877",
     "count": 1
+  },
+  "cleanroom": {
+    "mode": "general"
   }
 }
