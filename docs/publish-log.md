@@ -11,3 +11,5 @@ One line per publish: task, version, outcome, note.
 - P0-08 v7 activated: spike S3 pages, actions and route removed; bucket and table kept.
 - P0-09 v8 activated: spike S7 probe files under public/spike7/ and a probe page.
 - P0-09 v9 activated: probes removed; client build copied to public/nebula/.
+- P0-10 v10 activated: spike S4 worker, pandoc.wasm and sample under public/spike4/.
+- P0-10 v11 activated: spike S4 files removed.
