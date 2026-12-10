@@ -5,7 +5,7 @@ Started: 2026-12-10T16:47:38.850Z
 
 ## Tasks
 
-- [ ] P0-01 Preflight: verify the operator's provisioning
+- [~] P0-01 Preflight: verify the operator's provisioning
 - [ ] P0-02 Core foundations: config, types, errors
 - [ ] P0-03 Clocks, client skeleton and the client build
 - [ ] P0-04 Editor harness skeleton
