@@ -9,7 +9,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-02 Core foundations: config, types, errors
 - [x] P0-03 Clocks, client skeleton and the client build
 - [x] P0-04 Editor harness skeleton
-- [ ] P0-05 Static rule tests
+- [x] P0-05 Static rule tests
 - [ ] P0-06 Spike S1: browser code and the server
 - [ ] P0-07 Spike S2: large text
 - [ ] P0-08 Spike S3: image bytes
@@ -246,3 +246,11 @@ No client/tsconfig.json: root tsconfig already covers client/ with DOM libs. esb
 tools/harness/index.html (#nebula-root data-nebula-mount="editor", loads harness.js and ../client/nebula-editor.css), harness.ts (imports mount from client/main.ts, sets window.nebulaHarness.mounted), serve.mjs (serves dist/ on 127.0.0.1, --port or ephemeral, prints URL, --check fetches /harness/index.html; exports startServer(port) -> {server,url}).
 build-client.mjs builds dist/harness/harness.js and copies index.html.
 Note: harness bundle includes client/main.ts, which also auto-mounts; mount must stay idempotent.
+
+### P0-05 — 693dc18
+
+tests/rules/rules.test.ts with the 6 named tests; each proven red against a scratch violation, then scratch removed.
+Exported-function detection: `export (async) function f` and `export const f = (...) =>` / `function`. Test must contain `f(` (not preceded by a dot or identifier char).
+Audit rule: body between `export ... admin*|manage*|share*|transfer*` and the next `export` must contain `audit.record(`.
+Trailer rule: merge-base with main (then origin/main); flags Co-authored-by, "Generated with", claude.ai code/chat/share URLs. NOTE for every later commit: never write those strings in a commit message, even when describing them.
+No vitest.config.ts: default include already covers tests/rules/. tests/rules is not in tsconfig include (lint covers it).
