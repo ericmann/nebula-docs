@@ -16,7 +16,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-09 Spike S7: static files and fonts
 - [x] P0-10 Spike S4: the converter
 - [x] P0-11 Spike S5: print
-- [ ] P0-12 Spike S6: compiler memory
+- [x] P0-12 Spike S6: compiler memory
 - [ ] P0-13 Spike S8: paged editing
 - [ ] P0-14 Spike digest
 - [ ] P0-15 Gate
@@ -303,3 +303,10 @@ Chromium printed exactly 3 pages for Letter (612x792pt) and A4 (595x842pt), each
 Fidelity test: page.emulateMedia({media:"print"}); page.pdf({preferCSSPageSize:true, printBackground:true}); text per page via pdfjs-dist@6.5.438 (legacy/build/pdf.mjs, getTextContent items joined, whitespace collapsed). Add pdfjs-dist as devDependency in the fidelity task.
 Firefox: not measurable here (headless Firefox has no page.pdf) -> fallback notice "For exact pages, print from a Chromium-based browser".
 No publish; spike5 files and scratch deps removed.
+
+### P0-12 — 8bbe9b8
+
+compiler-mem (CLI 0.15.1): can + factsFor + 14 stub modules (42 can call sites) = 6 MB; with Sextant's expensive `return isAdmin(a) && s.x` = 7 MB; + 200 KB literal module = 9 MB; 2 MB literal = 30 MB. Hosted build accepted the 200 KB tree (v12, page rendered); v13 cleanup live.
+Policy shape: verbatim can/effectiveRole/rank/roleOfRank/isAdmin/docSubject/capsFor skeleton in docs/spikes/6-compiler-memory.md (plain ifs, no &&/||/?: on return lines). Subject = PLAN flat record. factsFor in sp/data/documents.ts.
+Large literals: affordable; demoContent.ts may hold bodies as plain string literals.
+Note: tool verified to measure the one TypedPress wasm instance.
