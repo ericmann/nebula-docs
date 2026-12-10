@@ -1,0 +1,218 @@
+# Nebula Docs build progress
+
+Branch: (set by implement)
+Started: (set by implement)
+
+## Tasks
+
+- [ ] P0-01 Preflight: verify the operator's provisioning
+- [ ] P0-02 Core foundations: config, types, errors
+- [ ] P0-03 Clocks, client skeleton and the client build
+- [ ] P0-04 Editor harness skeleton
+- [ ] P0-05 Static rule tests
+- [ ] P0-06 Spike S1: browser code and the server
+- [ ] P0-07 Spike S2: large text
+- [ ] P0-08 Spike S3: image bytes
+- [ ] P0-09 Spike S7: static files and fonts
+- [ ] P0-10 Spike S4: the converter
+- [ ] P0-11 Spike S5: print
+- [ ] P0-12 Spike S6: compiler memory
+- [ ] P0-13 Spike S8: paged editing
+- [ ] P0-14 Spike digest
+- [ ] P0-15 Gate
+- [ ] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
+- [ ] P0-17 Phase 0 end: push and manual check
+- [ ] P1-01 Schema: every table, deny-all
+- [ ] P1-02 Policy: effective role and helpers
+- [ ] P1-03 Policy: can and capsFor, the whole truth table
+- [ ] P1-04 Validation
+- [ ] P1-05 Data: audit and org
+- [ ] P1-06 Data: accounts and members
+- [ ] P1-07 Data: admin people functions and acting-as
+- [ ] P1-08 The identity door: actor.ts
+- [ ] P1-09 Actions: guard, org, members
+- [ ] P1-10 Layout, tokens and shared UI fragments
+- [ ] P1-11 Pages: landing, setup, join, waiting, empty home
+- [ ] P1-12 Admin page: people, join code, default access
+- [ ] P1-13 Demo organization fixture and generator
+- [ ] P1-14 Demo members, Load demo data and View as
+- [ ] P1-15 Session tool: member status and View as
+- [ ] P1-16 Phase 1 walk
+- [ ] P1-17 Phase 1 publish and live walk
+- [ ] P1-18 Phase 1 end: push and manual check
+- [ ] P2-01 Core: folders
+- [ ] P2-02 Core: library ordering and trash
+- [ ] P2-03 Data: folders
+- [ ] P2-04 Data: documents — facts, create, rename, move
+- [ ] P2-05 Data: trash, restore, delete forever, stars, opens
+- [ ] P2-06 Data: library lists
+- [ ] P2-07 Actions: folders and documents
+- [ ] P2-08 Pages: home with the document table
+- [ ] P2-09 Pages: folder, new document, document placeholder
+- [ ] P2-10 Pages: shared, starred, trash; rail folders and counts
+- [ ] P2-11 Client: title filter
+- [ ] P2-12 Phase 2 walk
+- [ ] P2-13 Phase 2 publish and live walk
+- [ ] P2-14 Phase 2 end: push and manual check
+- [ ] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
+- [ ] P3-02 Core: page setup
+- [ ] P3-03 Shared types for the editor
+- [ ] P3-04 Server seam: client/platform/server.ts and the in-memory server
+- [ ] P3-05 Document schema: text blocks and marks
+- [ ] P3-06 Document schema: lists and tables
+- [ ] P3-07 Document schema: images and footnotes
+- [ ] P3-08 Core: chunks and locks {stream: server}
+- [ ] P3-09 Core: versions {stream: server}
+- [ ] P3-10 Data: reading the head {stream: server}
+- [ ] P3-11 Data: bodies.save {stream: server}
+- [ ] P3-12 Data: locks {stream: server}
+- [ ] P3-13 Data and route: images {stream: server}
+- [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
+- [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
+- [ ] P3-16 Client core: ascii and words {stream: client}
+- [ ] P3-17 Client core: outline and find {stream: client}
+- [ ] P3-18 Block ids {stream: client}
+- [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
+- [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
+- [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
+- [ ] P3-22 Font and size controls {stream: client}
+- [ ] P3-23 Save state machine and the title bar {stream: client}
+- [ ] P3-24 Draft buffer {stream: client}
+- [ ] P3-25 Editing lock in the client {stream: client}
+- [ ] P3-26 Conflict and failure flows {stream: client}
+- [ ] P3-27 Outline rail and status bar {stream: client}
+- [ ] P3-28 Find and replace {stream: client}
+- [ ] P3-29 Images in the editor {stream: client}
+- [ ] P3-30 Wire the real transport into server.ts
+- [ ] P3-31 Phase 3 walk
+- [ ] P3-32 Phase 3 publish and live walk
+- [ ] P3-33 Phase 3 end: push and manual check
+- [ ] P4-01 Phase 4 wiring: dependencies and the setup seam
+- [ ] P4-02 Paging: types, hard breaks, whole blocks, pageOf
+- [ ] P4-03 Paging: splitting text with widow and orphan control
+- [ ] P4-04 Paging: tables, images and oversized blocks
+- [ ] P4-05 Paging: footnotes
+- [ ] P4-06 Document fonts
+- [ ] P4-07 Measuring blocks
+- [ ] P4-08 Pagination plugin: pages on the desk
+- [ ] P4-09 Header, footer and page numbers
+- [ ] P4-10 Footnotes at the page foot and repeated table headers
+- [ ] P4-11 Ruler
+- [ ] P4-12 Zoom
+- [ ] P4-13 Data, endpoint and route for page setup
+- [ ] P4-14 Page setup panel
+- [ ] P4-15 Print
+- [ ] P4-16 Page numbers in the outline and status bar
+- [ ] P4-17 Fidelity fixtures
+- [ ] P4-18 Page-fidelity test
+- [ ] P4-19 Thumbnails on home
+- [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
+- [ ] P4-21 Phase 4 walk
+- [ ] P4-22 Phase 4 publish, live walk and repagination measurement
+- [ ] P4-23 Phase 4 end: push and manual check
+- [ ] P5-01 Phase 5 wiring: the snapshot seam
+- [ ] P5-02 Data: snapshot list, read and pruning on save
+- [ ] P5-03 Data: name, restore, copy to new
+- [ ] P5-04 History actions and endpoint
+- [ ] P5-05 Client: read-only preview mount
+- [ ] P5-06 Pages: version list and preview
+- [ ] P5-07 Phase 5 walk
+- [ ] P5-08 Phase 5 publish and live walk
+- [ ] P5-09 Phase 5 end: push and manual check
+- [ ] P6-01 Phase 6 wiring: the thread seam
+- [ ] P6-02 Core: notifications {stream: server}
+- [ ] P6-03 Data: notifications {stream: server}
+- [ ] P6-04 Data: grants and general access {stream: server}
+- [ ] P6-05 Data: ownership transfer and people with access {stream: server}
+- [ ] P6-06 Data: threads — create, reply, list {stream: server}
+- [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
+- [ ] P6-08 Maintenance tick and the cron route {stream: server}
+- [ ] P6-09 Data: admin counts and document lists {stream: server}
+- [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
+- [ ] P6-11 Pages: share, and folder sharing {stream: server}
+- [ ] P6-12 Pages: notifications and the rail count {stream: server}
+- [ ] P6-13 Admin page: counts and document recovery {stream: server}
+- [ ] P6-14 Client core: anchors {stream: client}
+- [ ] P6-15 Client core: card layout {stream: client}
+- [ ] P6-16 Comment highlights {stream: client}
+- [ ] P6-17 Starting a thread {stream: client}
+- [ ] P6-18 Comment cards in the margin {stream: client}
+- [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
+- [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
+- [ ] P6-21 Refreshed anchors on save {stream: client}
+- [ ] P6-22 Wire the thread transport into server.ts
+- [ ] P6-23 Phase 6 walk
+- [ ] P6-24 Phase 6 publish and live walk
+- [ ] P6-25 Phase 6 end: push and manual check
+- [ ] P7-01 Phase 7 wiring: converter dependencies and the import seam
+- [ ] P7-02 Converter worker and lazy loading
+- [ ] P7-03 Document to HTML for export
+- [ ] P7-04 Reference document and Word export
+- [ ] P7-05 Data and endpoint: import a body
+- [ ] P7-06 Word import
+- [ ] P7-07 Import and export controls
+- [ ] P7-08 Round-trip fixtures
+- [ ] P7-09 Round-trip test
+- [ ] P7-10 Phase 7 walk
+- [ ] P7-11 Phase 7 publish and live walk
+- [ ] P7-12 Phase 7 end: push and manual check
+- [ ] P8-01 Phase 8 wiring: dependencies and the shortcut map
+- [ ] P8-02 Keyboard shortcuts and their dialog
+- [ ] P8-03 Accessibility: server pages
+- [ ] P8-04 Accessibility: editor
+- [ ] P8-05 Empty states
+- [ ] P8-06 Not-found and error pages
+- [ ] P8-07 Narrow layout: read and comment below 900 px
+- [ ] P8-08 Demo document source: the operating plan
+- [ ] P8-09 Demo document sources: the other nine
+- [ ] P8-10 Demo generator: Markdown to bodies
+- [ ] P8-11 Demo loader: folders, documents, access
+- [ ] P8-12 Demo loader: threads, versions, stars and notifications
+- [ ] P8-13 Demo plan page-count test
+- [ ] P8-14 Tune lock.heartbeatMs and lock.ttlMs
+- [ ] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
+- [ ] P8-16 Tune limits.commentMax and limits.quoteMax
+- [ ] P8-17 Repository README
+- [ ] P8-18 Phase 8 walk
+- [ ] P8-19 Phase 8 publish and live walk
+- [ ] P8-20 Phase 8 end: push and manual check
+- [ ] P9-01 Seed tool
+- [ ] P9-02 Smoke check tool
+- [ ] P9-03 Persona walk tool
+- [ ] P9-04 Publish the finished build
+- [ ] P9-05 Seed the live Space
+- [ ] P9-06 Smoke check the live Space
+- [ ] P9-07 Persona walk and fixes
+- [ ] P9-08 Run the daily cron once
+- [ ] P9-09 Phase 9 end: push and manual check
+- [ ] P10-01 Read the HyperFrames references; storylines and film spec
+- [ ] P10-02 Scaffold video/: init, fonts, config, lint and scripts
+- [ ] P10-03 The script
+- [ ] P10-04 Facts and build tools
+- [ ] P10-05 Shot list and capture tool
+- [ ] P10-06 Capture
+- [ ] P10-07 Narration tool
+- [ ] P10-08 Narrate
+- [ ] P10-09 Shared pieces: the paper motif and the frame
+- [ ] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
+- [ ] P10-11 Chapter 1: cold open
+- [ ] P10-12 Chapter 2: the page
+- [ ] P10-13 Chapter 3: a real document
+- [ ] P10-14 Chapter 4: it keeps your work
+- [ ] P10-15 Chapter 5: share with the people you choose
+- [ ] P10-16 Chapter 6: review
+- [ ] P10-17 Chapter 7: Word in, paper out
+- [ ] P10-18 Chapter 8: who runs it
+- [ ] P10-19 Chapter 9: how it is built
+- [ ] P10-20 Chapter 10: close
+- [ ] P10-21 Sound and the mix
+- [ ] P10-22 Captions
+- [ ] P10-23 Film README
+- [ ] P10-24 Review before render
+- [ ] P10-25 Render and verify
+- [ ] P10-26 Record narration spend against the budget
+- [ ] P10-27 Delivery and Phase 10 end
+
+## Log
+
+(one entry per task, appended by implement)
