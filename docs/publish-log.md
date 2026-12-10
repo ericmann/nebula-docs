@@ -13,3 +13,5 @@ One line per publish: task, version, outcome, note.
 - P0-09 v9 activated: probes removed; client build copied to public/nebula/.
 - P0-10 v10 activated: spike S4 worker, pandoc.wasm and sample under public/spike4/.
 - P0-10 v11 activated: spike S4 files removed.
+- P0-12 v12 activated: spike S6 policy shape, 14 stub data modules and a 200 KB literal; page rendered.
+- P0-12 v13 activated: spike S6 removed.
