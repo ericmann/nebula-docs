@@ -213,3 +213,12 @@ The operator ran the live capture (52 shots, source live) and the narration (53 
 - **Flaky check.** `hf check` sometimes fails with "Browser process did not exit after forced shutdown". A rerun passes.
 - **Render time.** A 60 fps delivery render of the 417 s film takes about 13 minutes here (3 workers, hardware GPU). A 5 fps draft takes about 2 minutes, which is useful for calibrating checks.
 
+
+## Round 2
+
+- Branch `build/2026-12-10`, base `ac65c03`, task commit `cdfc255` (R2-01), progress commit `694b3e6`. Counts: 214 done, 0 blocked, 0 skipped, 0 open.
+- R2-01 recorded the rendered film. `video/out/nebula-docs-walkthrough.mp4` runs 416.73 s and is 486306171 bytes. It was captured `live` (52 shots), and the narration spent 5406 of 24000 characters. `npm run video:verify` passes every check.
+- Upload: NOT DONE (human). `sf storage put` was refused with `validation_error` "Storage uploads are limited to 5 MiB". No workaround was tried, and `--public`, `share` and `access` were not used.
+- Interpretation (R2-01): added a manual check for the operator to decide where the film is delivered. The note on `video/REVIEW.md` says 63a1594 fixed only the P0 (the c9-facts voice) and the doubled-heading P1. The c7-roundtrip P1 (the Word capture) is still open there.
+- The Phase 10 section of `docs/manual-checks.md` is rewritten. Each human check reads NOT VERIFIED (human): watch and listen, check the claims, check that the c9-facts voice matches the screen, decide on delivery, and decide on the spike tables and opening the Space.
+- Note for the reviewer: `npm run check` shows secret-pattern warnings on the hashes in `video/narration.lock.json`. These are warnings, not errors, and are unchanged by this round.
