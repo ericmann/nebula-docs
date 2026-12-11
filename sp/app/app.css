@@ -409,3 +409,104 @@ label.inline {
   min-height: 32px;
   border-bottom: 1px solid var(--desk);
 }
+
+/* Library lists (docs/mock/Main.dc.html). */
+.small {
+  font-size: 12px;
+}
+.filter {
+  width: 240px;
+}
+.library-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 155px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.thumb-sheet {
+  width: 155px;
+  height: 201px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--page-edge), 0 3px 10px rgba(22, 24, 29, 0.07);
+}
+.thumb-page {
+  padding: 18px 16px;
+  font-family: var(--doc-font);
+}
+.thumb-title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.thumb-name {
+  font-weight: 600;
+}
+table.docs {
+  min-width: 760px;
+}
+.doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.icon {
+  display: inline-flex;
+}
+.row-more {
+  width: 1%;
+  text-align: right;
+}
+.row-more details,
+.new-folder {
+  position: relative;
+}
+.row-more summary,
+.new-folder summary {
+  list-style: none;
+  cursor: pointer;
+}
+.row-more summary {
+  color: var(--muted);
+  padding: 0 6px;
+}
+.more-panel {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  min-width: 240px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--chrome);
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.empty-state {
+  padding: 24px 0;
+}
