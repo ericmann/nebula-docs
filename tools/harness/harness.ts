@@ -33,6 +33,8 @@ declare global {
       emptyHead: typeof emptyHead;
       getServer: typeof getServer;
       loadFixture: (name: string) => Promise<void>;
+      setViewer: MemoryServer["setViewer"];
+      seedThreads: MemoryServer["seedThreads"];
     };
   }
 }
@@ -75,6 +77,8 @@ window.nebulaHarness = {
   emptyHead,
   getServer,
   loadFixture,
+  setViewer: server.setViewer,
+  seedThreads: server.seedThreads,
 };
 
 function start(): void {

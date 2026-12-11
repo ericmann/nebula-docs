@@ -138,3 +138,94 @@ test("an unknown revision is not_found", async ({ page }) => {
   });
   expect(code).toBe("not_found");
 });
+
+const ANCHOR = { blockId: "abcdefgh0001", start: 0, end: 5, quote: "Hello" };
+
+test("createThread adds an open thread and leaves rev unchanged", async ({ page }) => {
+  const result = await page.evaluate(async (anchor) => {
+    const s = window.nebulaHarness!.server;
+    const before = await s.readHead(1);
+    const threads = await s.createThread(1, anchor, "First comment");
+    const after = await s.readHead(1);
+    return { before: before.rev, after: after.rev, threads, head: after.threads };
+  }, ANCHOR);
+  expect(result.after).toBe(result.before);
+  expect(result.threads.length).toBe(1);
+  const t = result.threads[0]!;
+  expect(t.open).toBe(true);
+  expect(t.anchor).toEqual(ANCHOR);
+  expect(t.comments.map((c) => [c.body, c.mine, c.deleted])).toEqual([["First comment", true, false]]);
+  expect(result.head).toEqual(result.threads);
+});
+
+test("a deleted comment stays as deleted", async ({ page }) => {
+  const threads = await page.evaluate(async (anchor) => {
+    const h = window.nebulaHarness!;
+    const s = h.server;
+    let list = await s.createThread(1, anchor, "Opening");
+    list = await s.reply(1, list[0]!.id, "A reply");
+    const replyId = list[0]!.comments[1]!.id;
+    return await s.deleteComment(1, replyId);
+  }, ANCHOR);
+  expect(threads.length).toBe(1);
+  const comments = threads[0]!.comments;
+  expect(comments.length).toBe(2);
+  expect(comments[1]).toMatchObject({ deleted: true, body: "", canDelete: false });
+  expect(comments[0]).toMatchObject({ deleted: false, body: "Opening" });
+});
+
+test("deleting a thread's only comment removes the thread", async ({ page }) => {
+  const result = await page.evaluate(async (anchor) => {
+    const s = window.nebulaHarness!.server;
+    const list = await s.createThread(1, anchor, "Only one");
+    const after = await s.deleteComment(1, list[0]!.comments[0]!.id);
+    return { after, listed: await s.listThreads(1) };
+  }, ANCHOR);
+  expect(result.after).toEqual([]);
+  expect(result.listed).toEqual([]);
+});
+
+test("save applies anchor updates to that document's threads only", async ({ page }) => {
+  const result = await page.evaluate(async (anchor) => {
+    const h = window.nebulaHarness!;
+    const s = h.server;
+    const two = await s.createDocument("Second", null);
+    const mine = await s.createThread(1, anchor, "On doc 1");
+    const other = await s.createThread(two.id, anchor, "On doc 2");
+    const t1 = mine[0]!.id;
+    const t2 = other[0]!.id;
+    await s.acquireLock(1);
+    const head = await s.readHead(1);
+    await s.save(1, head.body.replace('"content":[]', '"content":[{"type":"paragraph"}]'), head.rev, 0, [
+      { threadId: t1, start: 2, end: 7 },
+      { threadId: t2, start: 9, end: 12 },
+    ]);
+    return { one: (await s.listThreads(1))[0]!.anchor, two: (await s.listThreads(two.id))[0]!.anchor };
+  }, ANCHOR);
+  expect(result.one).toEqual({ ...ANCHOR, start: 2, end: 7 });
+  expect(result.two).toEqual(ANCHOR);
+});
+
+test("setViewer decides mine, canDelete and canResolve", async ({ page }) => {
+  const result = await page.evaluate(async (anchor) => {
+    const h = window.nebulaHarness!;
+    const s = h.server;
+    const base = h.emptyHead("x").caps;
+    await s.createThread(1, anchor, "Owner's note");
+    h.setViewer({ name: "Ines Halloran", caps: { ...base, edit: false, breakLock: false, share: false } });
+    const asCommenter = await s.listThreads(1);
+    h.setViewer({ name: "Dev Okafor", caps: { ...base, edit: false, comment: false, breakLock: false, share: false } });
+    const asViewer = await s.listThreads(1);
+    let refused = "";
+    try {
+      await s.reply(1, asViewer[0]!.id, "Viewer reply");
+    } catch (e) {
+      refused = (e as { code: string }).code;
+    }
+    return { asCommenter: asCommenter[0]!, asViewer: asViewer[0]!, refused };
+  }, ANCHOR);
+  expect(result.asCommenter.comments[0]).toMatchObject({ mine: false, canDelete: false });
+  expect(result.asCommenter.canResolve).toBe(false);
+  expect(result.asViewer.canResolve).toBe(false);
+  expect(result.refused).toBe("forbidden");
+});

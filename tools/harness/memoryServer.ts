@@ -2,20 +2,38 @@
 // API, so editor tests can force stale, no_lock and network failures without a publish.
 import { ServerError, type Server } from "../../client/platform/server";
 import { config } from "../../sp/lib/config";
-import type { AnchorUpdate, DocSetup, Head, LockView } from "../../sp/lib/types";
+import type { Anchor, AnchorUpdate, Caps, DocSetup, Head, LockView, ThreadView } from "../../sp/lib/types";
 import { validatePageSetup } from "../../sp/lib/pagesetup";
-import { validateBody, validateHeaderText } from "../../sp/lib/validate";
+import { validateBody, validateComment, validateHeaderText } from "../../sp/lib/validate";
 
 // versions: every revision the document has had (the body, title and setup at that rev), for readSnapshot.
 type Version = { body: string; rev: number; title: string; setup: DocSetup };
-type Doc = { head: Head; lockHolder: string | null; lastEditor: string; versions: Map<number, Version> };
+// Threads as stored (who wrote what); mine, canDelete and canResolve are computed for the current viewer on read.
+type StoredComment = { id: number; authorName: string; body: string; createdAt: number; edited: boolean; deleted: boolean };
+type StoredThread = { id: number; anchor: Anchor; open: boolean; authorName: string; createdAt: number; comments: StoredComment[] };
+type Doc = { head: Head; lockHolder: string | null; lastEditor: string; versions: Map<number, Version>; threads: StoredThread[] };
+
+// The person the harness acts as: a name (for authorship) and the capabilities the server would give them. The
+// owner is the one who may break the lock (lock.break is the owner's), and may delete anyone's comment.
+export type Viewer = { name: string; caps: Caps };
 
 function versionOf(head: Head): Version {
   return { body: head.body, rev: head.rev, title: head.title, setup: { ...head.setup, page: { ...head.setup.page } } };
 }
 
+function storedFrom(threads: ThreadView[]): StoredThread[] {
+  return threads.map((t) => ({
+    id: t.id,
+    anchor: { ...t.anchor },
+    open: t.open,
+    authorName: t.authorName,
+    createdAt: t.createdAt,
+    comments: t.comments.map((c) => ({ id: c.id, authorName: c.authorName, body: c.body, createdAt: c.createdAt, edited: c.edited, deleted: c.deleted })),
+  }));
+}
+
 function newDoc(head: Head): Doc {
-  return { head, lockHolder: null, lastEditor: "", versions: new Map([[head.rev, versionOf(head)]]) };
+  return { head, lockHolder: null, lastEditor: "", versions: new Map([[head.rev, versionOf(head)]]), threads: storedFrom(head.threads) };
 }
 
 export type MemoryServer = Server & {
@@ -25,6 +43,8 @@ export type MemoryServer = Server & {
   calls(): string[];
   saved(docId: number): string;
   images: Map<number, { mime: string; bytes: Uint8Array }>;
+  setViewer(viewer: Viewer): void;
+  seedThreads(docId: number, threads: ThreadView[]): void;
 };
 
 const ME = "You";
@@ -75,6 +95,59 @@ export function createMemoryServer(): MemoryServer {
     return run();
   }
 
+  let viewer: Viewer = { name: ME, caps: emptyHead("").caps };
+  let nextThread = 1;
+  let nextComment = 1;
+  let tick = 1;
+
+  function threadViews(d: Doc): ThreadView[] {
+    const owner = viewer.caps.breakLock === true;
+    return d.threads
+      .slice()
+      .sort((a, b) => a.id - b.id)
+      .map((t) => ({
+        id: t.id,
+        anchor: { ...t.anchor },
+        open: t.open,
+        authorName: t.authorName,
+        createdAt: t.createdAt,
+        canResolve: viewer.caps.edit === true || (t.authorName === viewer.name && viewer.caps.comment === true),
+        comments: t.comments.map((c) => ({
+          id: c.id,
+          authorName: c.authorName,
+          body: c.deleted ? "" : c.body,
+          createdAt: c.createdAt,
+          edited: c.edited,
+          deleted: c.deleted,
+          mine: c.authorName === viewer.name,
+          canDelete: !c.deleted && (c.authorName === viewer.name || owner),
+        })),
+      }));
+  }
+
+  function checkBody(body: string): void {
+    const codes = validateComment(body, config.limits.commentMax);
+    if (codes.length > 0) throw new ServerError(422, "invalid_input", codes.join(","), codes);
+  }
+
+  function threadOf(d: Doc, threadId: number): StoredThread {
+    const t = d.threads.find((x) => x.id === threadId);
+    if (t === undefined) throw new ServerError(404, "not_found", "No such thread.");
+    return t;
+  }
+
+  function commentOf(d: Doc, commentId: number): { thread: StoredThread; comment: StoredComment } {
+    for (const thread of d.threads) {
+      const comment = thread.comments.find((c) => c.id === commentId);
+      if (comment !== undefined) return { thread, comment };
+    }
+    throw new ServerError(404, "not_found", "No such comment.");
+  }
+
+  function forbidden(): never {
+    throw new ServerError(403, "forbidden", "You cannot do that.");
+  }
+
   function lockView(d: Doc): LockView {
     if (d.lockHolder === null) return { state: "free", holderName: "" };
     if (d.lockHolder === ME) return { state: "mine", holderName: ME };
@@ -85,7 +158,7 @@ export function createMemoryServer(): MemoryServer {
     readHead: (docId) =>
       call("readHead", () => {
         const d = doc(docId);
-        return { ...d.head, lock: lockView(d) };
+        return { ...d.head, lock: lockView(d), threads: threadViews(d) };
       }),
     save: (docId: number, body: string, baseRev: number, wordCount: number, anchors: AnchorUpdate[]) =>
       call("save", () => {
@@ -97,7 +170,11 @@ export function createMemoryServer(): MemoryServer {
           throw new ServerError(409, "stale", "A newer version was saved.", [], { headRev: d.head.rev, editorName: d.lastEditor || "Someone" });
         }
         void wordCount;
-        void anchors;
+        // The refreshed anchor offsets apply to this document's own threads only.
+        for (const a of anchors) {
+          const t = d.threads.find((x) => x.id === a.threadId);
+          if (t !== undefined) t.anchor = { ...t.anchor, start: a.start, end: a.end };
+        }
         d.head = { ...d.head, body, rev: d.head.rev + 1 };
         d.versions.set(d.head.rev, versionOf(d.head));
         d.lastEditor = ME;
@@ -141,6 +218,70 @@ export function createMemoryServer(): MemoryServer {
         if (codes.length > 0) throw new ServerError(422, "invalid_input", codes.join(","), codes);
         d.head = { ...d.head, setup: { ...setup, page: { ...setup.page } } };
       }),
+    listThreads: (docId) => call("listThreads", () => threadViews(doc(docId))),
+    createThread: (docId, anchor, body) =>
+      call("createThread", () => {
+        const d = doc(docId);
+        if (viewer.caps.comment !== true) forbidden();
+        checkBody(body);
+        const at = tick++;
+        d.threads.push({
+          id: nextThread++,
+          anchor: { ...anchor },
+          open: true,
+          authorName: viewer.name,
+          createdAt: at,
+          comments: [{ id: nextComment++, authorName: viewer.name, body: body.trim(), createdAt: at, edited: false, deleted: false }],
+        });
+        return threadViews(d);
+      }),
+    reply: (docId, threadId, body) =>
+      call("reply", () => {
+        const d = doc(docId);
+        if (viewer.caps.comment !== true) forbidden();
+        checkBody(body);
+        const t = threadOf(d, threadId);
+        t.comments.push({ id: nextComment++, authorName: viewer.name, body: body.trim(), createdAt: tick++, edited: false, deleted: false });
+        return threadViews(d);
+      }),
+    editComment: (docId, commentId, body) =>
+      call("editComment", () => {
+        const d = doc(docId);
+        const { comment } = commentOf(d, commentId);
+        if (comment.deleted || comment.authorName !== viewer.name) forbidden();
+        checkBody(body);
+        comment.body = body.trim();
+        comment.edited = true;
+        return threadViews(d);
+      }),
+    deleteComment: (docId, commentId) =>
+      call("deleteComment", () => {
+        const d = doc(docId);
+        const { thread, comment } = commentOf(d, commentId);
+        if (comment.deleted) return threadViews(d);
+        if (comment.authorName !== viewer.name && viewer.caps.breakLock !== true) forbidden();
+        comment.deleted = true;
+        comment.body = "";
+        // A thread whose only comment is deleted is removed.
+        if (thread.comments.length === 1) d.threads = d.threads.filter((x) => x.id !== thread.id);
+        return threadViews(d);
+      }),
+    resolveThread: (docId, threadId) =>
+      call("resolveThread", () => {
+        const d = doc(docId);
+        const t = threadOf(d, threadId);
+        if (!(viewer.caps.edit === true || (t.authorName === viewer.name && viewer.caps.comment === true))) forbidden();
+        t.open = false;
+        return threadViews(d);
+      }),
+    reopenThread: (docId, threadId) =>
+      call("reopenThread", () => {
+        const d = doc(docId);
+        const t = threadOf(d, threadId);
+        if (!(viewer.caps.edit === true || (t.authorName === viewer.name && viewer.caps.comment === true))) forbidden();
+        t.open = true;
+        return threadViews(d);
+      }),
     readSnapshot: (docId, rev) =>
       call("readSnapshot", () => {
         const v = doc(docId).versions.get(rev);
@@ -181,7 +322,19 @@ export function createMemoryServer(): MemoryServer {
       if (d) {
         d.head = head;
         d.versions.set(head.rev, versionOf(head));
+        if (head.threads.length > 0) d.threads = storedFrom(head.threads);
       } else docs.set(docId, newDoc(head));
+    },
+    setViewer: (next) => {
+      viewer = { name: next.name, caps: { ...next.caps } };
+    },
+    seedThreads: (docId, threads) => {
+      const d = doc(docId);
+      d.threads = storedFrom(threads);
+      for (const t of threads) {
+        if (t.id >= nextThread) nextThread = t.id + 1;
+        for (const c of t.comments) if (c.id >= nextComment) nextComment = c.id + 1;
+      }
     },
     setLockHolder: (docId, name) => {
       const d = doc(docId);

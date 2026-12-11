@@ -1,6 +1,6 @@
 // The one door from the browser to the server (docs/SPEC.md 4). Every editor operation goes through the Server
 // interface; the real transport (P3-30) and the harness's in-memory server both implement it.
-import type { AnchorUpdate, DocSetup, Head, LockView, StaleDetail } from "../../sp/lib/types";
+import type { Anchor, AnchorUpdate, DocSetup, Head, LockView, StaleDetail, ThreadView } from "../../sp/lib/types";
 
 export type Server = {
   readHead(docId: number): Promise<Head>;
@@ -12,6 +12,15 @@ export type Server = {
   rename(docId: number, title: string): Promise<void>;
   saveSetup(docId: number, setup: DocSetup): Promise<void>;
   readSnapshot(docId: number, rev: number): Promise<{ body: string; rev: number; title: string; setup: DocSetup }>;
+  // Threads (docs/SPEC.md 6.2 "Threads"): each answers the document's full, fresh list, open and resolved,
+  // ascending thread id.
+  listThreads(docId: number): Promise<ThreadView[]>;
+  createThread(docId: number, anchor: Anchor, body: string): Promise<ThreadView[]>;
+  reply(docId: number, threadId: number, body: string): Promise<ThreadView[]>;
+  editComment(docId: number, commentId: number, body: string): Promise<ThreadView[]>;
+  deleteComment(docId: number, commentId: number): Promise<ThreadView[]>;
+  resolveThread(docId: number, threadId: number): Promise<ThreadView[]>;
+  reopenThread(docId: number, threadId: number): Promise<ThreadView[]>;
   createDocument(title: string, folderId: number | null): Promise<{ id: number }>;
   putImage(docId: number, mime: string, bytes: Uint8Array): Promise<{ imageId: number }>;
   imageUrl(imageId: number): string;
@@ -161,7 +170,19 @@ async function uploadImage(mime: string, bytes: Uint8Array): Promise<number> {
   return id;
 }
 
+// The thread operations are wired to the server in P6-22; until then they reject.
+function notWired(): Promise<never> {
+  return Promise.reject(new ServerError(0, "not_wired", "This is not available yet."));
+}
+
 export const realServer: Server = {
+  listThreads: () => notWired(),
+  createThread: () => notWired(),
+  reply: () => notWired(),
+  editComment: () => notWired(),
+  deleteComment: () => notWired(),
+  resolveThread: () => notWired(),
+  reopenThread: () => notWired(),
   readHead: async (docId) => (await callQuery("docHead", { id: docId })) as Head,
   save: async (docId, body, baseRev, wordCount, anchors) =>
     (await callMutation("docSave", { id: docId, body, baseRev, wordCount, anchors })) as { rev: number },
