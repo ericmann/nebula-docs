@@ -7,7 +7,7 @@ import { bodyKeyFor, emptyBody, orderDocs, type LibraryDoc } from "../lib/librar
 import { lockState, mayAcquire } from "../lib/locks";
 import { daysLeft, purgeDue } from "../lib/trash";
 import * as audit from "./audit";
-import { can, capsFor, docSubject, effectiveRole, folderSubject, orgSubject, roleLabel } from "../lib/policy";
+import { can, capsFor, docSubject, effectiveRole, folderSubject, isDeactivatedStatus, orgSubject, roleLabel } from "../lib/policy";
 import { validatePageSetup } from "../lib/pagesetup";
 import type { Access, Actor, Caps, DocFacts, DocRole, DocSetup, GrantRole, LockView } from "../lib/types";
 import { validateFooterKind, validateHeaderText, validatePaper, validateTitle } from "../lib/validate";
@@ -641,4 +641,81 @@ export async function railCounts(actor: Actor, nowMs: number): Promise<{ shared:
   const others = await db.system.documents.list({ where: { ownerId: { ne: actor.memberId }, trashedAt: null } });
   const mine = await db.system.documents.list({ where: { ownerId: actor.memberId } });
   return { shared: readable(actor, ctx, others, nowMs, false).length, trash: readable(actor, ctx, mine, nowMs, true).length };
+}
+
+// ---- Admin recovery list (docs/SPEC.md 6.2 "Admin"). Titles, owners, sizes and trash state; never a body. ----
+
+export type AdminDocRow = {
+  id: number;
+  title: string;
+  ownerName: string;
+  sizeBytes: number;
+  updatedAt: number;
+  trashedAt: number | null;
+  daysLeft: number;
+};
+
+export type AdminDocLists = { orphaned: AdminDocRow[]; trashed: AdminDocRow[] };
+
+// doc.list_meta depends on no role on a document, only on the actor (an organization admin), so a neutral record
+// stands in for the document.
+function listMetaSubjectFacts(): DocFacts {
+  const facts: DocFacts = { ownerId: 0, generalAccess: "none", docGrant: null, folderGrants: [], trashed: false };
+  return facts;
+}
+
+// Documents owned by a deactivated member (untrashed, newest edit first, then id descending), and trashed documents
+// (soonest purge first: trashedAt ascending, then id) with daysLeft. One audit row per call (rule 15).
+export async function adminListDocuments(actor: Actor, nowMs: number): Promise<AdminDocLists> {
+  if (!can(actor, "doc.list_meta", docSubject(listMetaSubjectFacts()))) throw new Forbidden("doc.list_meta");
+  const members = await db.system.members.list({ orderBy: { id: "asc" } });
+  const names = new Map<number, string>();
+  const departed = new Set<number>();
+  for (const m of members) {
+    names.set(m.id, m.displayName);
+    if (isDeactivatedStatus(m.status)) departed.add(m.id);
+  }
+  const rows: DocRow[] = await db.system.documents.list({ orderBy: { id: "asc" } });
+  const orphaned: AdminDocRow[] = [];
+  const trashed: AdminDocRow[] = [];
+  for (const row of rows) {
+    if (isGone(row, nowMs)) continue;
+    let ownerName = "";
+    const known = names.get(row.ownerId);
+    if (known !== undefined) ownerName = known;
+    let left = 0;
+    if (row.trashedAt !== null) left = daysLeft(nowMs, row.trashedAt, config.trash.keepDays);
+    const item: AdminDocRow = {
+      id: row.id,
+      title: row.title,
+      ownerName: ownerName,
+      sizeBytes: row.sizeBytes,
+      updatedAt: row.updatedAt,
+      trashedAt: row.trashedAt,
+      daysLeft: left,
+    };
+    if (row.trashedAt !== null) {
+      trashed.push(item);
+    } else if (departed.has(row.ownerId)) {
+      orphaned.push(item);
+    }
+  }
+  orphaned.sort(byEditedDesc);
+  trashed.sort(byTrashedAsc);
+  await audit.record(actor.memberId, "admin.list_documents", "org", 0, String(orphaned.length) + " orphaned, " + String(trashed.length) + " trashed", nowMs);
+  return { orphaned: orphaned, trashed: trashed };
+}
+
+function byEditedDesc(a: AdminDocRow, b: AdminDocRow): number {
+  if (a.updatedAt !== b.updatedAt) return b.updatedAt - a.updatedAt;
+  return b.id - a.id;
+}
+
+function byTrashedAsc(a: AdminDocRow, b: AdminDocRow): number {
+  let x = 0;
+  let y = 0;
+  if (a.trashedAt !== null) x = a.trashedAt;
+  if (b.trashedAt !== null) y = b.trashedAt;
+  if (x !== y) return x - y;
+  return a.id - b.id;
 }

@@ -2,10 +2,11 @@
 import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Conflict, Forbidden, Invalid } from "../lib/errors";
-import { can, orgSubject } from "../lib/policy";
+import { can, isGuest, isPendingStatus, orgSubject } from "../lib/policy";
 import type { Access, Actor } from "../lib/types";
 import { validateDisplayName, validateJoinCode, validateTitle } from "../lib/validate";
 import * as audit from "./audit";
+import { isGone, type DocRow } from "./documents";
 
 const ACCESS_LEVELS: Access[] = ["none", "viewer", "commenter", "editor"];
 
@@ -85,4 +86,60 @@ export async function adminSetDefaultAccess(actor: Actor, access: Access, nowMs:
   await db.system.org.update(org.id, { defaultGeneralAccess: access });
   await audit.record(actor.memberId, "org.default_access", "org", org.id, access, nowMs);
   return { ok: true };
+}
+
+export type AdminCounts = {
+  people: { total: number; members: number; guests: number; pending: number };
+  documents: { total: number; trashed: number };
+  storage: { totalBytes: number; textBytes: number; imageBytes: number };
+  activity: { days: number; saves: number; conflicts: number };
+};
+
+const DAY_SEC = 86400;
+
+// The admin page's numbers (org.manage). People: pending by status, the rest by organization role (deactivated
+// people count under their role). Documents: every one not yet purge-due, and those in the trash. Storage: head and
+// snapshot text from their sizeBytes, images from theirs; no body is read. Activity: doc.save and doc.conflict audit
+// rows in the last config.admin.countDays days. One audit row per call (rule 15).
+export async function adminCounts(actor: Actor, nowMs: number): Promise<AdminCounts> {
+  if (!can(actor, "org.manage", orgSubject())) throw new Forbidden("org.manage");
+  const members = await db.system.members.list({ orderBy: { id: "asc" } });
+  let pending = 0;
+  let guests = 0;
+  let regular = 0;
+  for (const m of members) {
+    if (isPendingStatus(m.status)) {
+      pending = pending + 1;
+    } else if (isGuest({ memberId: m.id, orgRole: m.orgRole, status: m.status })) {
+      guests = guests + 1;
+    } else {
+      regular = regular + 1;
+    }
+  }
+  const docs: DocRow[] = await db.system.documents.list({ orderBy: { id: "asc" } });
+  let total = 0;
+  let trashed = 0;
+  let textBytes = 0;
+  for (const d of docs) {
+    if (isGone(d, nowMs)) continue;
+    total = total + 1;
+    if (d.trashedAt !== null) trashed = trashed + 1;
+    textBytes = textBytes + d.sizeBytes;
+  }
+  const snaps = await db.system.snapshots.list({ orderBy: { id: "asc" } });
+  for (const sn of snaps) textBytes = textBytes + sn.sizeBytes;
+  let imageBytes = 0;
+  const images = await db.system.images.list({ orderBy: { id: "asc" } });
+  for (const im of images) imageBytes = imageBytes + im.sizeBytes;
+  const days = config.admin.countDays;
+  const sinceSec = Math.floor(nowMs / 1000) - days * DAY_SEC;
+  const saves = await audit.countSince(actor, "doc.save", sinceSec);
+  const conflicts = await audit.countSince(actor, "doc.conflict", sinceSec);
+  await audit.record(actor.memberId, "admin.counts", "org", 0, "", nowMs);
+  return {
+    people: { total: members.length, members: regular, guests: guests, pending: pending },
+    documents: { total: total, trashed: trashed },
+    storage: { totalBytes: textBytes + imageBytes, textBytes: textBytes, imageBytes: imageBytes },
+    activity: { days: days, saves: saves, conflicts: conflicts },
+  };
 }
