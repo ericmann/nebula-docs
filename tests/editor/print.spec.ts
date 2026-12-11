@@ -141,7 +141,7 @@ test("the editor returns to its zoom after printing", async ({ page }) => {
   await page.getByRole("button", { name: "Print", exact: true }).click();
   await page.waitForFunction(() => (window as unknown as { printed: number }).printed > 0);
   // In the print layout the transform is gone; a closing print dialog (afterprint) brings it back.
-  expect(await page.locator(".nebula-sheet").evaluate((e) => e.style.transform)).toBe("none");
+  expect(await page.locator(".nebula-sheet").first().evaluate((e) => e.style.transform)).toBe("none");
   expect(await page.evaluate(() => document.documentElement.classList.contains("nebula-printing"))).toBe(true);
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   const after = await page.evaluate(() => ({
@@ -152,4 +152,52 @@ test("the editor returns to its zoom after printing", async ({ page }) => {
   }));
   expect(after).toEqual({ transform: "scale(0.75)", printing: false, hidden: 0, style: 0 });
   await expect(page.locator(".nebula-status-zoom")).toHaveText("75%");
+});
+
+test("each computed page prints as its own paper-sized block with break-after: page", async ({ page }) => {
+  await openDoc(page, paragraphs(24));
+  const count = Number(await page.locator("#nebula-root").getAttribute("data-page-count"));
+  expect(count).toBeGreaterThan(2);
+  await page.getByRole("button", { name: "Print", exact: true }).click();
+  await page.waitForFunction(() => (window as unknown as { printed: number }).printed > 0);
+  await page.emulateMedia({ media: "print" });
+  const blocks = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>(".nebula-print-pages > .nebula-print-page")).map((b) => {
+      const cs = getComputedStyle(b);
+      return { height: b.getBoundingClientRect().height, breakAfter: cs.breakAfter, overflow: cs.overflow, sizing: cs.boxSizing };
+    }),
+  );
+  const d = config.docDefaults;
+  const box = pageBox(
+    { paper: d.paper, orientation: d.orientation, marginTopMil: d.marginMil, marginBottomMil: d.marginMil, marginLeftMil: d.marginMil, marginRightMil: d.marginMil },
+    config.page.dpi,
+  );
+  expect(blocks.length).toBe(count);
+  blocks.forEach((b, i) => {
+    expect(b.height).toBeCloseTo(box.heightPx, 3);
+    expect(b.overflow).toBe("hidden");
+    expect(b.sizing).toBe("border-box");
+    expect(b.breakAfter).toBe(i + 1 < count ? "page" : "auto");
+  });
+  // The live sheet is off the paper; only the blocks print.
+  expect(await page.locator(".nebula-sheet").first().evaluate((e) => getComputedStyle(e).display)).toBe("none");
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  expect(await page.locator(".nebula-print-pages").count()).toBe(0);
+});
+
+test("a table crossing two page breaks prints no extra page", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { printed: number }).printed = 0;
+    window.print = () => {
+      (window as unknown as { printed: number }).printed += 1;
+    };
+  });
+  await page.goto("harness/index.html?fixture=tables");
+  await page.waitForFunction(() => document.getElementById("nebula-root")?.dataset.nebulaLoaded === "1");
+  await page.waitForTimeout(config.paging.debounceMs * 6);
+  const count = Number(await page.locator("#nebula-root").getAttribute("data-page-count"));
+  expect(count).toBeGreaterThan(3);
+  const pages = await pdfPages(await printToPdf(page));
+  expect(pages.length).toBe(count);
 });

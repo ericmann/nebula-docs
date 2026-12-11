@@ -1,10 +1,11 @@
 // Printing the editor's own pages (docs/SPEC.md 6.5 "Print" and "Browsers"; the digest's "Print recipe" and
 // "Pagination engine"). The browser never paginates on its own: printDocument waits for the fonts and a finished
-// pagination, adds @page with the paper size and no margin, and switches to the print layout, where the gaps
-// between pages are taken out (each page is then exactly the paper's height, so Chromium cuts the PDF at the
-// editor's own breaks), the zoom transform and the two-page layout are undone, and everything but the pages is
-// hidden (client/ui/print.css). Header, footer, page numbers and footnotes print as drawn. The layout returns to
-// normal on afterprint. Text only through textContent (rule 11); sizes only from pageBox and config (rule 22).
+// pagination, adds @page with the paper size and no margin, and switches to the print layout: for each computed
+// page, one block of exactly the paper size (box-sizing: border-box, overflow: hidden, break-after: page, the last
+// break-after: auto) that shows that page's window of a copy of the laid-out sheet, header, footer, page number and
+// footnotes included as drawn. The live sheet, the desk and the chrome are hidden (client/ui/print.css), so the
+// browser never fragments a table or a paragraph itself. The layout returns to normal on afterprint. DOM calls only
+// (rule 11); nothing is added to the document (rule 21); sizes only from pageBox and config (rule 22).
 import { config } from "../../sp/lib/config";
 import { pageBox, type PageSetup } from "../../sp/lib/pagesetup";
 import { fontsReady } from "./fonts";
@@ -13,7 +14,7 @@ export const FIREFOX_NOTICE = "For exact pages, print from a Chromium-based brow
 
 export type PrintOptions = { notify?: (text: string) => Promise<void> };
 
-type Saved = { el: HTMLElement; prop: "top" | "height" | "transform" | "minHeight" | "marginTop"; value: string };
+type Saved = { el: HTMLElement; prop: "transform"; value: string };
 
 let restore: (() => void) | null = null;
 
@@ -43,11 +44,54 @@ function px(value: string): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+// A copy of the sheet for page `index` (0-based): placed so the page's window is at the block's top left, without
+// the blocks that start below that window (they cannot show), ids, editing or the two-page places of its pieces.
+function pageCopy(sheet: HTMLElement, index: number, pitch: number, widthPx: number): HTMLElement {
+  const copy = sheet.cloneNode(true) as HTMLElement;
+  copy.removeAttribute("id");
+  for (const el of Array.from(copy.querySelectorAll("[id]"))) el.removeAttribute("id");
+  for (const el of Array.from(copy.querySelectorAll("[contenteditable]"))) el.removeAttribute("contenteditable");
+  copy.classList.remove("nebula-print-hide");
+  copy.classList.add("nebula-print-copy");
+  copy.setAttribute("aria-hidden", "true");
+  copy.style.transform = "none";
+  copy.style.position = "absolute";
+  copy.style.left = "0px";
+  copy.style.top = `${-index * pitch}px`;
+  copy.style.margin = "0px";
+  copy.style.width = `${widthPx}px`;
+  const end = (index + 1) * pitch;
+  const sheetTop = sheet.getBoundingClientRect().top;
+  // The document's top-level blocks after the window (measured on the live sheet, whose children are the same).
+  const live = sheet.querySelector<HTMLElement>(":scope > .nebula-editor");
+  const copied = copy.querySelector<HTMLElement>(":scope > .nebula-editor");
+  if (live !== null && copied !== null) {
+    const liveKids = Array.from(live.children);
+    const copyKids = Array.from(copied.children);
+    for (let i = liveKids.length - 1; i >= 0; i--) {
+      const top = (liveKids[i] as HTMLElement).getBoundingClientRect().top - sheetTop;
+      if (top < end) break;
+      copyKids[i]?.remove();
+    }
+  }
+  // Page boxes and overlay pieces at their one-column places; those of other pages are dropped.
+  for (const layer of Array.from(copy.querySelectorAll<HTMLElement>(":scope > .nebula-pages, :scope > .nebula-page-overlay"))) {
+    for (const child of Array.from(layer.children)) {
+      const el = child as HTMLElement;
+      if (el.dataset.twoTop !== undefined) {
+        el.style.top = el.dataset.oneTop ?? "";
+        el.style.left = el.dataset.oneLeft ?? "";
+      }
+      if (Math.floor(px(el.style.top) / pitch) !== index) el.remove();
+    }
+  }
+  return copy;
+}
+
 // Switches the page to the print layout; returns the function that switches it back.
 export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => void {
   const box = pageBox(setup, config.page.dpi);
-  const gap = config.page.gapPx;
-  const pitch = box.heightPx + gap;
+  const pitch = box.heightPx + config.page.gapPx;
   const saved: Saved[] = [];
   const set = (el: HTMLElement, prop: Saved["prop"], value: string) => {
     saved.push({ el, prop, value: el.style[prop] });
@@ -68,14 +112,14 @@ export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => vo
   style.textContent = `@page { size: ${size}; margin: 0; } @media print { * { orphans: 1; widows: 1; } }`;
   document.head.appendChild(style);
 
-  // The two-page layout and the zoom transform are undone for the print.
+  // The two-page layout and the zoom transform are undone (the copies are taken from the one-column sheet).
   if (sheet.classList.contains("nebula-two-pages")) {
     sheet.classList.remove("nebula-two-pages");
     removed.push({ el: sheet, name: "nebula-two-pages" });
   }
   set(sheet, "transform", "none");
 
-  // Only the path from the body to the sheet stays; its other branches are hidden.
+  // Only the path from the body to the sheet stays; its other branches, and the live sheet itself, are hidden.
   addClass(document.documentElement, "nebula-printing");
   let node: HTMLElement | null = sheet;
   while (node !== null && node !== document.body) {
@@ -87,48 +131,37 @@ export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => vo
     }
     node = parent;
   }
+  addClass(sheet, "nebula-print-hide");
 
-  // Take the gaps out: every breaker loses one gap, and a spacer that follows pages ended by pushed table rows
-  // (not by a breaker) loses one gap for each of those pages too; every drawn page and overlay piece moves up one
-  // gap per page.
-  for (const widget of Array.from(sheet.querySelectorAll<HTMLElement>(".nebula-paging"))) {
-    let y = 0;
-    const parts = Array.from(widget.children) as HTMLElement[];
-    for (let i = 0; i + 1 < parts.length; i += 2) {
-      const spacer = parts[i];
-      const breaker = parts[i + 1];
-      if (spacer === undefined || breaker === undefined) continue;
-      const margin = px(spacer.style.marginTop);
-      const height = px(breaker.style.height);
-      const top = y + margin;
-      const page = Math.floor(top / pitch) + 1;
-      const previous = Math.round(y / pitch);
-      set(spacer, "marginTop", `${Math.max(0, margin - (page - 1 - previous) * gap)}px`);
-      set(breaker, "height", `${Math.max(0, height - gap)}px`);
-      y = top + height;
-    }
-  }
-  for (const layer of Array.from(sheet.querySelectorAll<HTMLElement>(":scope > .nebula-pages, :scope > .nebula-page-overlay"))) {
-    for (const child of Array.from(layer.children)) {
-      const el = child as HTMLElement;
-      const top = px(el.dataset.oneTop ?? el.style.top);
-      const index = Math.max(0, Math.floor(top / pitch));
-      set(el, "top", `${top - index * gap}px`);
-    }
-  }
-  // Rows pushed onto a new page lose one gap the same way (the push is in the document's DOM, so the gap is taken
-  // off through a variable on the sheet rather than by editing the row).
-  sheet.style.setProperty("--nebula-print-gap", `${gap}px`);
+  // One paper-sized block per computed page, beside the sheet (so the sheet's ancestors' rules still apply).
+  const sheetWidth = sheet.offsetWidth;
   const count = Number(sheet.closest<HTMLElement>("[data-nebula-mount]")?.dataset.pageCount ?? "1") || 1;
-  set(sheet, "minHeight", `${count * box.heightPx}px`);
-  set(sheet, "height", `${count * box.heightPx}px`);
+  const pages = document.createElement("div");
+  pages.className = "nebula-print-pages";
+  for (let k = 0; k < count; k++) {
+    const block = document.createElement("div");
+    block.className = "nebula-print-page";
+    const s = block.style;
+    s.boxSizing = "border-box";
+    s.position = "relative";
+    s.overflow = "hidden";
+    s.width = `${box.widthPx}px`;
+    s.height = `${box.heightPx}px`;
+    s.margin = "0px";
+    s.padding = "0px";
+    s.breakAfter = k + 1 < count ? "page" : "auto";
+    s.breakInside = "avoid";
+    block.appendChild(pageCopy(sheet, k, pitch, sheetWidth));
+    pages.appendChild(block);
+  }
+  sheet.after(pages);
 
   return () => {
+    pages.remove();
     for (let i = saved.length - 1; i >= 0; i--) {
       const s = saved[i];
       if (s !== undefined) s.el.style[s.prop] = s.value;
     }
-    sheet.style.removeProperty("--nebula-print-gap");
     for (const c of classes) c.el.classList.remove(c.name);
     for (const r of removed) r.el.classList.add(r.name);
     style.remove();
@@ -147,6 +180,10 @@ export async function printDocument(setup: PageSetup, options: PrintOptions = {}
   await finishedPagination(sheet);
   restore?.();
   restore = enterPrintLayout(setup, sheet);
+  // The copies' images come from the cache, but must be decoded before the print dialog takes its snapshot.
+  for (const img of Array.from(document.querySelectorAll<HTMLImageElement>(".nebula-print-pages img"))) {
+    await img.decode().catch(() => undefined);
+  }
   const done = () => {
     window.removeEventListener("afterprint", done);
     restore?.();

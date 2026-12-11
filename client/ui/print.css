@@ -1,5 +1,8 @@
 /* The print layout (client/platform/print.ts; docs/SPEC.md 6.5 "Print"): only the pages print, at their exact
    size, with nothing of the editor's chrome. The classes are set by enterPrintLayout and removed afterwards. */
+.nebula-print-pages {
+  display: none;
+}
 @media print {
   html.nebula-printing,
   html.nebula-printing body {
@@ -29,6 +32,15 @@
     transform: none !important;
     overflow: hidden !important;
   }
+  /* One paper-sized block per computed page (sized in client/platform/print.ts); the browser cuts only between them. */
+  html.nebula-printing .nebula-print-pages {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html.nebula-printing .nebula-print-page {
+    display: block !important;
+  }
   html.nebula-printing .nebula-page {
     box-shadow: none !important;
   }
@@ -36,7 +48,7 @@
   html.nebula-printing .nebula-editor ol.footnotes {
     display: none !important;
   }
-  /* A scroll container cannot be split across pages: a table's wrapper must let the table break between rows. */
+  /* A table wraps into a scroll container on screen; on paper its rows show as laid out. */
   html.nebula-printing .nebula-editor .tableWrapper {
     overflow: visible !important;
   }
