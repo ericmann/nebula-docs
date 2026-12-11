@@ -49,7 +49,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-07 Actions: folders and documents
 - [x] P2-08 Pages: home with the document table
 - [x] P2-09 Pages: folder, new document, document placeholder
-- [ ] P2-10 Pages: shared, starred, trash; rail folders and counts
+- [x] P2-10 Pages: shared, starred, trash; rail folders and counts
 - [ ] P2-11 Client: title filter
 - [ ] P2-12 Phase 2 walk
 - [ ] P2-13 Phase 2 publish and live walk
@@ -496,3 +496,8 @@ Library wrapper div.library-body[data-nebula-mount="library"]. Pages load /nebul
 /d/new/ and /d/new/[folderId]/ create during GET render then redirect to /d/<id>/ (unauthorized -> 404).
 /d/[id]/: DocumentShell (title h1, crumbs names, History/Share by caps), text "The editor arrives in the next phase.", stars.recordOpen; trashed/unreadable -> 404.
 COMPILER: a JSX prop named `children` must be JSX-typed.
+
+### P2-10 — 71854b8
+
+/shared/ (h1 "Shared with me"), /starred/ ("Starred"), /trash/ ("Trash") via sp/app/shared/load.ts (sharedData, starredData, trashData) and sp/components/listView.tsx (ListView, TrashView: rows tr[data-doc-id], "N days left", Restore button aria "Restore <title>", details summary "Delete forever" -> form "Yes, delete forever"). Empty states: "Nothing has been shared with you yet.", "Star a document to keep it here.", "The trash is empty."
+railData now: folders from listOwned (depth), sharedCount/trashCount from documents.railCounts. unreadCount still 0 (P6-12). compiler-mem 25 MB.
