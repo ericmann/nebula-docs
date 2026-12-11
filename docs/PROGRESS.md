@@ -145,7 +145,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-24 Phase 6 publish and live walk
 - [x] P6-25 Phase 6 end: push and manual check
 - [x] P7-01 Phase 7 wiring: converter dependencies and the import seam
-- [ ] P7-02 Converter worker and lazy loading
+- [x] P7-02 Converter worker and lazy loading
 - [ ] P7-03 Document to HTML for export
 - [ ] P7-04 Reference document and Word export
 - [ ] P7-05 Data and endpoint: import a body
@@ -1175,3 +1175,12 @@ Deps: pandoc-wasm 1.1.0 (exact; GPL-2.0-or-later; + @bjorn3/browser_wasi_shim), 
 Server.importBody(docId, body, wordCount, fileName) -> {rev}; real = mutation docImportBody input {id, body, wordCount, fileName} (P7-05 must export `docImportBody` with these keys).
 memoryServer: Version gains kind/label; importBody needs caps.edit (403), validateBody (422), head at first rev else 409 "not_new"; no lock needed; records kind "import" label "Imported from <fileName>". New harness method server.versions(docId) -> {rev, kind, label}[] ascending.
 Tests: server.spec.ts +2 (15). test:editor 224 green.
+
+### P7-02 — 1ea13c0
+
+client/convert/converter.ts: convert(request) (per task signature), ConvertError {code "unreadable"|"unavailable"}, onConverterLoading(fn) -> unsubscribe (true on first load, false when ready/failed), setConverterBase(url) (default "/nebula/"), types WorkerRequest/WorkerReply, WORKER_FILE/BINARY_FILE.
+client/convert/worker.ts: classic worker, fetches pandoc.wasm beside itself, one request at a time; docx->html uses extract-media "media" (media files returned as {name: "media/media/imageN.ext", bytes}); referenceDoc -> --reference-doc; non-"PK" docx refused before pandoc; pandoc throw -> new instance.
+client/convert/pandoc-core.d.ts (new, outside Files touched): types for "pandoc-wasm-core", aliased in build-client to node_modules/pandoc-wasm/src/core.js (package exports hide it).
+client/ui/converterProgress.ts: createConverterProgress(host) -> {element p[role=status], set(loading)}; text "Preparing the converter (one time)". client/ui cannot import client/convert, so callers wire onConverterLoading -> progress.set.
+build-client: dist/client/convert-worker.js + pandoc.wasm (58.6 MB, published under /nebula/); dist/harness/converter.html + converter.js (window.nebulaConverter {convert, events}).
+Tests: converter.spec.ts (6). test:editor 230 green.
