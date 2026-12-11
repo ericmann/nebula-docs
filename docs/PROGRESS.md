@@ -30,7 +30,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-06 Data: accounts and members
 - [x] P1-07 Data: admin people functions and acting-as
 - [x] P1-08 The identity door: actor.ts
-- [ ] P1-09 Actions: guard, org, members
+- [x] P1-09 Actions: guard, org, members
 - [ ] P1-10 Layout, tokens and shared UI fragments
 - [ ] P1-11 Pages: landing, setup, join, waiting, empty home
 - [ ] P1-12 Admin page: people, join code, default access
@@ -385,3 +385,10 @@ members.ts: adminApprove(actor, memberId, orgRole member|guest, nowMs) (pending 
 
 sp/platform/actor.ts (all async): homeActor(ctx), optionalActor(ctx), requireActor(ctx) (Forbidden sign_in/inactive), visitor(ctx) -> {kind: anonymous|unjoined|waiting|off|ok, userId, name, actor, actingName}. Types HasUser {user:{id,name}|null}, Visitor, VisitorKind. Pass whole page props / ctx.
 View as applies only if acting.isDemo and can(home, demo.act_as, demoSubject(true)). waiting/off return home actor.
+
+### P1-09 — b7f37bb
+
+sp/actions/guard.ts: toHttpError(e): never (Forbidden 403 forbidden, NotFound 404 not_found, Invalid 422 invalid_input with message = codes joined by ",", Conflict 409 code=e.code, message = JSON {text, headRev, editorName} when detail else text; else 500); idFrom(v) (Invalid bad_id), orgRoleFrom(s), accessFrom(s).
+Pattern: mutation({access:"authenticated", rateLimit: config.rate.write}, async (ctx, input: {...}) => { try { ... } catch (e) { return toHttpError(e); } }).
+org.ts: setupOrg{orgName,displayName,joinCode}, saveJoinCode{joinCode}, saveDefaultAccess{access}. members.ts: join{displayName,joinCode}, approveMember{memberId,orgRole}, setMemberRole{memberId,orgRole}, deactivateMember{memberId}, reactivateMember{memberId}, startViewAs{memberId}, stopViewAs (no input).
+COMPILER: `throw e` refused even for HttpError; a mutation handler may take only ctx.
