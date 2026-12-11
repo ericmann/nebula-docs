@@ -213,7 +213,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [-] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
-- [ ] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
+- [x] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
 - [ ] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
 - [ ] R1-04 Links test: control characters are refused
 - [ ] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
@@ -1569,3 +1569,12 @@ sp/lib/policy.ts: export grantCanEdit(role: GrantRole) (plain if, true only for 
 sp/data/threads.ts namedEditors: doc and folder grants use grantCanEdit; the typed "editor" constant and roleRank import are gone.
 tests/lib/policy.test.ts: "grantCanEdit is true only for an editor grant".
 docs/kukulu.json policy-literals-in-policy: new alternative for `const x: GrantRole|Access|OrgRole|MemberStatus|DocRole = "<rule 7 literal>"`; shouldMatch adds the original line, shouldNotMatch adds the let default and the GRANT_ROLES list. Whole tree: no hits. compiler-mem 264 MB.
+
+### R1-02 — 33dd820
+
+sp/components/ imports sp/lib only (plus each other). Bound forms moved unchanged into new sp/app/forms.tsx (builders: docRowMores, newFolderForm, folderCreateForm, folderManagePanel, trashRestoreForms/trashDeleteForms, peopleRoleForms/peopleActionForms, joinCodeForm, defaultAccessForm, loadDemoForm, viewAsForms, transferForms, recoveryRestoreForms, accessChanges, addPersonForm, versionCopy/Restore/Name/NonceForm).
+sf check F4001 refuses a function passed as a prop ("holds functions ... can't be used as a value in PHP"): render-function props are impossible, so pages pass elements (one per form, or an array per row indexed by map((r, i))).
+Also touched sp/components/adminPage.tsx (pass-through, not in the list); accessTable exports AddFields.
+docs/kukulu.json: ui-imports-core-only paths [sp/components/] (+ createFolder shouldMatch; old tree: 9 files hit, now 0); data-layer-imports and actions-never-import-app forbid components/ (+ DocRow shouldMatch).
+Not yet live: R1-06 must walk home, folder, shared, starred, trash, admin, share and history pages (forms post as before).
+Codebase note: SpacePress compiles server JSX to PHP; values holding functions cannot be passed or stored (F4001), only called.
