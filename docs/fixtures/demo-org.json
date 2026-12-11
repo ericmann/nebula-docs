@@ -1,0 +1,173 @@
+{
+  "note": "Tidewater Supply Co. is fictional, as is every person and document here (docs/SPEC.md 6.7). Edited times are days before the load; 0 is today.",
+  "org": {
+    "name": "Tidewater Supply Co.",
+    "joinCode": "tidewater-docs-2027-q1"
+  },
+  "people": [
+    { "key": "maya", "displayName": "Maya Lindqvist", "orgRole": "admin", "status": "active", "part": "author and owner of the plan" },
+    { "key": "ines", "displayName": "Ines Halloran", "orgRole": "member", "status": "active", "part": "editor on the plan" },
+    { "key": "dev", "displayName": "Dev Okafor", "orgRole": "member", "status": "active", "part": "commenter on the plan" },
+    { "key": "renee", "displayName": "Renee Marsh", "orgRole": "member", "status": "active", "part": "commenter through the folder Planning / 2027" },
+    { "key": "tomas", "displayName": "Tomas Varga", "orgRole": "member", "status": "active", "part": "owns other documents; reads the plan through the company-wide level" },
+    { "key": "aiko", "displayName": "Aiko Tanabe", "orgRole": "member", "status": "active", "part": "reads the plan through the company-wide level until the film adds her as a commenter" },
+    { "key": "priya", "displayName": "Priya Raman", "orgRole": "guest", "status": "active", "part": "viewer on the plan, by name" },
+    { "key": "wren", "displayName": "Wren Tolliver", "orgRole": "guest", "status": "pending", "part": "waiting for approval" },
+    { "key": "luis", "displayName": "Luis Ferreira", "orgRole": "member", "status": "deactivated", "part": "owns two documents that need recovery" }
+  ],
+  "folders": [
+    { "key": "planning", "name": "Planning", "parent": null, "owner": "maya" },
+    { "key": "planning-2027", "name": "2027", "parent": "planning", "owner": "maya" },
+    { "key": "policies", "name": "Policies", "parent": null, "owner": "maya" },
+    { "key": "letters", "name": "Letters", "parent": null, "owner": "maya" }
+  ],
+  "folderGrants": [
+    { "folder": "planning-2027", "member": "renee", "role": "commenter" }
+  ],
+  "documents": [
+    {
+      "key": "plan",
+      "title": "Q1 2027 operating plan",
+      "folder": "planning-2027",
+      "owner": "maya",
+      "generalAccess": "viewer",
+      "grants": [
+        { "member": "ines", "role": "editor" },
+        { "member": "dev", "role": "commenter" },
+        { "member": "priya", "role": "viewer" }
+      ],
+      "homeRole": "editor",
+      "openThreads": 3,
+      "resolvedThreads": 11,
+      "editedDaysAgo": 0,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "supplier-policy",
+      "title": "Supplier onboarding policy",
+      "folder": "policies",
+      "owner": "maya",
+      "generalAccess": "viewer",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 1,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 1,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "checkout-review",
+      "title": "Checkout incident review, Nov 30",
+      "folder": null,
+      "owner": "dev",
+      "generalAccess": "none",
+      "grants": [{ "member": "maya", "role": "commenter" }],
+      "homeRole": null,
+      "openThreads": 9,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 2,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "lease-letter",
+      "title": "Warehouse lease renewal letter",
+      "folder": "letters",
+      "owner": "maya",
+      "generalAccess": "none",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 5,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "staffing-memo",
+      "title": "Peak season staffing memo",
+      "folder": null,
+      "owner": "renee",
+      "generalAccess": "none",
+      "grants": [{ "member": "maya", "role": "editor" }],
+      "homeRole": null,
+      "openThreads": 2,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 6,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "returns-handbook",
+      "title": "Returns handbook, 4th edition",
+      "folder": "policies",
+      "owner": "tomas",
+      "generalAccess": "viewer",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 11,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "board-update",
+      "title": "Board update, November",
+      "folder": "planning",
+      "owner": "maya",
+      "generalAccess": "none",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 18,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "carrier-notes",
+      "title": "Returns carrier contract notes",
+      "folder": null,
+      "owner": "luis",
+      "generalAccess": "none",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 27,
+      "trashedDaysAgo": null,
+      "isTemplate": false
+    },
+    {
+      "key": "vendor-scorecard",
+      "title": "Vendor scorecard template",
+      "folder": null,
+      "owner": "luis",
+      "generalAccess": "none",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 40,
+      "trashedDaysAgo": null,
+      "isTemplate": true
+    },
+    {
+      "key": "holiday-cutoffs",
+      "title": "Holiday shipping cutoffs",
+      "folder": null,
+      "owner": "dev",
+      "generalAccess": "none",
+      "grants": [],
+      "homeRole": null,
+      "openThreads": 0,
+      "resolvedThreads": 0,
+      "editedDaysAgo": 9,
+      "trashedDaysAgo": 4,
+      "isTemplate": false
+    }
+  ]
+}
