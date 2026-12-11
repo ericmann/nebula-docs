@@ -117,7 +117,7 @@ export function Recovery(props: { orphaned: RecoveryItem[]; trashed: RecoveryIte
           {props.error}
         </p>
       ) : null}
-      {empty ? <p className="muted empty-state">No document needs recovery: no deactivated person owns one, and the trash is empty.</p> : null}
+      {empty ? <p className="muted empty-state">No documents need recovery.</p> : null}
       <ul className="recovery-list">
         {props.orphaned.map((d) => (
           <li className="recovery-row" data-doc-id={String(d.id)}>

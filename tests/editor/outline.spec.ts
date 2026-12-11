@@ -179,3 +179,13 @@ test("the status bar reads Page X of Y for the selection", async ({ page }) => {
   await selectText("one");
   await expect(line).toHaveText("Page 1 of 2");
 });
+
+test("an empty outline shows its sentence", async ({ page }) => {
+  await openDoc(page, [{ type: "paragraph", content: [{ type: "text", text: "No headings here." }] }]);
+  const nav = page.getByRole("navigation", { name: "Outline" });
+  await expect(nav.getByText("Headings you add will appear here.")).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+  await page.evaluate(() => window.nebulaHarness!.editor!.chain().setTextSelection(1).setHeading({ level: 1 }).run());
+  await expect(rows(page)).toHaveCount(1);
+  await expect(nav.getByText("Headings you add will appear here.")).toHaveCount(0);
+});

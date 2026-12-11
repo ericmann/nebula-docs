@@ -153,7 +153,7 @@ export function buildCommentsMargin(editor: Editor, sheet: HTMLElement): Comment
   const LABELS: Record<PanelKind, { label: string; empty: string }> = {
     detached: { label: "Detached comments", empty: "No comments have lost their place." },
     resolved: { label: "Resolved comments", empty: "No resolved comments." },
-    all: { label: "Comments", empty: "No open comments." },
+    all: { label: "Comments", empty: "No comments." },
   };
 
   function openPanel(kind: PanelKind, opener: HTMLElement): void {

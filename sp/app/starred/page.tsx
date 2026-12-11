@@ -24,7 +24,7 @@ export default async function Page(props: PageProps) {
       rows={d.rows}
       folders={d.folders}
       total={d.total}
-      empty="Star a document to keep it here."
+      empty="You have not starred any documents."
       pathBase="/starred/"
     />
   );

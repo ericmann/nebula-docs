@@ -431,3 +431,10 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* The outline's sentence when the document has no headings. */
+.nebula-outline-empty {
+  padding: 4px 8px;
+  color: #5f646d;
+  font-size: 12px;
+}

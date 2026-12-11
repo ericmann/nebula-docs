@@ -1,3 +1,4 @@
+import { config } from "../lib/config";
 // Shared with me, Starred and Trash: the library shell with one list (docs/SPEC.md 6.3).
 import { deleteDocumentForever, restoreDocument } from "../actions/documents";
 import type { RailProps } from "./rail";
@@ -29,7 +30,7 @@ export function TrashView(props: { rail: RailProps; rows: TrashItem[]; error: st
         <p className="muted">Documents in the trash are deleted for good after the number of days shown.</p>
         {props.error ? <p role="alert">{props.error}</p> : null}
         {props.rows.length === 0 ? (
-          <p className="muted empty-state">The trash is empty.</p>
+          <p className="muted empty-state">{"The trash is empty. Documents stay here for " + String(config.trash.keepDays) + " days."}</p>
         ) : (
           <div className="table-scroll">
             <table className="dense docs">

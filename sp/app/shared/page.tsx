@@ -24,7 +24,7 @@ export default async function Page(props: PageProps) {
       rows={d.rows}
       folders={d.folders}
       total={d.total}
-      empty="Nothing has been shared with you yet."
+      empty="Nothing has been shared with you."
       pathBase="/shared/"
     />
   );

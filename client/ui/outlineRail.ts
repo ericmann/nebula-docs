@@ -8,6 +8,8 @@ import { buildOutline, type OutlineHeading, type OutlineRow } from "../lib/outli
 import { pageOf as pageOfBreaks } from "../lib/paging";
 import { paginationKey } from "../editor/pagination";
 
+export const OUTLINE_EMPTY = "Headings you add will appear here.";
+
 const INDENT_PX = 12;
 
 export type OutlineRail = { refresh: () => void; setPages: (pageOf: (blockId: string) => number) => void };
@@ -65,6 +67,12 @@ export function buildOutlineRail(nav: HTMLElement, editor: Editor): OutlineRail 
     if (key === shown) return;
     shown = key;
     list.replaceChildren();
+    if (next.length === 0) {
+      const item = document.createElement("li");
+      item.className = "nebula-outline-empty";
+      item.textContent = OUTLINE_EMPTY;
+      list.appendChild(item);
+    }
     for (const row of next) {
       const item = document.createElement("li");
       const b = document.createElement("button");

@@ -106,6 +106,7 @@ export function HistoryPage(props: HistoryProps) {
           <h1 className="page-title">Version history</h1>
           <section aria-label="Versions" className="history-list">
             <h2 className="section-title">Versions</h2>
+            {props.versions.length <= 1 ? <p className="muted empty-state">No earlier versions yet. Versions are saved as you edit.</p> : null}
             <ul className="version-list">
               {props.versions.map((v) => (
                 <li>

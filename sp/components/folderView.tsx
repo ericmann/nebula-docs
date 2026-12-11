@@ -111,7 +111,7 @@ export function FolderView(props: {
             </ul>
           </section>
         ) : null}
-        <DocTable label="Documents" rows={props.rows} folders={props.folders} total={props.total} page={1} pages={1} pathBase={"/folder/" + String(props.id) + "/"} empty="No documents in this folder yet." />
+        <DocTable label="Documents" rows={props.rows} folders={props.folders} total={props.total} page={1} pages={1} pathBase={"/folder/" + String(props.id) + "/"} empty={props.subfolders.length === 0 ? "This folder is empty." : "No documents in this folder yet."} />
         {props.sharing ? props.sharing : null}
       </div>
     </LibraryShell>

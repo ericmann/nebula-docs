@@ -3,7 +3,7 @@
 // for the organization, the people with access and why, adding a person, and ownership. Every change is a bound form.
 import type { PageProps } from "spacepress/app";
 import { notFound, redirect, useFormState } from "spacepress/app";
-import { accessLabel, isGuest } from "../../../../lib/policy";
+import { accessLabel, grantsAccess, isGuest } from "../../../../lib/policy";
 import type { Access } from "../../../../lib/types";
 import { optionalActor } from "../../../../platform/actor";
 import { nowMs } from "../../../../platform/clock";
@@ -103,6 +103,11 @@ export default async function SharePage(props: PageProps) {
   if (general.error) error = errorText(general.error.message);
   if (transfer.error) error = errorText(transfer.error.message);
   const docId = String(id);
+  // Nobody but the owner is listed and the organization has no general access.
+  let onlyOwner = !grantsAccess(row.generalAccess);
+  for (const r of rows) {
+    if (r.memberId !== meta.ownerId) onlyOwner = false;
+  }
   const owned = meta.ownerId === actor.memberId;
   return (
     <div className="document">
@@ -147,7 +152,8 @@ export default async function SharePage(props: PageProps) {
           </section>
           <section aria-label="People with access" className="section share-section">
             <h2 className="section-title">People with access</h2>
-            <AccessTable kind="doc" targetId={id} rows={rows} meId={actor.memberId} empty="Nobody has access yet." />
+            <AccessTable kind="doc" targetId={id} rows={rows} meId={actor.memberId} empty="Only you can open this document." />
+            {onlyOwner ? <p className="muted empty-state">Only you can open this document.</p> : null}
             <AddPerson kind="doc" targetId={id} choices={addChoices} />
           </section>
           <section aria-label="Ownership" className="section share-section">

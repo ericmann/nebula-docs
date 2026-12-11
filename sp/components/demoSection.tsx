@@ -37,7 +37,9 @@ export function DemoSection(props: { stateText: string; members: DemoMemberRow[]
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : (
+        <p className="muted empty-state">Demo data is not loaded.</p>
+      )}
     </section>
   );
 }

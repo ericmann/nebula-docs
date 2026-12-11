@@ -13,7 +13,7 @@ export function NotificationList(props: { rail: RailProps; rows: NotificationIte
     <LibraryShell rail={props.rail} title="Notifications">
       <div className="library-body">
         {props.rows.length === 0 ? (
-          <p className="muted empty-state">No notifications yet. You will see them here when someone shares with you, comments on your documents, or replies to you.</p>
+          <p className="muted empty-state">You have no notifications.</p>
         ) : (
           <ul className="notification-list" aria-label="Notifications">
             {props.rows.map((n) => (

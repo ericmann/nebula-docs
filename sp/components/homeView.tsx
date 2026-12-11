@@ -63,7 +63,7 @@ export function HomeView(props: {
           page={props.page}
           pages={props.pages}
           pathBase="/home/"
-          empty="No documents yet."
+          empty="No documents yet. Choose New document to start one."
         />
       </div>
     </LibraryShell>
