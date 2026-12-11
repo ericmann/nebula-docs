@@ -101,7 +101,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-12 Zoom
 - [x] P4-13 Data, endpoint and route for page setup
 - [x] P4-14 Page setup panel
-- [ ] P4-15 Print
+- [x] P4-15 Print
 - [ ] P4-16 Page numbers in the outline and status bar
 - [ ] P4-17 Fidelity fixtures
 - [ ] P4-18 Page-fidelity test
@@ -878,3 +878,13 @@ main.ts: builds the panel on head load (applies head.setup incl. furniture); dat
 toolbar.ts: "Page setup" button last in rove. statusBar.ts: .nebula-paper-line button (text from sheet data-page-setup, updates on PAGE_SETUP_EVENT) opens the panel.
 Changed tests/editor/toolbar-marks.spec.ts (End -> Page setup). P4-15 adding Print to the toolbar will move End again.
 Tests: setup-panel.spec.ts (8). test:editor 165 green.
+
+### P4-15 — a648325
+
+client/platform/print.ts: FIREFOX_NOTICE, enterPrintLayout(setup, sheet) -> restore fn, printDocument(setup, {notify?}) (fontsReady, fire nebula-page-setup + wait 2 debounce + 2 frames, enter layout, window.print(), restore on afterprint). Print layout: <style data-nebula-print> @page {size: letter|A4 <orientation>; margin: 0} + orphans/widows 1; html.nebula-printing; ancestors .nebula-print-path, siblings .nebula-print-hide; breakers -gap; page boxes/overlay pieces -index*gap; sheet height count*H; two-pages class + transform removed.
+client/ui/print.css (imported by toolbar.ts): @media print rules for those classes; hides guides, ruler, panel, find panel, gap masks.
+toolbar.ts: Print button (last in rove) + Mod+P; setupPanel.ts: "Print or save as PDF" wired (enabled), notifyThenContinue(text) dialog exported.
+Changed tests/editor/toolbar-marks.spec.ts (End -> Print).
+Codebase note: Playwright page.pdf() fires afterprint after rendering; tests stub window.print and read the layout before afterprint.
+pdf text: pdfjs-dist/legacy/build/pdf.mjs getDocument({data}) in Node works without worker config.
+Tests: print.spec.ts (5). test:editor 170 green.
