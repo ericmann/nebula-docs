@@ -98,6 +98,9 @@
 .nebula-card-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  /* A long comment scrolls inside its card (docs/tuning.md "limits.commentMax"), so the card stays usable. */
+  max-height: 240px;
+  overflow-y: auto;
 }
 .nebula-card-deleted {
   color: #5f646d;

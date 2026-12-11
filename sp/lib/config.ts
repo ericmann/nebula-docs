@@ -31,8 +31,8 @@ export const config = {
   },
   limits: {
     titleMax: 191,
-    commentMax: 4000, // ⚠️ ASSUMPTION
-    quoteMax: 500, // ⚠️ ASSUMPTION
+    commentMax: 4000, // tuned P8-16: kept (docs/tuning.md)
+    quoteMax: 500, // tuned P8-16: kept (docs/tuning.md)
     headerMax: 120,
     openThreadsMax: 200,
     pageSize: 50,
@@ -47,8 +47,8 @@ export const config = {
     gapPx: 16,
   },
   paging: {
-    debounceMs: 60, // ⚠️ ASSUMPTION
-    budgetMs: 150, // ⚠️ ASSUMPTION
+    debounceMs: 60, // ⚠️ ASSUMPTION, kept on P4-22's measurement; docs/tuning.md
+    budgetMs: 150, // ⚠️ ASSUMPTION, kept on P4-22's measurement; docs/tuning.md
   },
   zoom: {
     steps: [50, 75, 90, 100, 125, 150, 200],
