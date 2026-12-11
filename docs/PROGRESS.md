@@ -143,7 +143,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-22 Wire the thread transport into server.ts
 - [x] P6-23 Phase 6 walk
 - [x] P6-24 Phase 6 publish and live walk
-- [ ] P6-25 Phase 6 end: push and manual check
+- [x] P6-25 Phase 6 end: push and manual check
 - [ ] P7-01 Phase 7 wiring: converter dependencies and the import seam
 - [ ] P7-02 Converter worker and lazy loading
 - [ ] P7-03 Document to HTML for export
@@ -1162,3 +1162,9 @@ node --check OK; not run live yet (P6-24).
 Publish v21 activated (1 of 3). Bundle 565,979 B raw / 179,564 gzip; compiler-mem peak 244 MB.
 Walks on v21: phase1 7/7, phase2 10/10, phase3 8/8, phase4 7/7, phase5 8/8, phase6 14/14 (first run 13/14: walk clicked "N resolved" under the open Detached panel, which covers the count line; walk now closes the panel first - walk-only fix in tools/walks/phase6.mjs, outside Files touched).
 Live sandbox documents 26, 27 trashed by the walk's tidy step; grants removed.
+
+### P6-25 — 1de90d2
+
+docs/manual-checks.md: "## Phase 6" with four checks (Dev comments via View as; owner moves/rewrites/deletes around the phrase -> detached; guest never sees an everyone-shared document; real second account receives a notification), each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed to origin.
+Manual check: NOT VERIFIED (human)
