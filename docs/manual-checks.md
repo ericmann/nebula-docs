@@ -19,3 +19,8 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - `/home/` matches `docs/mock/Main.dc.html` in structure: the rail with folders and counts, "Recently opened" sheets, and the dense "All documents" table (Name, Location, Owner, Your access, Comments, Edited). NOT VERIFIED (human)
 - Moving a folder so that a document would sit nine levels deep is refused with the sentence "Folders can be nested only so deep." NOT VERIFIED (human)
 - `/trash/` shows "N days left" on each row, and Restore brings the document back. NOT VERIFIED (human)
+
+## Phase 3
+
+- In a document in "Flight sandbox", type about 3,000 words with a table, an image and two footnotes; wait for "Saved · version N"; reload, and nothing is lost (text, table, image, both footnotes). NOT VERIFIED (human)
+- With that document open as yourself, open it as a second editor through "View as" (a demo member with edit access, in another browser profile or after sharing it with them) and see the read-only line "<name> is editing. You can read and comment." NOT VERIFIED (human)
