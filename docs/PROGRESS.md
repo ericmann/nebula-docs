@@ -42,7 +42,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-18 Phase 1 end: push and manual check
 - [x] P2-01 Core: folders
 - [x] P2-02 Core: library ordering and trash
-- [ ] P2-03 Data: folders
+- [x] P2-03 Data: folders
 - [ ] P2-04 Data: documents — facts, create, rename, move
 - [ ] P2-05 Data: trash, restore, delete forever, stars, opens
 - [ ] P2-06 Data: library lists
@@ -455,3 +455,9 @@ COMPILER: no narrowing through while conditions; Map.get result needs an explici
 sp/lib/library.ts: type LibraryDoc {id, title, updatedAt, ownerId, ownerName, folderId, location, role: DocRole, openThreads, starred, trashedAt, sizeBytes}; orderDocs(rows: LibraryDoc[], "edited"|"title") (copy); emptyBody(schemaVersion); bodyKeyFor(docId, rev) -> "d<id>r<rev>".
 sp/lib/trash.ts: purgeDue(nowMs, trashedAt sec, keepDays), daysLeft (ceil, >=0).
 Tests: library 5, trash 4.
+
+### P2-03 — 7dd6b37
+
+sp/data/folders.ts: create(actor, name, parentId|null, nowMs) -> {id}; rename(actor, id, name); move(actor, id, parentId|null); trash(actor, id, nowMs) (subtree folders + their docs); get(actor, id) -> FolderView {id, name, parentId, ownerId, crumbs: Crumb[] root first incl self, canManage}; listOwned(actor) -> FolderTreeItem {id, name, depth} DFS name order; listChildren(actor, id) -> FolderRow[].
+Exported helpers for documents: allFolders(), nodesOf(rows), folderGrantMap(memberId) -> Map<folderId, GrantRole>, grantsAlong(rows, grants, folderId) -> GrantRole[] nearest first (folder itself first).
+Trashed folders read as NotFound. Invalid codes from validateFolderName / validateMove passed through unprefixed.
