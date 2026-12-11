@@ -171,7 +171,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-13 Demo plan page-count test
 - [x] P8-14 Tune lock.heartbeatMs and lock.ttlMs
 - [x] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
-- [ ] P8-16 Tune limits.commentMax and limits.quoteMax
+- [x] P8-16 Tune limits.commentMax and limits.quoteMax
 - [ ] P8-17 Repository README
 - [ ] P8-18 Phase 8 walk
 - [ ] P8-19 Phase 8 publish and live walk
@@ -1345,3 +1345,8 @@ Tests: tests/editor/lock-budget.spec.ts (3). test:editor 323 green.
 
 Measurement: snapshot.minIntervalMs before 600000 -> 48 autos per 8h day (one author, saves every save.minIntervalMs), 49 with two authors swapping hourly (8 author_change, each restarting the interval) -> after 600000 (kept). snapshot.keepAuto before 200 -> 4.2 working days of flat-out single-author history; pruneAuto after a simulated month leaves exactly 200 autos, named kept; storage at cap 10/100/400 MB for 50 KB/500 KB/2 MB bodies -> after 200 (kept; platform storage quota undocumented, flagged for human).
 docs/tuning.md rows; config comments "tuned P8-15: kept". Tests: versions.test.ts +3 (11).
+
+### P8-16 — d7bda73
+
+Measurement: limits.commentMax before 4000 -> accepted at 4000, refused 4001; max comment 1,955 px tall in a 252 px card -> card body now max-height 240px + overflow-y auto (client/ui/comments.css, outside Files touched), selected card 346 px; 200-thread max payload ~975 KB vs 16 MB transport -> after 4000. limits.quoteMax before 500 -> 0 of 359 demo paragraphs > 500 (max 439); longer selection cut to 500 -> after 500.
+docs/tuning.md now covers every SPEC 5 assumption except the film's (added paging.debounceMs from P4-22). Tests: comment-limits.spec.ts (3). test:editor 326 green.
