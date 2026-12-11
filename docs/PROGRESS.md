@@ -73,7 +73,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-17 Client core: outline and find {stream: client}
 - [x] P3-18 Block ids {stream: client}
 - [x] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
-- [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
+- [x] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [ ] P3-22 Font and size controls {stream: client}
 - [ ] P3-23 Save state machine and the title bar {stream: client}
@@ -655,3 +655,11 @@ client/main.ts mountEditor: frame + blank read-only editor sync, then readHead(d
 Interpretation: editor created before the head arrives so harness.ts (copies handle.editor once) keeps working.
 HARNESS: to load a specific head before mount, use an addInitScript setter on window.nebulaHarness (see openDoc in tests/editor/editor-core.spec.ts) and wait for data-nebula-loaded="1".
 Tests: tests/editor/editor-core.spec.ts (7).
+
+### P3-20 — e97540e
+
+client/ui/controls.ts: icon(paths), button({label,icon?,text?,textClass?,toggle?,onPress}), select(label, options, onChange), separator(), menu(label, text, items[{label,checkable?,onPick}]) -> {root,trigger,list,items,open,close}; setPressed/setDisabled(aria-disabled)/setChecked.
+client/ui/toolbar.ts: buildToolbar(element, editor) -> {element, zoomSlot, styleSelect, setVisible, refresh}; exports PARAGRAPH_STYLES, currentStyle(editor), applyStyle(editor, style). Roving tabindex over [Undo, Redo, style select, B, I, U, S, More formatting]; later controls must be added to the rove list in buildToolbar.
+main.ts: toolbar built after the editor; hidden until load, visible iff caps.edit.
+Interpretation: Undo/Redo use aria-disabled; Quote = setParagraph + wrapIn blockquote; Title only valid on first block; zoom slot is an empty span between separators.
+Tests: tests/editor/toolbar-marks.spec.ts (12 incl. 7 per-mark tests).
