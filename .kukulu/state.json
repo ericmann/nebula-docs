@@ -50,6 +50,18 @@
       "stage": "implement",
       "round": 0,
       "at": "2026-12-10T23:26:42.097Z"
+    },
+    {
+      "event": "end",
+      "stage": "implement",
+      "round": 0,
+      "at": "2026-12-11T13:11:38.055Z"
+    },
+    {
+      "event": "start",
+      "stage": "review",
+      "round": 0,
+      "at": "2026-12-11T13:11:38.055Z"
     }
   ],
   "harness": [
@@ -62,9 +74,9 @@
     "mode": "general"
   },
   "offer": {
-    "stage": "implement",
+    "stage": "review",
     "round": 0,
-    "progress": "c02e7cf51c272269401cab2e8441c1ef2683b77076272cf6d05c3405384038c2",
+    "progress": "ddbfd22e6d0f593c3e5f43e2c2935a7b91ef11f1ed44a12efcbf52f78e3a6dea",
     "count": 1
   },
   "streams": {
