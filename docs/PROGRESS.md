@@ -35,7 +35,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-11 Pages: landing, setup, join, waiting, empty home
 - [x] P1-12 Admin page: people, join code, default access
 - [x] P1-13 Demo organization fixture and generator
-- [ ] P1-14 Demo members, Load demo data and View as
+- [x] P1-14 Demo members, Load demo data and View as
 - [ ] P1-15 Session tool: member status and View as
 - [ ] P1-16 Phase 1 walk
 - [ ] P1-17 Phase 1 publish and live walk
@@ -419,3 +419,8 @@ PLATFORM: page.tsx may export only default/metadata/access/etc (F3001) -> helper
 docs/fixtures/demo-org.json: org (Tidewater Supply Co., join code tidewater-docs-2027-q1), people keys maya/ines/dev/renee/tomas/aiko/priya/wren/luis, folders planning, planning-2027 (name "2027", parent planning), policies, letters (owner maya), folderGrants (planning-2027: renee commenter), 10 documents keys plan, supplier-policy, checkout-review, lease-letter, staffing-memo, returns-handbook, board-update, carrier-notes, vendor-scorecard (isTemplate), holiday-cutoffs (trashedDaysAgo 4). Fields: grants[], homeRole, openThreads, resolvedThreads, editedDaysAgo, trashedDaysAgo.
 Plan: generalAccess viewer, ines editor, dev commenter, priya viewer, homeRole editor; 3 open + 11 resolved threads.
 tools/gen-demo.mjs -> sp/data/demoContent.ts (deterministic, ASCII): types DemoPerson, DemoFolder, DemoFolderGrant, DemoGrant, DemoDocument; consts DEMO_ORG_NAME, DEMO_JOIN_CODE, DEMO_PEOPLE, DEMO_FOLDERS, DEMO_FOLDER_GRANTS, DEMO_DOCUMENTS (explicit array types so the compiler keeps unions). Bodies to be added by P8-10.
+
+### P1-14 — 4bb13db
+
+sp/data/demo.ts: status(actor) -> {state: empty|partial|loaded, members: DemoMember[] in fixture order}; load(actor, nowMs) -> {complete, created} (org.manage; idempotent by display name among isDemo members; 1 audit row demo.load per run). sp/actions/demo.ts: loadDemo (no input). sp/components/demoSection.tsx: #demo-status text "Demo data: not loaded|partly loaded|loaded", button "Load demo data", per active demo member a form with button "View as <name>" (startViewAs, hidden memberId).
+/admin/: if startViewAs result -> confirmation page (h1 "Viewing as a demo member", link /home/) before the 404 check. Demo folders/docs later extend demo.load (P8).
