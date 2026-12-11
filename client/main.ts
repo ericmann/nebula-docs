@@ -6,9 +6,12 @@ import type { Caps } from "../sp/lib/types";
 import { createEditor, loadBody } from "./editor/editor";
 import { createSaver, type Saver } from "./editor/saver";
 import { fromAsciiJson } from "./lib/ascii";
+import { clearDraft, getDraft } from "./platform/draftBuffer";
 import { getServer } from "./platform/server";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
+import { showDraftNotice } from "./ui/draftNotice";
+import { offerDraft } from "./ui/draftPrompt";
 import { bindSaveStatus } from "./ui/saveStatus";
 import { buildToolbar } from "./ui/toolbar";
 
@@ -43,6 +46,27 @@ function bindSaveKey(saver: Saver): void {
   });
 }
 
+// A buffered draft that differs from the head is offered back. Restoring loads it with its own baseRev, so a draft
+// older than the head meets the stale flow on its next save; a draft equal to the head is simply cleared.
+function offerBufferedDraft(editor: Editor, saver: Saver, docId: number, headBody: string): void {
+  void getDraft(docId).then((draft) => {
+    if (draft === null) return;
+    if (draft.body === headBody) {
+      void clearDraft(docId);
+      return;
+    }
+    offerDraft(draft, {
+      restore: () => {
+        saver.setBaseRev(draft.baseRev);
+        loadBody(editor, fromAsciiJson(draft.body));
+      },
+      discard: () => {
+        void clearDraft(docId);
+      },
+    });
+  });
+}
+
 function syncDocType(frame: Frame, editor: Editor): void {
   const attrs = editor.state.doc.attrs;
   applyDocType(frame, String(attrs.bodyFont), Number(attrs.bodySizePt));
@@ -74,8 +98,9 @@ function mountEditor(root: HTMLElement): Editor {
       const status = bindSaveStatus(frame.status);
       status("saved", head.rev);
       if (caps.edit === true) {
-        const saver = createSaver(editor, docId, head.rev, { onState: status });
+        const saver = createSaver(editor, docId, head.rev, { onState: status }, { title: () => head.title });
         bindSaveKey(saver);
+        offerBufferedDraft(editor, saver, docId, head.body);
       }
       root.dataset.nebulaLoaded = "1";
     })
@@ -91,7 +116,10 @@ export function mount(root: HTMLElement): MountHandle {
   if (existing) return existing;
   const kind = root.dataset.nebulaMount ?? "";
   const handle: MountHandle = { editor: null };
-  if (kind === "library") mountLibraryFilter(root);
+  if (kind === "library") {
+    mountLibraryFilter(root);
+    void showDraftNotice(root);
+  }
   if (kind === "editor") handle.editor = mountEditor(root);
   handles.set(root, handle);
   root.dataset.nebulaReady = "1";

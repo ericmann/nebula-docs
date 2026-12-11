@@ -3,12 +3,15 @@
 // empty list until P6-21). One save is in flight at a time. A network or server failure is retried after each
 // entry of config.save.retryMs; stale and no_lock are never retried here: they go to the handlers and the saver
 // holds until resume(). Timing rules live in client/lib/saveState.ts; time comes from client/platform/clock.ts.
+// Every change also writes the unsaved body to the draft buffer (at most once per animation frame), and a save
+// that leaves nothing unsaved clears it.
 import type { Editor } from "@tiptap/core";
 import { config } from "../../sp/lib/config";
 import { toAsciiJson } from "../lib/ascii";
 import { nextSaveAt, retryDelay, type SaveState } from "../lib/saveState";
 import { countWords } from "../lib/words";
 import { nowMs } from "../platform/clock";
+import { clearDraft, putDraft } from "../platform/draftBuffer";
 import { getServer, ServerError } from "../platform/server";
 
 export type SaverHandlers = {
@@ -17,6 +20,8 @@ export type SaverHandlers = {
   onNoLock?: (error: ServerError) => void;
   onGiveUp?: (error: ServerError) => void;
 };
+
+export type SaverOptions = { title?: () => string };
 
 export type Saver = {
   saveNow: () => void;
@@ -27,6 +32,10 @@ export type Saver = {
   dirty: () => boolean;
   dispose: () => void;
 };
+
+function wordsOf(editor: Editor): number {
+  return countWords(editor.state.doc.textBetween(0, editor.state.doc.content.size, " ", " "));
+}
 
 // The body exactly as stored: the envelope first, then the editor's JSON (type, attrs, content).
 export function bodyOf(editor: Editor): string {
@@ -39,7 +48,13 @@ function asServerError(e: unknown): ServerError {
   return new ServerError(0, "network", e instanceof Error ? e.message : "The save failed.");
 }
 
-export function createSaver(editor: Editor, docId: number, startRev: number, handlers: SaverHandlers = {}): Saver {
+export function createSaver(
+  editor: Editor,
+  docId: number,
+  startRev: number,
+  handlers: SaverHandlers = {},
+  options: SaverOptions = {},
+): Saver {
   let rev = startRev;
   let state: SaveState = "saved";
   let dirty = false;
@@ -50,6 +65,23 @@ export function createSaver(editor: Editor, docId: number, startRev: number, han
   let lastChangeMs = 0;
   let lastSaveStartMs = Number.NEGATIVE_INFINITY;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let draftFrame: number | null = null;
+
+  // One buffer write per animation frame at most, of the body as it is then.
+  const bufferDraft = () => {
+    if (draftFrame !== null) return;
+    draftFrame = requestAnimationFrame(() => {
+      draftFrame = null;
+      if (!dirty && !inFlight) return;
+      void putDraft(docId, {
+        body: bodyOf(editor),
+        baseRev: rev,
+        title: options.title ? options.title() : "",
+        wordCount: wordsOf(editor),
+        atMs: nowMs(),
+      });
+    });
+  };
 
   const setState = (next: SaveState) => {
     state = next;
@@ -75,7 +107,7 @@ export function createSaver(editor: Editor, docId: number, startRev: number, han
     timer = null;
     if (!dirty || inFlight || held) return;
     const body = bodyOf(editor);
-    const words = countWords(editor.state.doc.textBetween(0, editor.state.doc.content.size, " ", " "));
+    const words = wordsOf(editor);
     dirty = false;
     inFlight = true;
     lastSaveStartMs = nowMs();
@@ -92,7 +124,10 @@ export function createSaver(editor: Editor, docId: number, startRev: number, han
             again = false;
             fire();
           } else schedule();
-        } else setState("saved");
+        } else {
+          setState("saved");
+          void clearDraft(docId);
+        }
       })
       .catch((e: unknown) => {
         inFlight = false;
@@ -122,6 +157,7 @@ export function createSaver(editor: Editor, docId: number, startRev: number, han
     if (!transaction.docChanged) return;
     dirty = true;
     lastChangeMs = nowMs();
+    bufferDraft();
     if (held) return;
     if (attempt > 0 && timer !== null) return; // a retry is already scheduled
     if (!inFlight) setState("saving");
@@ -152,6 +188,7 @@ export function createSaver(editor: Editor, docId: number, startRev: number, han
     dirty: () => dirty || inFlight,
     dispose: () => {
       clear();
+      if (draftFrame !== null) cancelAnimationFrame(draftFrame);
       editor.off("transaction", onTransaction);
     },
   };
