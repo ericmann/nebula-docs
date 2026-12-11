@@ -125,7 +125,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-04 Data: grants and general access {stream: server}
 - [x] P6-05 Data: ownership transfer and people with access {stream: server}
 - [x] P6-06 Data: threads — create, reply, list {stream: server}
-- [~] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
+- [x] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [ ] P6-08 Maintenance tick and the cron route {stream: server}
 - [ ] P6-09 Data: admin counts and document lists {stream: server}
 - [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
@@ -135,7 +135,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
 - [x] P6-16 Comment highlights {stream: client}
-- [ ] P6-17 Starting a thread {stream: client}
+- [~] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
 - [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
@@ -1055,3 +1055,9 @@ NOT wired to head.threads yet: main.ts was out of scope; P6-18 (margin) must cal
 comments.css (imported by editor.ts) holds colours (#FFE58A, #FFF6D6, accent outline #3D4EE8) and its own html.nebula-printing hide rule.
 Tests: tests/editor/comment-highlights.spec.ts (6). test:editor 193 green.
 Codebase note: in harness specs, ed.chain().focus().setTextSelection() loses the first typed key (Tiptap focus is deferred); set selection, call focus(), then waitForFunction(view.hasFocus()). Also setLockHolder(1,"You") + wait for editor.isEditable before typing, or saves never happen.
+
+### P6-07 — c6632a7
+
+sp/data/threads.ts adds editComment(actor, documentId, commentId, body, nowMs) -> { ok }; deleteComment(actor, documentId, commentId, nowMs) -> { ok, threadRemoved }; resolve(actor, documentId, threadId, nowMs) and reopen(...) -> { ok }; applyAnchors(documentId, anchors) used by bodies.save step 9.
+Each loads with doc.read (NotFound), checks the comment/thread belongs to the document (NotFound), then its action (Forbidden): comment.edit_own; edit_own or comment.delete_any; thread.resolve with the thread author.
+Interpretation: soft delete uses removedAt (schema name for deletedAt); when no undeleted comment remains the thread and its comment rows are deleted. Editing a deleted comment is NotFound. resolve/reopen are idempotent; only a real resolve notifies "resolved" to the thread author. reopen sets resolvedBy null, resolvedAt 0. applyAnchors updates open threads of the saved document only, skipping unchanged offsets; others ignored silently.
