@@ -8,6 +8,7 @@ import { config } from "../../sp/lib/config";
 import { setBodyFont, setBodySize } from "../editor/docAttrs";
 import { TEXT_BLOCK_TYPES } from "../editor/schema";
 import { button, menu, select, separator, setChecked, setDisabled, setPressed, type Menu } from "./controls";
+import { chooseImage, enableImages } from "./imageInsert";
 import { openLinkDialog } from "./linkDialog";
 import { buildTableMenu, openTableDialog } from "./tableMenu";
 
@@ -62,6 +63,7 @@ const LISTS: { label: string; icon: string[]; node: string; run: (e: Editor) => 
 
 const INSERTS: { label: string; run: (e: Editor) => void }[] = [
   { label: "Table", run: (e) => openTableDialog(e) },
+  { label: "Image", run: (e) => chooseImage(e) },
   { label: "Footnote", run: (e) => e.chain().focus().insertFootnote().run() },
   { label: "Page break", run: (e) => e.chain().focus().insertContent({ type: "pageBreak" }).run() },
   { label: "Horizontal rule", run: (e) => e.chain().focus().setHorizontalRule().run() },
@@ -162,6 +164,7 @@ function rove(element: HTMLElement, controls: HTMLElement[]): () => void {
 }
 
 export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
+  enableImages(editor);
   const undo = button({ label: "Undo", icon: UNDO, onPress: () => editor.chain().focus().undo().run() });
   const redo = button({ label: "Redo", icon: REDO, onPress: () => editor.chain().focus().redo().run() });
   const zoomSlot = document.createElement("span");
