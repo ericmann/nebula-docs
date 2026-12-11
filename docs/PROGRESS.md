@@ -208,7 +208,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-21 Sound and the mix
 - [x] P10-22 Captions
 - [x] P10-23 Film README
-- [ ] P10-24 Review before render
+- [x] P10-24 Review before render
 - [ ] P10-25 Render and verify
 - [ ] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
@@ -1801,3 +1801,15 @@ video/tools/captions.mjs and the npm script video:captions write video/out/nebul
 - Self-check (WEBVTT, order, no overlap, at most 2 lines, joined text equals the scenes' text joined) runs on every write; exit 1 on failure.
 Timing when the spoken and shown word counts differ (the Kukulu respelling, ".docx", c9-facts' stale spoken numbers): proportional index mapping.
 For P10-25: rerun captions after the final video:build, then mux the vtt as a soft subtitle stream (mov_text in mp4).
+
+### P10-24 — 713634f
+
+video/REVIEW.md covers all 53 scenes, with no mount defect. 73 snapshots were read (every midpoint, both sides of each chapter seam, 0 s, 417.5 s). video:check reports 0 errors and 0 warnings; hyperframes check is ok with no remaining warnings.
+Fixed here: the c8-transfer label hold, and data-layout-allow-overflow on #c10-close-cam.
+Open notes, ranked:
+- P0, before render: c9-facts audio says the old counts. Fix: video:build, then video:narrate (only c9-facts, needs the key), then video:build, mix.mjs and video:captions.
+- P1: the doubled "Where we areWhere we are" heading from the capture.
+- P1: c7-roundtrip has no Word capture.
+- P2: the c6-detached note is cut at the top of its capture.
+- P2: c6-resolve has no post-change ring.
+The committed facts are 210/213 tasks and 960 tests; the timings are unchanged.
