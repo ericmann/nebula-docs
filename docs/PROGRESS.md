@@ -198,7 +198,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-11 Chapter 1: cold open
 - [x] P10-12 Chapter 2: the page
 - [x] P10-13 Chapter 3: a real document
-- [ ] P10-14 Chapter 4: it keeps your work
+- [x] P10-14 Chapter 4: it keeps your work
 - [ ] P10-15 Chapter 5: share with the people you choose
 - [ ] P10-16 Chapter 6: review
 - [ ] P10-17 Chapter 7: Word in, paper out
@@ -1720,3 +1720,11 @@ NDShot additions: label(tl, el, sceneId, words, at, until, style). box() throws 
 Gotcha: capture targets are viewport px, and the plan page is 1093 tall in a 1000 viewport, so the status bar (page and word count) is only in the 93px-scrolled shots (ch3-page4, ch3-header). The outline is a fixed sidebar and does not move when the page scrolls.
 build.mjs adds closeUp.image {width,height} from the PNG header: the close-ups are DSF 2 (190x58 for 95x28 CSS), not the 3 the json says. No scene uses a close-up yet, since every zoom fits under 1:1.
 Chapter seams: ch2 to ch3 is a page turn (c3-plan's back slides away left). ch3 to ch4 is a sheet sliding on: c3-replace ends with a sheet showing ch4-saved-a.png at the wide view, so c4-saved starts with ch4-saved-a wide in a plain .nd-frame.
+
+### P10-14 — 5c27ac5
+
+Six scenes in video/compositions/ch04/: c4-saved, c4-editing, c4-recovered, c4-history, c4-preview, c4-restore. Snapshots were read across all six.
+NDShot additions: hover(tl, el, from, to, at, scale, secs) points without pressing; caretAt(tl, el, caretCss, dsf, at, scale); grow(tl, el, at, fromRegion, toRegion, img) widens a revealed still's clip.
+HyperFrames lint warns duplicate_media_discovery_risk when one scene has two <img> with the same src. Use grow() instead of a second copy.
+Chapter seam ch4 to ch5: c4-restore's frame slides off upward (slideOff), uncovering ch5-share.png at the top-wide view in a plain .nd-frame (#c4-restore-next), so c5-share must start on ch5-share wide (H.wide(img, true)).
+hf check can fail with "Browser process did not exit after forced shutdown"; a rerun passes. This is a flaky tool, not a scene error.
