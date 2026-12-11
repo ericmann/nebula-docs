@@ -7,6 +7,7 @@
 //   4. Nothing under video/ imports from sp/, client/ or tests/, except sp/lib/config.ts.
 //   5. script.json: schema, character budget, banned words, 12 to 30 words a scene, every chapter 1 to 10 present,
 //      a length at a normal speaking rate inside length.minSeconds..maxSeconds, no typed number in chapter 9.
+//   6. shots.json: schema, story order, known capture steps, and every shot script.json names is listed.
 // Usage: node video/tools/lint.mjs [dir]   (dir defaults to video/; a fixture directory in tests)
 // Exits 1 and prints one line per finding: <file>:<line>: <rule>: <text>.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -248,6 +249,76 @@ export function lintScript(videoDir) {
   return lintScriptData(scenes, config);
 }
 
+// ---- The shot list (SPEC 6.9 "Capture"; P10-05) ----
+
+const SHOT_KEYS = new Set(["id", "persona", "path", "steps", "after", "targets", "writes", "fullPage", "closeUp", "note", "navigate", "static"]);
+
+/** Findings for the shot list against the script; `steps` is the set of step names the capture tool knows. */
+export function lintShotsData(scenes, file, steps, name = "shots.json") {
+  const out = [];
+  const bad = (msg) => out.push(`${name}: shots: ${msg}`);
+  const shots = file && Array.isArray(file.shots) ? file.shots : null;
+  if (!shots) {
+    bad('the shot list is { "shots": [...] }');
+    return out;
+  }
+  const ids = new Set();
+  let lastChapter = 0;
+  shots.forEach((sh, i) => {
+    const at = `shot ${i + 1}${sh && sh.id ? ` (${sh.id})` : ""}`;
+    if (!sh || typeof sh !== "object") return bad(`${at}: not an object`);
+    for (const k of Object.keys(sh)) if (!SHOT_KEYS.has(k)) bad(`${at}: unknown key ${k}`);
+    const m = typeof sh.id === "string" ? /^ch(\d+)-[a-z0-9]+(?:-[a-z0-9]+)*$/.exec(sh.id) : null;
+    if (!m) bad(`${at}: id must be ch<chapter>-<words>`);
+    else {
+      if (ids.has(sh.id)) bad(`${at}: duplicate id`);
+      ids.add(sh.id);
+      const ch = Number(m[1]);
+      if (ch < lastChapter) bad(`${at}: chapter ${ch} comes after chapter ${lastChapter} (story order)`);
+      lastChapter = Math.max(lastChapter, ch);
+    }
+    if (!(sh.persona === null || typeof sh.persona === "string")) bad(`${at}: persona is a display name or null (the home account)`);
+    if (typeof sh.path !== "string" || !sh.path.startsWith("/")) bad(`${at}: path must start with /`);
+    if (typeof sh.writes !== "boolean") bad(`${at}: writes must be true or false`);
+    if (sh.targets === null || typeof sh.targets !== "object" || Object.values(sh.targets).some((v) => typeof v !== "string" || v === "")) bad(`${at}: targets maps names to selectors`);
+    else if (Object.keys(sh.targets).length === 0) bad(`${at}: name at least one target for the camera`);
+    for (const list of [sh.steps, sh.after ?? []]) {
+      if (!Array.isArray(list)) {
+        bad(`${at}: steps must be a list`);
+        continue;
+      }
+      for (const st of list) {
+        if (!st || typeof st.do !== "string") bad(`${at}: a step without "do"`);
+        else if (steps && !steps.has(st.do)) bad(`${at}: unknown step "${st.do}"`);
+      }
+    }
+  });
+  if (Array.isArray(scenes)) {
+    for (const sc of scenes) {
+      for (const shotId of Array.isArray(sc.shots) ? sc.shots : []) {
+        if (!ids.has(shotId)) bad(`scene ${sc.id} names shot ${shotId}, which shots.json does not list`);
+      }
+    }
+  }
+  return out;
+}
+
+export function lintShots(videoDir) {
+  const path = join(videoDir, "shots.json");
+  if (!existsSync(path)) return [];
+  let file;
+  try {
+    file = JSON.parse(readFileSync(path, "utf8"));
+  } catch (err) {
+    return [`shots.json: shots: not valid JSON: ${err.message}`];
+  }
+  const scriptPath = join(videoDir, "script.json");
+  const scenes = existsSync(scriptPath) ? JSON.parse(readFileSync(scriptPath, "utf8")) : [];
+  const toolPath = join(videoDir, "tools", "capture.mjs");
+  const steps = existsSync(toolPath) ? new Set([...readFileSync(toolPath, "utf8").matchAll(/case "([A-Za-z]+)":/g)].map((m) => m[1])) : null;
+  return lintShotsData(scenes, file, steps);
+}
+
 export function lintDir(dir) {
   const root = resolve(dir);
   const findings = [];
@@ -255,6 +326,7 @@ export function lintDir(dir) {
     findings.push(...lintText(relative(root, file), readFileSync(file, "utf8")));
   }
   if (existsSync(join(root, "film.config.json"))) findings.push(...lintScript(root));
+  findings.push(...lintShots(root));
   return findings;
 }
 
@@ -311,6 +383,24 @@ export function selfTest() {
     ["over narration.maxScriptChars", (s) => s, { narration: { maxScriptChars: 50 }, length: cfg.length }],
     ["outside", (s) => s, { narration: cfg.narration, length: { minSeconds: 360, maxSeconds: 480 } }],
   ];
+  // The shot checks: a valid list for the valid script above, then one fault at a time.
+  const shotList = { shots: [{ id: "ch2-a", persona: null, path: "/home/", steps: [{ do: "goto" }], targets: { page: "main" }, writes: false }] };
+  const withShot = structuredClone(valid);
+  withShot[1].shots = ["ch2-a"];
+  const known = new Set(["goto"]);
+  if (lintShotsData(withShot, shotList, known).length > 0) errors.push(`false shot finding: ${lintShotsData(withShot, shotList, known).join("; ")}`);
+  const shotFaults = [
+    ["does not list", (l, sc) => ((sc[2].shots = ["ch3-missing"]), l)],
+    ["unknown step", (l) => ((l.shots[0].steps = [{ do: "teleport" }]), l)],
+    ["story order", (l) => (l.shots.push({ ...l.shots[0], id: "ch1-b" }), l)],
+    ["writes must be", (l) => (delete l.shots[0].writes, l)],
+    ["at least one target", (l) => ((l.shots[0].targets = {}), l)],
+  ];
+  for (const [want, mutate] of shotFaults) {
+    const sc = structuredClone(withShot);
+    const f = lintShotsData(sc, mutate(structuredClone(shotList), sc), known);
+    if (!f.some((x) => x.includes(want))) errors.push(`shot check missed "${want}"`);
+  }
   for (const [want, mutate, c] of faults) {
     const scenes = mutate(structuredClone(valid));
     const f = lintScriptData(scenes, c ?? cfg);

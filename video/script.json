@@ -247,7 +247,7 @@
   {
     "id": "c6-detached",
     "chapter": 6,
-    "text": "When a comment's words are deleted altogether, it stays attached to its paragraph and is marked detached, so it is never lost.",
+    "text": "If you replace the commented words entirely, the comment stays attached to its paragraph, so the discussion is never lost.",
     "shots": [
       "ch6-detached"
     ]

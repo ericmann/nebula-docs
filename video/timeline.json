@@ -1,6 +1,6 @@
 {
   "provisional": true,
-  "total": 453,
+  "total": 452.2,
   "scenes": [
     {
       "id": "c1-question",
@@ -3351,130 +3351,120 @@
       "id": "c6-detached",
       "chapter": 6,
       "start": 263.6,
-      "duration": 9.8,
+      "duration": 9,
       "voiceStart": 0.25,
-      "voice": 8.8,
-      "text": "When a comment's words are deleted altogether, it stays attached to its paragraph and is marked detached, so it is never lost.",
+      "voice": 8,
+      "text": "If you replace the commented words entirely, the comment stays attached to its paragraph, so the discussion is never lost.",
       "shots": [
         "ch6-detached"
       ],
       "words": [
         {
-          "word": "When",
+          "word": "If",
           "start": 0,
           "end": 0.4
         },
         {
-          "word": "a",
+          "word": "you",
           "start": 0.4,
           "end": 0.8
         },
         {
-          "word": "comment's",
+          "word": "replace",
           "start": 0.8,
           "end": 1.2
         },
         {
-          "word": "words",
+          "word": "the",
           "start": 1.2,
           "end": 1.6
         },
         {
-          "word": "are",
+          "word": "commented",
           "start": 1.6,
           "end": 2
         },
         {
-          "word": "deleted",
+          "word": "words",
           "start": 2,
           "end": 2.4
         },
         {
-          "word": "altogether,",
+          "word": "entirely,",
           "start": 2.4,
           "end": 2.8
         },
         {
-          "word": "it",
+          "word": "the",
           "start": 2.8,
           "end": 3.2
         },
         {
-          "word": "stays",
+          "word": "comment",
           "start": 3.2,
           "end": 3.6
         },
         {
-          "word": "attached",
+          "word": "stays",
           "start": 3.6,
           "end": 4
         },
         {
-          "word": "to",
+          "word": "attached",
           "start": 4,
           "end": 4.4
         },
         {
-          "word": "its",
+          "word": "to",
           "start": 4.4,
           "end": 4.8
         },
         {
-          "word": "paragraph",
+          "word": "its",
           "start": 4.8,
           "end": 5.2
         },
         {
-          "word": "and",
+          "word": "paragraph,",
           "start": 5.2,
           "end": 5.6
         },
         {
-          "word": "is",
+          "word": "so",
           "start": 5.6,
           "end": 6
         },
         {
-          "word": "marked",
+          "word": "the",
           "start": 6,
           "end": 6.4
         },
         {
-          "word": "detached,",
+          "word": "discussion",
           "start": 6.4,
           "end": 6.8
         },
         {
-          "word": "so",
+          "word": "is",
           "start": 6.8,
           "end": 7.2
         },
         {
-          "word": "it",
+          "word": "never",
           "start": 7.2,
           "end": 7.6
         },
         {
-          "word": "is",
+          "word": "lost.",
           "start": 7.6,
           "end": 8
-        },
-        {
-          "word": "never",
-          "start": 8,
-          "end": 8.4
-        },
-        {
-          "word": "lost.",
-          "start": 8.4,
-          "end": 8.8
         }
       ]
     },
     {
       "id": "c6-resolve",
       "chapter": 6,
-      "start": 273.4,
+      "start": 272.6,
       "duration": 9.4,
       "voiceStart": 0.25,
       "voice": 8.4,
@@ -3593,7 +3583,7 @@
     {
       "id": "c6-notify",
       "chapter": 6,
-      "start": 282.8,
+      "start": 282,
       "duration": 7.8,
       "voiceStart": 0.25,
       "voice": 6.8,
@@ -3692,7 +3682,7 @@
     {
       "id": "c6-no-tracking",
       "chapter": 6,
-      "start": 290.6,
+      "start": 289.8,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -3796,7 +3786,7 @@
     {
       "id": "c7-import",
       "chapter": 7,
-      "start": 298.8,
+      "start": 298,
       "duration": 9.4,
       "voiceStart": 0.25,
       "voice": 8.4,
@@ -3905,7 +3895,7 @@
     {
       "id": "c7-imported",
       "chapter": 7,
-      "start": 308.2,
+      "start": 307.4,
       "duration": 7.8,
       "voiceStart": 0.25,
       "voice": 6.8,
@@ -4004,7 +3994,7 @@
     {
       "id": "c7-setup",
       "chapter": 7,
-      "start": 316,
+      "start": 315.2,
       "duration": 8.6,
       "voiceStart": 0.25,
       "voice": 7.6,
@@ -4114,7 +4104,7 @@
     {
       "id": "c7-print",
       "chapter": 7,
-      "start": 324.6,
+      "start": 323.8,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -4218,7 +4208,7 @@
     {
       "id": "c7-download",
       "chapter": 7,
-      "start": 332.8,
+      "start": 332,
       "duration": 9.4,
       "voiceStart": 0.25,
       "voice": 8.4,
@@ -4327,7 +4317,7 @@
     {
       "id": "c7-roundtrip",
       "chapter": 7,
-      "start": 342.2,
+      "start": 341.4,
       "duration": 7.4,
       "voiceStart": 0.25,
       "voice": 6.4,
@@ -4421,7 +4411,7 @@
     {
       "id": "c8-people",
       "chapter": 8,
-      "start": 349.6,
+      "start": 348.8,
       "duration": 9,
       "voiceStart": 0.25,
       "voice": 8,
@@ -4535,7 +4525,7 @@
     {
       "id": "c8-wren",
       "chapter": 8,
-      "start": 358.6,
+      "start": 357.8,
       "duration": 7.8,
       "voiceStart": 0.25,
       "voice": 6.8,
@@ -4635,7 +4625,7 @@
     {
       "id": "c8-transfer",
       "chapter": 8,
-      "start": 366.4,
+      "start": 365.6,
       "duration": 7.4,
       "voiceStart": 0.25,
       "voice": 6.4,
@@ -4729,7 +4719,7 @@
     {
       "id": "c8-audit",
       "chapter": 8,
-      "start": 373.8,
+      "start": 373,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -4833,7 +4823,7 @@
     {
       "id": "c9-space",
       "chapter": 9,
-      "start": 382,
+      "start": 381.2,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -4935,7 +4925,7 @@
     {
       "id": "c9-door",
       "chapter": 9,
-      "start": 390.2,
+      "start": 389.4,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -5037,7 +5027,7 @@
     {
       "id": "c9-browser",
       "chapter": 9,
-      "start": 398.4,
+      "start": 397.6,
       "duration": 7.8,
       "voiceStart": 0.25,
       "voice": 6.8,
@@ -5134,7 +5124,7 @@
     {
       "id": "c9-nothing-else",
       "chapter": 9,
-      "start": 406.2,
+      "start": 405.4,
       "duration": 8.2,
       "voiceStart": 0.25,
       "voice": 7.2,
@@ -5236,7 +5226,7 @@
     {
       "id": "c9-built",
       "chapter": 9,
-      "start": 414.4,
+      "start": 413.6,
       "duration": 7.4,
       "voiceStart": 0.25,
       "voice": 6.4,
@@ -5328,7 +5318,7 @@
     {
       "id": "c9-facts",
       "chapter": 9,
-      "start": 421.8,
+      "start": 421,
       "duration": 7,
       "voiceStart": 0.25,
       "voice": 6,
@@ -5415,7 +5405,7 @@
     {
       "id": "c10-last",
       "chapter": 10,
-      "start": 428.8,
+      "start": 428,
       "duration": 9,
       "voiceStart": 0.25,
       "voice": 8,
@@ -5529,7 +5519,7 @@
     {
       "id": "c10-recap",
       "chapter": 10,
-      "start": 437.8,
+      "start": 437,
       "duration": 7.8,
       "voiceStart": 0.25,
       "voice": 6.8,
@@ -5628,7 +5618,7 @@
     {
       "id": "c10-close",
       "chapter": 10,
-      "start": 445.6,
+      "start": 444.8,
       "duration": 7.4,
       "voiceStart": 0.25,
       "voice": 6.4,
