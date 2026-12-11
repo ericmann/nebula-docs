@@ -122,7 +122,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-01 Phase 6 wiring: the thread seam
 - [x] P6-02 Core: notifications {stream: server}
 - [x] P6-03 Data: notifications {stream: server}
-- [~] P6-04 Data: grants and general access {stream: server}
+- [x] P6-04 Data: grants and general access {stream: server}
 - [ ] P6-05 Data: ownership transfer and people with access {stream: server}
 - [ ] P6-06 Data: threads — create, reply, list {stream: server}
 - [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
@@ -134,7 +134,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
-- [ ] P6-16 Comment highlights {stream: client}
+- [~] P6-16 Comment highlights {stream: client}
 - [ ] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
 - [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
@@ -1021,3 +1021,11 @@ client/lib/cards.ts exports stackCards(cards, gapPx) and types CardBox {id, anch
 Tests: tests/client/cards.test.ts (5 named tests; the collision test also asserts the input is not mutated).
 Interpretation: result is in sorted order (anchorTop asc, then id asc), not input order. gapPx is a caller argument; there is no card-gap key in config (stream may not edit config.ts) - the UI task should add/choose one.
 Note: tests/editor/outline.spec.ts "choosing a row moves the selection to that heading" flaked once (focused:false) under parallel-stream load; passed 3/3 alone and on the re-run of the full suite.
+
+### P6-04 — d0241ce
+
+sp/data/grants.ts: shareSet(actor, targetKind: "doc"|"folder", targetId, memberId, role: GrantRole, nowMs), shareRemove(actor, targetKind, targetId, memberId, nowMs), shareGeneralAccess(actor, documentId, access: Access, nowMs); each -> { ok }. Exports type TargetKind.
+Access: doc via documents.loadFor(doc.share) (NotFound if unreadable, Forbidden otherwise); folder via allFolders/folderGrantMap/grantsAlong/folderSubject with folder.read -> NotFound, folder.share -> Forbidden; trashed folder NotFound.
+Errors: Invalid not_active (missing or inactive member), is_owner, bad_role, bad_access, bad_target.
+Audit actions: doc.share/folder.share, doc.unshare/folder.unshare, doc.general_access. shareSet always audits + notifies "shared" (folder: documentId 0, folderId set). shareRemove of a missing grant is a no-op without audit.
+Rules test "admin, manage, share and transfer functions write an audit row" passes. sf check verified with a temporary uncommitted probe mutation (sf check does real type checking of reachable modules).
