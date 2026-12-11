@@ -127,7 +127,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-06 Data: threads — create, reply, list {stream: server}
 - [x] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [x] P6-08 Maintenance tick and the cron route {stream: server}
-- [ ] P6-09 Data: admin counts and document lists {stream: server}
+- [x] P6-09 Data: admin counts and document lists {stream: server}
 - [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [ ] P6-11 Pages: share, and folder sharing {stream: server}
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
@@ -1068,3 +1068,10 @@ sp/data/maintenance.ts: tick(nowMs) -> { purged, pruned, unlocked } (no actor). 
 sp/app/api/cron/daily/scheduled/route.ts: access "anyone", GET only; 404 unless request.headers["authorization"] === "Bearer " + CRON_KEY or CRON_SECRET (only when the variable is set and non-empty); runs tick(nowMs()) and returns 204. Secret never logged/echoed.
 Not done (out of scope, file closed to streams): the crons entry in spacefast.config.ts (path /api/cron/daily/scheduled) - a later serial task must add it.
 Codebase note: where filters `{ lt: n }` / `{ gt: 0 }` are used to skip null columns (trashedAt, lockMemberId); verify live in P9-08.
+
+### P6-09 — 2a08a9f
+
+org.adminCounts(actor, nowMs) -> AdminCounts { people {total, members, guests, pending}, documents {total, trashed}, storage {totalBytes, textBytes, imageBytes}, activity {days, saves, conflicts} }; org.manage; audit "admin.counts".
+documents.adminListDocuments(actor, nowMs) -> AdminDocLists { orphaned, trashed } of AdminDocRow { id, title, ownerName, sizeBytes, updatedAt, trashedAt, daysLeft }; doc.list_meta checked with a neutral DocFacts; audit "admin.list_documents".
+Interpretation: pending by status, others by orgRole (deactivated included); gone (purge-due) docs excluded; text bytes = documents.sizeBytes + snapshots.sizeBytes; orphaned = untrashed docs of deactivated owners (updatedAt desc, id desc); trashed = all trashed not gone (trashedAt asc, id asc).
+Codebase note: sf check does NOT type-check an export nobody calls, even in a reachable module (adminListDocuments had a type error that surfaced only once a probe called it). Probe new data functions with a temporary uncommitted mutation.
