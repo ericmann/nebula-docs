@@ -2,12 +2,12 @@
 // The booleans of ThreadView and CommentView are decided here for the actor (rule 7); the client only reads them.
 import { db } from "spacepress/server";
 import { config } from "../lib/config";
-import { Invalid, NotFound } from "../lib/errors";
+import { Forbidden, Invalid, NotFound } from "../lib/errors";
 import { ancestors } from "../lib/folders";
 import { authoredSubject, can, docSubject, roleRank } from "../lib/policy";
-import type { Actor, Anchor, CommentView, DocFacts, GrantRole, ThreadView } from "../lib/types";
+import type { Actor, Anchor, AnchorUpdate, CommentView, DocFacts, GrantRole, ThreadView } from "../lib/types";
 import { validateAnchor, validateComment } from "../lib/validate";
-import { loadFor, type DocRow } from "./documents";
+import { loadFor, type DocRow, type Loaded } from "./documents";
 import { allFolders, nodesOf } from "./folders";
 import { notify } from "./notifications";
 
@@ -173,4 +173,99 @@ export async function viewsFor(actor: Actor, facts: DocFacts, documentId: number
 export async function list(actor: Actor, documentId: number, nowMs: number): Promise<ThreadView[]> {
   const loaded = await loadFor(actor, documentId, "doc.read", nowMs);
   return await viewsFor(actor, loaded.facts, loaded.row.id);
+}
+
+// A comment of a thread of this document, or NotFound.
+async function commentOf(documentId: number, commentId: number): Promise<{ comment: CommentRecord; thread: ThreadRecord }> {
+  const comment = await db.system.comments.get(commentId);
+  if (!comment) throw new NotFound("comment");
+  const thread = await db.system.threads.get(comment.threadId);
+  if (!thread) throw new NotFound("comment");
+  if (thread.documentId !== documentId) throw new NotFound("comment");
+  return { comment: comment, thread: thread };
+}
+
+// A thread of this document, or NotFound.
+async function threadOf(documentId: number, threadId: number): Promise<ThreadRecord> {
+  const thread = await db.system.threads.get(threadId);
+  if (!thread) throw new NotFound("thread");
+  if (thread.documentId !== documentId) throw new NotFound("thread");
+  return thread;
+}
+
+// Rewrites the actor's own comment (comment.edit_own: the author only, while they can comment).
+export async function editComment(actor: Actor, documentId: number, commentId: number, body: string, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, documentId, "doc.read", nowMs);
+  const found = await commentOf(loaded.row.id, commentId);
+  if (found.comment.removedAt !== null) throw new NotFound("comment");
+  if (!can(actor, "comment.edit_own", authoredSubject(loaded.facts, found.comment.authorId))) throw new Forbidden("comment.edit_own");
+  const text = checkComment(body);
+  await db.system.comments.update(found.comment.id, { body: text, editedAt: Math.floor(nowMs / 1000) });
+  return { ok: true };
+}
+
+function mayDelete(actor: Actor, loaded: Loaded, authorId: number): boolean {
+  if (can(actor, "comment.edit_own", authoredSubject(loaded.facts, authorId))) return true;
+  return can(actor, "comment.delete_any", docSubject(loaded.facts));
+}
+
+// Deletes a comment (its author, or the owner through comment.delete_any). The row stays with removedAt set and
+// renders as "Comment deleted". When no comment of the thread is left undeleted, the thread goes with its comments.
+export async function deleteComment(actor: Actor, documentId: number, commentId: number, nowMs: number): Promise<{ ok: boolean; threadRemoved: boolean }> {
+  const loaded = await loadFor(actor, documentId, "doc.read", nowMs);
+  const found = await commentOf(loaded.row.id, commentId);
+  if (!mayDelete(actor, loaded, found.comment.authorId)) throw new Forbidden("comment.delete");
+  if (found.comment.removedAt === null) await db.system.comments.update(found.comment.id, { removedAt: Math.floor(nowMs / 1000) });
+  const all = await db.system.comments.list({ where: { threadId: found.thread.id } });
+  let live = 0;
+  for (const c of all) {
+    if (c.id === found.comment.id) continue;
+    if (c.removedAt === null) live = live + 1;
+  }
+  if (live > 0) return { ok: true, threadRemoved: false };
+  for (const c of all) await db.system.comments.delete(c.id);
+  await db.system.threads.delete(found.thread.id);
+  return { ok: true, threadRemoved: true };
+}
+
+// Marks a thread resolved (thread.resolve) and tells its author.
+export async function resolve(actor: Actor, documentId: number, threadId: number, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, documentId, "doc.read", nowMs);
+  const thread = await threadOf(loaded.row.id, threadId);
+  if (!can(actor, "thread.resolve", authoredSubject(loaded.facts, thread.authorId))) throw new Forbidden("thread.resolve");
+  if (thread.status !== "open") return { ok: true };
+  await db.system.threads.update(thread.id, { status: "resolved", resolvedBy: actor.memberId, resolvedAt: Math.floor(nowMs / 1000) });
+  await notify(
+    actor,
+    "resolved",
+    { documentId: loaded.row.id, folderId: null, threadId: thread.id },
+    { actorId: actor.memberId, ownerId: loaded.row.ownerId, editorIds: [], participantIds: [], threadAuthorId: thread.authorId, granteeId: 0, newOwnerId: 0 },
+    nowMs,
+  );
+  return { ok: true };
+}
+
+// Opens a resolved thread again (thread.resolve).
+export async function reopen(actor: Actor, documentId: number, threadId: number, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, documentId, "doc.read", nowMs);
+  const thread = await threadOf(loaded.row.id, threadId);
+  if (!can(actor, "thread.resolve", authoredSubject(loaded.facts, thread.authorId))) throw new Forbidden("thread.resolve");
+  if (thread.status === "open") return { ok: true };
+  await db.system.threads.update(thread.id, { status: "open", resolvedBy: null, resolvedAt: 0 });
+  return { ok: true };
+}
+
+// The last step of a save (docs/SPEC.md 6.2 "Saving"): refreshed offsets for the open threads of this document only.
+// Updates naming a thread of another document, a resolved thread or no thread are ignored. The caller has already
+// checked doc.edit and the shape of every update.
+export async function applyAnchors(documentId: number, anchors: AnchorUpdate[]): Promise<void> {
+  if (anchors.length === 0) return;
+  const open: ThreadRecord[] = await db.system.threads.list({ where: { documentId: documentId, status: "open" } });
+  for (const a of anchors) {
+    for (const t of open) {
+      if (t.id !== a.threadId) continue;
+      if (t.startOffset === a.start && t.endOffset === a.end) continue;
+      await db.system.threads.update(t.id, { startOffset: a.start, endOffset: a.end });
+    }
+  }
 }
