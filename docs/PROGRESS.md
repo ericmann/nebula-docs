@@ -94,7 +94,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-05 Paging: footnotes
 - [x] P4-06 Document fonts
 - [x] P4-07 Measuring blocks
-- [ ] P4-08 Pagination plugin: pages on the desk
+- [x] P4-08 Pagination plugin: pages on the desk
 - [ ] P4-09 Header, footer and page numbers
 - [ ] P4-10 Footnotes at the page foot and repeated table headers
 - [ ] P4-11 Ruler
@@ -819,3 +819,13 @@ client/editor/measure.ts: measureBlocks(view): Measurement {blocks, footnoteHeig
 [data-paging] elements are display:none during measuring (P4-08 must mark its widget with data-paging).
 Block ids come from node.attrs.id (blockIds plugin rewrites ids given in setContent; tests read ids back). Fallback "pos-<n>" if missing.
 Tests: measure.spec.ts injects an esbuild bundle of measure.ts (globalName nebulaMeasure).
+
+### P4-08 — 25c1fb0
+
+client/editor/pagination.ts: Extension `Pagination` (added in editor.ts), paginationKey state {breaks, count, decorations}; PAGE_SETUP_EVENT "nebula-page-setup"; setupOf(view) reads sheet data-page-setup; boxOf(view). Debounced (config.paging.debounceMs) run: raw layout (adds .nebula-measuring to view.dom, hides [data-paging]) -> measureBlocks -> paginate (with leading pseudo-block for space above first block) -> targets -> decorations: widget at 0 (div.nebula-paging[data-paging] with spacer/breaker floats) + node decoration tr.nebula-page-row --nebula-push for row breaks. drawPages: .nebula-pages layer boxes (.nebula-page, top = i*(h+gap)), sheet min-height, root data-page-count.
+client/editor/pageReport.ts: installPageReport(view, source); window.nebulaDocs = {pageReport(), pageBreaks()}; words placed by layout y / pitch.
+frame.ts: imports pages.css; .nebula-pages layer in sheet; applyPageSetup stores data-page-setup + dispatches event.
+pages.css: sheet transparent, page boxes with edge/shadow, editor flow-root z-index 1, float classes, row push.
+For P4-09/10: header/footer/footnotes can go in the breaker divs or the page layer; page k content top = (k-1)*(heightPx+gapPx) from editor top.
+Interpretation: full re-measure + paginate each run (deterministic); table header repeat not drawn yet.
+Tests: pages.spec.ts (8). test:editor 134 green.
