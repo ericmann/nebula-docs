@@ -1,9 +1,13 @@
-// The formatting toolbar, first half (docs/mock/Editor.dc.html, in its order): Undo, Redo; a slot for Zoom;
-// Paragraph style; Bold, Italic, Underline, Strikethrough; "More formatting" (Subscript, Superscript, Inline
-// code). Toggles carry aria-pressed and follow the selection; the style select shows the current block's style.
+// The formatting toolbar (docs/mock/Editor.dc.html, in its order): Undo, Redo; a slot for Zoom; Paragraph style;
+// Bold, Italic, Underline, Strikethrough; "More formatting" (Subscript, Superscript, Inline code); Link; Align;
+// Bulleted list, Numbered list, Checklist; Insert; and the Table menu while the selection is in a table.
+// Toggles carry aria-pressed and follow the selection; the style select shows the current block's style.
 // The toolbar is one tab stop with arrow-key movement inside it (the toolbar pattern).
 import type { Editor } from "@tiptap/core";
+import { TEXT_BLOCK_TYPES } from "../editor/schema";
 import { button, menu, select, separator, setChecked, setDisabled, setPressed, type Menu } from "./controls";
+import { openLinkDialog } from "./linkDialog";
+import { buildTableMenu, openTableDialog } from "./tableMenu";
 
 export type Toolbar = {
   element: HTMLElement;
@@ -15,6 +19,49 @@ export type Toolbar = {
 
 const UNDO = ["M6 3.5 2.5 7 6 10.5", "M3 7h6.5a3.5 3.5 0 0 1 0 7H8"];
 const REDO = ["M10 3.5 13.5 7 10 10.5", "M13 7H6.5a3.5 3.5 0 0 0 0 7H8"];
+const LINK = ["M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8", "M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8"];
+const BULLETS = ["M6 4h7.5M6 8h7.5M6 12h7.5M3 4h.01M3 8h.01M3 12h.01"];
+const NUMBERS = ["M6.5 4h7M6.5 8h7M6.5 12h7M2.6 3v2.5M2.2 10.5h1.4l-1.4 2h1.6"];
+const CHECKS = ["M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M5.5 8.2l1.8 1.8 3.4-3.8"];
+
+export const ALIGNMENTS = [
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
+  { value: "justify", label: "Justify" },
+];
+
+// Sets `align` on every text block the selection touches.
+export function setAlign(editor: Editor, align: string): boolean {
+  return editor
+    .chain()
+    .focus()
+    .command(({ tr, state }) => {
+      const { from, to } = state.selection;
+      let changed = false;
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (TEXT_BLOCK_TYPES.includes(node.type.name)) {
+          if (node.attrs.align !== align) tr.setNodeAttribute(pos, "align", align);
+          changed = true;
+        }
+      });
+      return changed;
+    })
+    .run();
+}
+
+const LISTS: { label: string; icon: string[]; node: string; run: (e: Editor) => boolean }[] = [
+  { label: "Bulleted list", icon: BULLETS, node: "bulletList", run: (e) => e.chain().focus().toggleBulletList().run() },
+  { label: "Numbered list", icon: NUMBERS, node: "orderedList", run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { label: "Checklist", icon: CHECKS, node: "taskList", run: (e) => e.chain().focus().toggleTaskList().run() },
+];
+
+const INSERTS: { label: string; run: (e: Editor) => void }[] = [
+  { label: "Table", run: (e) => openTableDialog(e) },
+  { label: "Footnote", run: (e) => e.chain().focus().insertFootnote().run() },
+  { label: "Page break", run: (e) => e.chain().focus().insertContent({ type: "pageBreak" }).run() },
+  { label: "Horizontal rule", run: (e) => e.chain().focus().setHorizontalRule().run() },
+];
 
 export const PARAGRAPH_STYLES = [
   { value: "body", label: "Body text" },
@@ -74,31 +121,40 @@ const MORE_MARKS: MarkToggle[] = [
   { label: "Inline code", mark: "code", run: (e) => e.chain().focus().toggleCode().run() },
 ];
 
-// Roving focus: exactly one control is in the tab order; arrows, Home and End move between them.
-function rove(element: HTMLElement, controls: HTMLElement[]): void {
-  let current = 0;
-  const focusAt = (i: number) => {
-    current = (i + controls.length) % controls.length;
-    controls.forEach((c, n) => (c.tabIndex = n === current ? 0 : -1));
-    controls[current]?.focus();
+// Roving focus: exactly one visible control is in the tab order; arrows, Home and End move between the visible
+// ones. `controls` is in toolbar order; hidden ones (the Table menu outside a table) are skipped.
+function rove(element: HTMLElement, controls: HTMLElement[]): () => void {
+  const visible = () => controls.filter((c) => c.closest("[hidden]") === null);
+  let current: HTMLElement | null = controls[0] ?? null;
+  const settle = () => {
+    const list = visible();
+    if (current === null || !list.includes(current)) current = list[0] ?? null;
+    for (const c of controls) c.tabIndex = c === current ? 0 : -1;
   };
-  controls.forEach((c, n) => {
-    c.tabIndex = n === 0 ? 0 : -1;
+  const focusAt = (list: HTMLElement[], i: number) => {
+    current = list[(i + list.length) % list.length] ?? null;
+    settle();
+    current?.focus();
+  };
+  for (const c of controls) {
     c.addEventListener("focus", () => {
-      current = n;
-      controls.forEach((o, k) => (o.tabIndex = k === n ? 0 : -1));
+      current = c;
+      settle();
     });
-  });
+  }
   element.addEventListener("keydown", (e) => {
-    const at = controls.indexOf(e.target as HTMLElement);
+    const list = visible();
+    const at = list.indexOf(e.target as HTMLElement);
     if (at < 0) return;
-    if (e.key === "ArrowRight") focusAt(at + 1);
-    else if (e.key === "ArrowLeft") focusAt(at - 1);
-    else if (e.key === "Home") focusAt(0);
-    else if (e.key === "End") focusAt(controls.length - 1);
+    if (e.key === "ArrowRight") focusAt(list, at + 1);
+    else if (e.key === "ArrowLeft") focusAt(list, at - 1);
+    else if (e.key === "Home") focusAt(list, 0);
+    else if (e.key === "End") focusAt(list, list.length - 1);
     else return;
     e.preventDefault();
   });
+  settle();
+  return settle;
 }
 
 export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
@@ -120,6 +176,23 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     MORE_MARKS.map((m) => ({ label: m.label, checkable: true, onPick: () => m.run(editor) })),
   );
 
+  const link = button({ label: "Link", icon: LINK, toggle: true, onPress: () => openLinkDialog(editor) });
+  const align: Menu = menu(
+    "Align",
+    "Align",
+    ALIGNMENTS.map((a) => ({ label: a.label, checkable: true, onPick: () => setAlign(editor, a.value) })),
+  );
+  const lists = LISTS.map((l) => ({
+    node: l.node,
+    el: button({ label: l.label, icon: l.icon, toggle: true, onPress: () => l.run(editor) }),
+  }));
+  const insert: Menu = menu(
+    "Insert",
+    "Insert",
+    INSERTS.map((i) => ({ label: i.label, onPick: () => i.run(editor) })),
+  );
+  const table = buildTableMenu(editor);
+
   element.appendChild(undo);
   element.appendChild(redo);
   element.appendChild(separator());
@@ -129,8 +202,27 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   element.appendChild(separator());
   for (const m of marks) element.appendChild(m.el);
   element.appendChild(more.root);
+  element.appendChild(separator());
+  element.appendChild(link);
+  element.appendChild(separator());
+  element.appendChild(align.root);
+  for (const l of lists) element.appendChild(l.el);
+  element.appendChild(separator());
+  element.appendChild(insert.root);
+  element.appendChild(table.menu.root);
 
-  rove(element, [undo, redo, styleSelect, ...marks.map((m) => m.el), more.trigger]);
+  const settle = rove(element, [
+    undo,
+    redo,
+    styleSelect,
+    ...marks.map((m) => m.el),
+    more.trigger,
+    link,
+    align.trigger,
+    ...lists.map((l) => l.el),
+    insert.trigger,
+    table.menu.trigger,
+  ]);
 
   function refresh(): void {
     setDisabled(undo, !editor.can().undo());
@@ -142,6 +234,15 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     });
     const style = currentStyle(editor);
     if (styleSelect.value !== style) styleSelect.value = style;
+    setPressed(link, editor.isActive("link"));
+    const blockAlign = String(editor.state.selection.$from.parent.attrs.align ?? "left");
+    ALIGNMENTS.forEach((a, i) => {
+      const item = align.items[i];
+      if (item) setChecked(item, a.value === blockAlign);
+    });
+    for (const l of lists) setPressed(l.el, editor.isActive(l.node));
+    table.refresh();
+    settle();
   }
 
   editor.on("transaction", refresh);

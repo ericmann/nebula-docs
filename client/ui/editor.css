@@ -223,10 +223,138 @@
   background: #eef0f2;
   outline: none;
 }
-.nebula-menu-item[aria-checked="true"]::after {
-  content: "on";
-  margin-left: auto;
-  padding-left: 12px;
-  color: #5f646d;
-  font-size: 12px;
+/* A checked item shows a dot; generated text would change the item's accessible name. */
+.nebula-menu-item[role="menuitemcheckbox"]::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+.nebula-menu-item[aria-checked="true"]::before {
+  background: #3d4ee8;
+}
+
+.nebula-menu[hidden] {
+  display: none;
+}
+
+/* Dialogs (client/ui/dialog.ts): controls 30 px in forms and panels. */
+.nebula-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  background: rgba(22, 24, 29, 0.2);
+}
+.nebula-dialog {
+  width: 360px;
+  box-sizing: border-box;
+  padding: 16px;
+  background: #ffffff;
+  color: #16181d;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08);
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+}
+.nebula-dialog-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.nebula-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nebula-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nebula-field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.nebula-input {
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  font: inherit;
+  color: #16181d;
+}
+.nebula-input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.nebula-dialog-message {
+  margin: 10px 0 0;
+  color: #b3261e;
+}
+.nebula-dialog-message[hidden] {
+  display: none;
+}
+.nebula-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.nebula-dialog-button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font: inherit;
+  cursor: pointer;
+}
+.nebula-dialog-primary {
+  border-color: #3d4ee8;
+  background: #3d4ee8;
+  color: #ffffff;
+}
+.nebula-dialog-button:focus-visible,
+.nebula-input:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+
+/* Tables and rules in the document. */
+.nebula-sheet .nebula-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 0.5em;
+}
+.nebula-sheet .nebula-editor th,
+.nebula-sheet .nebula-editor td {
+  border: 1px solid #c9cdd3;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+.nebula-sheet .nebula-editor th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+.nebula-sheet .nebula-editor .selectedCell {
+  background: #eef0ff;
+}
+.nebula-sheet .nebula-editor hr {
+  border: 0;
+  border-top: 1px solid #c9cdd3;
+}
+.nebula-sheet .nebula-editor .page-break {
+  border-top: 1px dashed #c9cdd3;
+  margin: 1em 0;
+  height: 0;
 }
