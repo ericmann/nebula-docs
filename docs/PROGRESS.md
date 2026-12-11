@@ -83,7 +83,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-27 Outline rail and status bar {stream: client}
 - [x] P3-28 Find and replace {stream: client}
 - [x] P3-29 Images in the editor {stream: client}
-- [ ] P3-30 Wire the real transport into server.ts
+- [x] P3-30 Wire the real transport into server.ts
 - [ ] P3-31 Phase 3 walk
 - [ ] P3-32 Phase 3 publish and live walk
 - [ ] P3-33 Phase 3 end: push and manual check
@@ -740,3 +740,12 @@ client/ui/toolbar.ts: enableImages on build; Insert gains "Image" after Table.
 tools/harness/memoryServer.ts: imageUrl cached per image; putImage enforces config.image.types/maxBytes.
 Interpretation: runtime registration (editor.ts/schema.ts not in files); refusals in an "Image not added" dialog.
 Tests: tests/editor/images.spec.ts (7).
+
+### P3-30 — 7b52d15
+
+client/platform/server.ts: realServer is the default (exported); abilities endpoint /wp-json/wp-abilities/v1/abilities/nebula-docs/<kebab>/run, nonce from form[data-nebula-nonce] input[name=_wpnonce]. Queries GET with input[k]=v; mutations POST {input}.
+Exported errorFromResponse(status, text): 429 -> rate_limited; 409 stale -> detail parsed from JSON message {text, headRev, editorName}; 409 other -> its code; 422 -> code (invalid_input) + codes split from comma-joined message; 403 forbidden; 404 not_found; anything else and fetch failures -> network.
+Save protocol single: one docSave call. releaseLock uses fetch keepalive:true (survives pagehide; sendBeacon cannot send the nonce header).
+putImage: upload FormData "file" to /wp-json/spacepress/v1/files/imageFiles, read data.id, then imgPut {documentId, fileId}.
+imageUrl /api/img/<id>/. Harness still setServer()s the memory server.
+Tests: none new; test:editor 113 green.
