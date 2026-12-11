@@ -20,7 +20,12 @@ function focusables(root: HTMLElement): HTMLElement[] {
 // first field (or button) takes focus. Enter in a text field presses the primary button.
 export function openDialog(title: string, fill: (body: HTMLElement) => void, buttons: DialogButton[]): Dialog {
   if (open) open.close();
-  const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  // Focus goes back where it was on close; a dialog opened from a menu item goes back to the menu's button,
+  // since the item is hidden by then.
+  let returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const menuRoot = returnTo?.closest("[role=menu]")?.parentElement ?? null;
+  const menuButton = menuRoot?.querySelector<HTMLElement>(":scope > [aria-haspopup=menu]") ?? null;
+  if (menuButton !== null) returnTo = menuButton;
 
   const backdrop = document.createElement("div");
   backdrop.className = "nebula-dialog-backdrop";

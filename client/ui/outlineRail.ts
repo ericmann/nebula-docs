@@ -78,9 +78,15 @@ export function buildOutlineRail(nav: HTMLElement, editor: Editor): OutlineRail 
       const page = document.createElement("span");
       page.className = "nebula-outline-page";
       page.textContent = String(row.page);
+      // The name reads "<heading> page <n>", from the content (no aria-label that could differ from the visible
+      // text): the bare number is drawn for the eye, the words for screen readers.
+      page.setAttribute("aria-hidden", "true");
+      const spoken = document.createElement("span");
+      spoken.className = "nebula-sr-only";
+      spoken.textContent = ` page ${String(row.page)}`;
       b.appendChild(label);
       b.appendChild(page);
-      b.setAttribute("aria-label", `${row.text}, page ${row.page}`);
+      b.appendChild(spoken);
       if (row.blockId === current) b.setAttribute("aria-current", "location");
       b.addEventListener("click", () => choose(row));
       item.appendChild(b);

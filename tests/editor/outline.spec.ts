@@ -124,7 +124,7 @@ test("the outline is a labeled navigation region", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Outline" });
   await expect(nav).toHaveCount(1);
   expect(await nav.evaluate((e) => e.tagName)).toBe("NAV");
-  await expect(nav.getByRole("button", { name: "Where we are, page 1" })).toBeVisible();
+  await expect(nav.getByRole("button", { name: "Where we are page 1" })).toBeVisible();
 });
 
 // Waits until the pagination plugin has reported (data-page-count) the expected count.

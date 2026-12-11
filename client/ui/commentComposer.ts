@@ -41,7 +41,8 @@ export function commentMargin(sheet: HTMLElement): HTMLElement {
   if (found !== null) return found;
   const margin = document.createElement("div");
   margin.className = "nebula-comment-margin";
-  margin.setAttribute("aria-label", "Comments");
+  margin.setAttribute("role", "region");
+  margin.setAttribute("aria-label", "Comment margin");
   Object.assign(margin.style, {
     position: "absolute",
     top: "0",

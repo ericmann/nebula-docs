@@ -47,6 +47,7 @@ export function buildFrame(root: HTMLElement): Frame {
   outline.setAttribute("aria-label", "Outline");
   const desk = el("div", "nebula-desk");
   desk.tabIndex = 0;
+  desk.setAttribute("role", "region");
   desk.setAttribute("aria-label", "Document pages");
   const ruler = buildRuler();
   desk.appendChild(ruler);

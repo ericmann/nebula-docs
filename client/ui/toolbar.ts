@@ -266,7 +266,15 @@ function bindRegionKeys(element: HTMLElement, editor: Editor, controls: HTMLElem
   });
 }
 
+// The text area is a labeled multi-line textbox (docs/SPEC.md 6.6); the editor's own attributes are kept.
+function labelTextArea(editor: Editor): void {
+  const props = editor.options.editorProps;
+  const attrs = typeof props.attributes === "object" && props.attributes !== null ? props.attributes : {};
+  editor.setOptions({ editorProps: { ...props, attributes: { ...attrs, role: "textbox", "aria-multiline": "true", "aria-label": "Document" } } });
+}
+
 export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
+  labelTextArea(editor);
   enableImages(editor);
   const undo = button({ label: "Undo", icon: UNDO, onPress: () => editor.chain().focus().undo().run() });
   const redo = button({ label: "Redo", icon: REDO, onPress: () => editor.chain().focus().redo().run() });
