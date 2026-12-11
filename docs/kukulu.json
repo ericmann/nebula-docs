@@ -967,15 +967,16 @@
     },
     {
       "id": "data-layer-imports",
-      "description": "SPEC 4: sp/data/ never imports sp/actions/, sp/app/, sp/platform/ or sp/ui/",
+      "description": "SPEC 4: sp/data/ never imports sp/actions/, sp/app/, sp/platform/, sp/ui/ or sp/components/",
       "paths": [
         "sp/data/"
       ],
-      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:actions|app|platform|ui)\\/",
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:actions|app|platform|ui|components)\\/",
       "shouldMatch": [
         "import { requireActor } from \"../platform/actor\";",
         "import { guard } from \"../actions/guard\";",
-        "import Page from \"../app/page\";"
+        "import Page from \"../app/page\";",
+        "import { DocRow } from \"../components/docRow\";"
       ],
       "shouldNotMatch": [
         "import { can } from \"../lib/policy\";",
@@ -985,14 +986,15 @@
     },
     {
       "id": "actions-never-import-app",
-      "description": "SPEC 4: sp/actions/ never imports sp/app/ or sp/ui/",
+      "description": "SPEC 4: sp/actions/ never imports sp/app/, sp/ui/ or sp/components/",
       "paths": [
         "sp/actions/"
       ],
-      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:app|ui)\\/",
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:app|ui|components)\\/",
       "shouldMatch": [
         "import Page from \"../app/home/page\";",
-        "import { Rail } from \"../ui/rail\";"
+        "import { Rail } from \"../ui/rail\";",
+        "import { DocRow } from \"../components/docRow\";"
       ],
       "shouldNotMatch": [
         "import { requireActor } from \"../platform/actor\";",
@@ -1001,14 +1003,15 @@
     },
     {
       "id": "ui-imports-core-only",
-      "description": "SPEC 4: sp/ui/ imports sp/lib/ only",
+      "description": "SPEC 4: the server-rendered fragments (sp/components/, F1003) import sp/lib/ only",
       "paths": [
-        "sp/ui/"
+        "sp/components/"
       ],
       "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:data|actions|app|platform)\\/",
       "shouldMatch": [
         "import * as documents from \"../data/documents\";",
-        "import { requireActor } from \"../platform/actor\";"
+        "import { requireActor } from \"../platform/actor\";",
+        "import { createFolder } from \"../actions/folders\";"
       ],
       "shouldNotMatch": [
         "import { roleLabel } from \"../lib/policy\";",

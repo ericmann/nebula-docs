@@ -1,16 +1,16 @@
-// The folder page body: breadcrumb, subfolders, its documents, and the owner's folder controls.
-import { config } from "../lib/config";
-import { createFolder, moveFolder, renameFolder, trashFolder } from "../actions/folders";
+// The folder page body: breadcrumb, subfolders, its documents, and the owner's folder controls. The bound forms come
+// from the page (sp/app/forms.tsx): this fragment imports sp/lib/ only.
 import type { RailProps } from "./rail";
 import { LibraryShell } from "./shell";
 import { DocTable } from "./docTable";
-import type { DocRowItem, FolderChoice } from "./docRow";
+import type { DocRowItem } from "./docRow";
 import { ImportButton } from "./homeView";
 
 export type Crumb = { id: number; name: string };
 export type SubFolder = { id: number; name: string };
 
-function FolderControls(props: { id: number; name: string; canManage: boolean; choices: FolderChoice[]; error: string; canImport?: boolean }) {
+// create and manage: the bound "New folder" form and the owner's rename, move and trash panel.
+function FolderControls(props: { id: number; canManage: boolean; error: string; canImport?: boolean; create: JSX.Element; manage: JSX.Element | null }) {
   const id = String(props.id);
   return (
     <div className="library-actions">
@@ -21,47 +21,12 @@ function FolderControls(props: { id: number; name: string; canManage: boolean; c
       {props.canImport === true ? <ImportButton folderId={props.id} /> : null}
       <details className="new-folder">
         <summary className="button">New folder</summary>
-        <form action={createFolder} className="stack more-panel">
-          <input type="hidden" name="parentId" value={id} />
-          <label>
-            Folder name
-            <input type="text" name="name" required maxLength={config.limits.titleMax} />
-          </label>
-          <button type="submit">Create folder</button>
-        </form>
+        {props.create}
       </details>
       {props.canManage ? (
         <details className="new-folder">
           <summary className="button">Folder</summary>
-          <div className="more-panel">
-            <form action={renameFolder} className="stack">
-              <input type="hidden" name="folderId" value={id} />
-              <label>
-                Rename
-                <input type="text" name="name" defaultValue={props.name} maxLength={config.limits.titleMax} />
-              </label>
-              <button type="submit">Rename</button>
-            </form>
-            <form action={moveFolder} className="stack">
-              <input type="hidden" name="folderId" value={id} />
-              <label>
-                Move into
-                <select name="parentId" defaultValue="0">
-                  <option value="0">Top level</option>
-                  {props.choices.map((c) => (
-                    <option value={String(c.id)}>{c.label}</option>
-                  ))}
-                </select>
-              </label>
-              <button type="submit">Move</button>
-            </form>
-            <form action={trashFolder}>
-              <input type="hidden" name="folderId" value={id} />
-              <button type="submit" className="danger">
-                Move to trash
-              </button>
-            </form>
-          </div>
+          {props.manage}
         </details>
       ) : null}
       {props.error ? <p role="alert">{props.error}</p> : null}
@@ -77,17 +42,19 @@ export function FolderView(props: {
   canManage: boolean;
   subfolders: SubFolder[];
   rows: DocRowItem[];
-  folders: FolderChoice[];
+  mores: JSX.Element[];
   total: number;
   error: string;
   sharing?: JSX.Element;
   canImport?: boolean;
+  create: JSX.Element;
+  manage: JSX.Element | null;
 }) {
   return (
     <LibraryShell
       rail={props.rail}
       title={props.name}
-      actions={<FolderControls id={props.id} name={props.name} canManage={props.canManage} choices={props.folders} error={props.error} canImport={props.canImport} />}
+      actions={<FolderControls id={props.id} canManage={props.canManage} error={props.error} canImport={props.canImport} create={props.create} manage={props.manage} />}
     >
       <div className="library-body" data-nebula-mount="library">
         <nav aria-label="Breadcrumb" className="muted">
@@ -111,7 +78,7 @@ export function FolderView(props: {
             </ul>
           </section>
         ) : null}
-        <DocTable label="Documents" rows={props.rows} folders={props.folders} total={props.total} page={1} pages={1} pathBase={"/folder/" + String(props.id) + "/"} empty={props.subfolders.length === 0 ? "This folder is empty." : "No documents in this folder yet."} />
+        <DocTable label="Documents" rows={props.rows} mores={props.mores} total={props.total} page={1} pages={1} pathBase={"/folder/" + String(props.id) + "/"} empty={props.subfolders.length === 0 ? "This folder is empty." : "No documents in this folder yet."} />
         {props.sharing ? props.sharing : null}
       </div>
     </LibraryShell>

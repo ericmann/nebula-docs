@@ -11,6 +11,7 @@ import { can, isGuest, orgSubject } from "../../../lib/policy";
 import { moveFolder, renameFolder, trashFolder } from "../../../actions/folders";
 import { shareFolderRemove, shareFolderSet } from "../../../actions/grants";
 import { FolderSharing, type PersonChoice } from "../../../components/accessTable";
+import { accessChanges, addPersonForm, docRowMores, folderCreateForm, folderManagePanel } from "../../forms";
 import { FolderView } from "../../../components/folderView";
 import { folderData } from "./load";
 
@@ -90,7 +91,7 @@ export default async function FolderPage(props: PageProps) {
     let shareError = "";
     if (shareSet.error) shareError = text(shareSet.error.message);
     if (shareRemove.error) shareError = text(shareRemove.error.message);
-    sharing = <FolderSharing folderId={id} rows={rows} choices={choices} meId={actor.memberId} message={shareMessage} error={shareError} />;
+    sharing = <FolderSharing rows={rows} meId={actor.memberId} message={shareMessage} error={shareError} changes={accessChanges("folder", id, rows)} addForm={addPersonForm("folder", id, choices)} />;
   }
   const r = d.rail;
   // "Import .docx" into this folder only for an actor who can create documents (rule 7: the policy decides).
@@ -106,11 +107,13 @@ export default async function FolderPage(props: PageProps) {
       canManage={d.folder.canManage}
       subfolders={children}
       rows={d.rows}
-      folders={d.folders}
+      mores={docRowMores(d.rows, d.folders)}
       total={d.total}
       error={error}
       sharing={sharing}
       canImport={canImport}
+      create={folderCreateForm(id)}
+      manage={d.folder.canManage ? folderManagePanel(id, d.folder.name, d.folders) : null}
     />
   );
 }

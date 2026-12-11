@@ -1,6 +1,5 @@
-// One row of the "All documents" table (docs/mock/Main.dc.html), with a script-free "More" disclosure.
-import { config } from "../lib/config";
-import { moveDocument, renameDocument, starDocument, trashDocument, unstarDocument } from "../actions/documents";
+// One row of the "All documents" table (docs/mock/Main.dc.html), with a script-free "More" disclosure. Its bound
+// forms (the "More" panel) are built by the page (sp/app/forms.tsx): this fragment imports sp/lib/ only.
 
 export type DocRowItem = {
   id: number;
@@ -26,7 +25,7 @@ function DocIcon() {
   );
 }
 
-export function DocRow(props: { doc: DocRowItem; folders: FolderChoice[] }) {
+export function DocRow(props: { doc: DocRowItem; more?: JSX.Element }) {
   const d = props.doc;
   const id = String(d.id);
   return (
@@ -48,60 +47,7 @@ export function DocRow(props: { doc: DocRowItem; folders: FolderChoice[] }) {
       <td className="row-more">
         <details>
           <summary aria-label={"More actions for " + d.title}>More</summary>
-          <div className="more-panel">
-            {d.canEdit ? (
-              <form action={renameDocument} className="stack">
-                <input type="hidden" name="documentId" value={id} />
-                <label>
-                  Rename
-                  <input type="text" name="title" defaultValue={d.title} maxLength={config.limits.titleMax} />
-                </label>
-                <button type="submit" aria-label={"Rename " + d.title}>
-                  Rename
-                </button>
-              </form>
-            ) : null}
-            {d.canTrash ? (
-              <form action={moveDocument} className="stack">
-                <input type="hidden" name="documentId" value={id} />
-                <label>
-                  Move to folder
-                  <select name="folderId" defaultValue="0">
-                    <option value="0">Home (no folder)</option>
-                    {props.folders.map((f) => (
-                      <option value={String(f.id)}>{f.label}</option>
-                    ))}
-                  </select>
-                </label>
-                <button type="submit" aria-label={"Move " + d.title}>
-                  Move
-                </button>
-              </form>
-            ) : null}
-            {d.starred ? (
-              <form action={unstarDocument}>
-                <input type="hidden" name="documentId" value={id} />
-                <button type="submit" aria-label={"Unstar " + d.title}>
-                  Unstar
-                </button>
-              </form>
-            ) : (
-              <form action={starDocument}>
-                <input type="hidden" name="documentId" value={id} />
-                <button type="submit" aria-label={"Star " + d.title}>
-                  Star
-                </button>
-              </form>
-            )}
-            {d.canTrash ? (
-              <form action={trashDocument}>
-                <input type="hidden" name="documentId" value={id} />
-                <button type="submit" className="danger" aria-label={"Move " + d.title + " to trash"}>
-                  Move to trash
-                </button>
-              </form>
-            ) : null}
-          </div>
+          {props.more}
         </details>
       </td>
     </tr>

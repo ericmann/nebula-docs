@@ -4,7 +4,6 @@
 // bundle's "preview" mount). Server-rendered; text only, no HTML strings (rule 11).
 import { config } from "../lib/config";
 import type { VersionRow } from "../lib/types";
-import { copyVersion, nameVersion, restoreVersion } from "../actions/snapshots";
 import { editedLabel } from "./when";
 
 // The kind of a version as words (role and status are never shown by color alone).
@@ -83,6 +82,11 @@ export type HistoryProps = {
   message: string;
   error: string;
   copyHref: string;
+  // The bound forms of the selected version, built by the page (sp/app/forms.tsx): this fragment imports sp/lib/ only.
+  copyForm: JSX.Element;
+  restoreForm: JSX.Element;
+  nameForm: JSX.Element;
+  nonceForm: JSX.Element;
 };
 
 export function HistoryPage(props: HistoryProps) {
@@ -155,22 +159,8 @@ export function HistoryPage(props: HistoryProps) {
               </p>
             ) : null}
             <div className="history-actions">
-              <form action={copyVersion}>
-                <input type="hidden" name="documentId" value={id} />
-                <input type="hidden" name="rev" value={rev} />
-                <button type="submit" className="button">
-                  Make a copy
-                </button>
-              </form>
-              {props.canRestore && props.lockedBy === "" ? (
-                <form action={restoreVersion}>
-                  <input type="hidden" name="documentId" value={id} />
-                  <input type="hidden" name="rev" value={rev} />
-                  <button type="submit" className="button primary">
-                    Restore this version
-                  </button>
-                </form>
-              ) : null}
+              {props.copyForm}
+              {props.canRestore && props.lockedBy === "" ? props.restoreForm : null}
             </div>
             {props.canRestore && props.lockedBy !== "" ? (
               <p className="muted">{props.lockedBy + " is editing this document. Restore is available once they stop editing."}</p>
@@ -178,21 +168,9 @@ export function HistoryPage(props: HistoryProps) {
             {props.canRestore ? (
               <p className="muted small">Restoring keeps everything. The current text is saved as its own version first, so you can come back to it.</p>
             ) : null}
-            <form action={nameVersion} className="history-name">
-              <input type="hidden" name="documentId" value={id} />
-              <input type="hidden" name="rev" value={rev} />
-              <label>
-                Name
-                <input type="text" name="label" defaultValue={sel.kind === "named" ? sel.label : ""} maxLength={config.limits.titleMax} />
-              </label>
-              <button type="submit" className="button">
-                Rename
-              </button>
-            </form>
+            {props.nameForm}
             <div className="history-preview" aria-label={"Read-only preview of version " + rev}>
-              <form action={nameVersion} data-nebula-nonce="1" hidden>
-                <button type="submit">Name</button>
-              </form>
+              {props.nonceForm}
               <div data-nebula-mount="preview" data-doc-id={id} data-rev={rev}></div>
             </div>
           </section>

@@ -1,7 +1,6 @@
 // The admin page's counts and document recovery (docs/SPEC.md 6.3; docs/TDD.md AD-9 "admins recover, they do not
 // read"; docs/mock/Admin.dc.html for content, the library shell look). Nothing here links to a document or shows text
 // from one. Text only, no HTML strings (rule 11).
-import { adminRestoreDocument, adminTransferDocument } from "../actions/documents";
 import { editedLabel } from "./when";
 
 export type CountsData = {
@@ -101,7 +100,9 @@ function detailOf(item: RecoveryItem, nowMs: number): string {
   return "Owner: " + item.ownerName + " (deactivated)" + DOT + lastEdited(item.updatedAt, nowMs);
 }
 
-export function Recovery(props: { orphaned: RecoveryItem[]; trashed: RecoveryItem[]; owners: OwnerChoice[]; nowMs: number; message: string; error: string }) {
+// transferForms and restoreForms: the bound forms, one per orphaned and per trashed document in order, built by the
+// page (sp/app/forms.tsx); this fragment imports sp/lib/ only.
+export function Recovery(props: { orphaned: RecoveryItem[]; trashed: RecoveryItem[]; nowMs: number; message: string; error: string; transferForms: JSX.Element[]; restoreForms: JSX.Element[] }) {
   const empty = props.orphaned.length === 0 && props.trashed.length === 0;
   return (
     <section aria-label="Document recovery" className="section recovery">
@@ -119,38 +120,22 @@ export function Recovery(props: { orphaned: RecoveryItem[]; trashed: RecoveryIte
       ) : null}
       {empty ? <p className="muted empty-state">No documents need recovery.</p> : null}
       <ul className="recovery-list">
-        {props.orphaned.map((d) => (
+        {props.orphaned.map((d, i) => (
           <li className="recovery-row" data-doc-id={String(d.id)}>
             <div>
               <strong>{d.title}</strong>
               <div className="muted small">{detailOf(d, props.nowMs)}</div>
             </div>
-            <form action={adminTransferDocument} className="row-form">
-              <input type="hidden" name="documentId" value={String(d.id)} />
-              <select name="memberId" required defaultValue="" aria-label={"New owner of " + d.title}>
-                <option value="">Choose a member</option>
-                {props.owners.map((o) => (
-                  <option value={String(o.id)}>{o.name}</option>
-                ))}
-              </select>
-              <button type="submit" aria-label={"Transfer ownership of " + d.title}>
-                Transfer ownership
-              </button>
-            </form>
+            {props.transferForms[i]}
           </li>
         ))}
-        {props.trashed.map((d) => (
+        {props.trashed.map((d, i) => (
           <li className="recovery-row" data-doc-id={String(d.id)}>
             <div>
               <strong>{d.title}</strong>
               <div className="muted small">{detailOf(d, props.nowMs)}</div>
             </div>
-            <form action={adminRestoreDocument} className="row-form">
-              <input type="hidden" name="documentId" value={String(d.id)} />
-              <button type="submit" aria-label={"Restore " + d.title}>
-                Restore
-              </button>
-            </form>
+            {props.restoreForms[i]}
           </li>
         ))}
       </ul>

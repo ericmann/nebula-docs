@@ -1,16 +1,16 @@
 import { config } from "../lib/config";
-// Shared with me, Starred and Trash: the library shell with one list (docs/SPEC.md 6.3).
-import { deleteDocumentForever, restoreDocument } from "../actions/documents";
+// Shared with me, Starred and Trash: the library shell with one list (docs/SPEC.md 6.3). The bound forms come from
+// the page (sp/app/forms.tsx): this fragment imports sp/lib/ only.
 import type { RailProps } from "./rail";
 import { LibraryShell } from "./shell";
 import { DocTable } from "./docTable";
-import type { DocRowItem, FolderChoice } from "./docRow";
+import type { DocRowItem } from "./docRow";
 
-export function ListView(props: { rail: RailProps; title: string; rows: DocRowItem[]; folders: FolderChoice[]; total: number; empty: string; pathBase: string }) {
+export function ListView(props: { rail: RailProps; title: string; rows: DocRowItem[]; mores: JSX.Element[]; total: number; empty: string; pathBase: string }) {
   return (
     <LibraryShell rail={props.rail} title={props.title} actions={<input type="text" id="title-filter" aria-label="Filter by title" placeholder="Filter by title" className="filter" />}>
       <div className="library-body" data-nebula-mount="library">
-        <DocTable label={props.title} rows={props.rows} folders={props.folders} total={props.total} page={1} pages={1} pathBase={props.pathBase} empty={props.empty} />
+        <DocTable label={props.title} rows={props.rows} mores={props.mores} total={props.total} page={1} pages={1} pathBase={props.pathBase} empty={props.empty} />
       </div>
     </LibraryShell>
   );
@@ -23,7 +23,8 @@ function daysText(n: number): string {
   return String(n) + " days left";
 }
 
-export function TrashView(props: { rail: RailProps; rows: TrashItem[]; error: string }) {
+// restores and deletes: the bound forms of each row, in the order of rows.
+export function TrashView(props: { rail: RailProps; rows: TrashItem[]; error: string; restores: JSX.Element[]; deletes: JSX.Element[] }) {
   return (
     <LibraryShell rail={props.rail} title="Trash">
       <div className="library-body" data-nebula-mount="library">
@@ -46,30 +47,19 @@ export function TrashView(props: { rail: RailProps; rows: TrashItem[]; error: st
                 </tr>
               </thead>
               <tbody>
-                {props.rows.map((r) => (
+                {props.rows.map((r, i) => (
                   <tr data-doc-id={String(r.id)} data-title={r.title}>
                     <td>{r.title}</td>
                     <td className="muted">{r.location}</td>
                     <td className="muted">{r.editedLabel}</td>
                     <td>{daysText(r.daysLeft)}</td>
                     <td className="row-actions">
-                      <form action={restoreDocument} className="row-form">
-                        <input type="hidden" name="documentId" value={String(r.id)} />
-                        <button type="submit" aria-label={"Restore " + r.title}>
-                          Restore
-                        </button>
-                      </form>
+                      {props.restores[i]}
                       <details className="row-more inline">
                         <summary className="button danger" aria-label={"Delete forever: " + r.title}>
                           Delete forever
                         </summary>
-                        <form action={deleteDocumentForever} className="stack more-panel">
-                          <input type="hidden" name="documentId" value={String(r.id)} />
-                          <p>Delete "{r.title}" forever? This cannot be undone.</p>
-                          <button type="submit" className="danger">
-                            Yes, delete forever
-                          </button>
-                        </form>
+                        {props.deletes[i]}
                       </details>
                     </td>
                   </tr>

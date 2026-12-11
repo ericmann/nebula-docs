@@ -1,10 +1,11 @@
 // "All documents": a dense table with 36 px rows (docs/mock/Main.dc.html), with paging links.
-import { DocRow, type DocRowItem, type FolderChoice } from "./docRow";
+import { DocRow, type DocRowItem } from "./docRow";
 
 export function DocTable(props: {
   label: string;
   rows: DocRowItem[];
-  folders: FolderChoice[];
+  // The bound "More" panel of each row, in the order of rows (built by the page, sp/app/forms.tsx).
+  mores: JSX.Element[];
   total: number;
   page: number;
   pages: number;
@@ -39,8 +40,8 @@ export function DocTable(props: {
             </tr>
           </thead>
           <tbody>
-            {props.rows.map((r) => (
-              <DocRow doc={r} folders={props.folders} />
+            {props.rows.map((r, i) => (
+              <DocRow doc={r} more={props.mores[i]} />
             ))}
           </tbody>
         </table>

@@ -10,6 +10,7 @@ import type { DocMeta } from "../../../../../data/documents";
 import * as documents from "../../../../../data/documents";
 import * as snapshots from "../../../../../data/snapshots";
 import type { VersionRow } from "../../../../../lib/types";
+import { versionCopyForm, versionNameForm, versionNonceForm, versionRestoreForm } from "../../../../forms";
 import { HistoryPage } from "../../../../../components/versionList";
 
 export const access = "authenticated";
@@ -91,6 +92,10 @@ export default async function HistoryVersion(props: PageProps) {
       message={message}
       error={error}
       copyHref={copyHref}
+      copyForm={versionCopyForm(id, selected)}
+      restoreForm={versionRestoreForm(id, selected)}
+      nameForm={versionNameForm(id, selected)}
+      nonceForm={versionNonceForm()}
     />
   );
 }

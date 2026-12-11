@@ -3,6 +3,7 @@ import { redirect, useFormState } from "spacepress/app";
 import { can, orgSubject } from "../../lib/policy";
 import { optionalActor, visitor } from "../../platform/actor";
 import { createFolder } from "../../actions/folders";
+import { docRowMores, newFolderForm } from "../forms";
 import { HomeView } from "../../components/homeView";
 import { homeData } from "./load";
 
@@ -27,14 +28,14 @@ export default async function HomePage(props: PageProps) {
     <HomeView
       rail={{ active: "home", orgName: r.orgName, isAdmin: r.isAdmin, folders: r.folders, sharedCount: r.sharedCount, trashCount: r.trashCount, unreadCount: r.unreadCount }}
       rows={d.rows}
-      folders={d.folders}
+      mores={docRowMores(d.rows, d.folders)}
       recent={d.recent}
       total={d.total}
       page={d.page}
       pages={d.pages}
-      folderError={folder.error ? folder.error.message : ""}
       notice={folder.result ? "Folder created." : ""}
       canImport={canImport}
+      newFolder={newFolderForm(0, folder.error ? folder.error.message : "")}
     />
   );
 }

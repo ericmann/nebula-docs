@@ -1,6 +1,7 @@
 import type { PageProps } from "spacepress/app";
 import { redirect } from "spacepress/app";
 import { visitor } from "../../platform/actor";
+import { docRowMores } from "../forms";
 import { ListView } from "../../components/listView";
 import { sharedData } from "./load";
 
@@ -22,7 +23,7 @@ export default async function Page(props: PageProps) {
       rail={{ active: "shared", orgName: r.orgName, isAdmin: r.isAdmin, folders: r.folders, sharedCount: r.sharedCount, trashCount: r.trashCount, unreadCount: r.unreadCount }}
       title="Shared with me"
       rows={d.rows}
-      folders={d.folders}
+      mores={docRowMores(d.rows, d.folders)}
       total={d.total}
       empty="Nothing has been shared with you."
       pathBase="/shared/"

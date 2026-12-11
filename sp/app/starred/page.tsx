@@ -1,6 +1,7 @@
 import type { PageProps } from "spacepress/app";
 import { redirect } from "spacepress/app";
 import { visitor } from "../../platform/actor";
+import { docRowMores } from "../forms";
 import { ListView } from "../../components/listView";
 import { starredData } from "../shared/load";
 
@@ -22,7 +23,7 @@ export default async function Page(props: PageProps) {
       rail={{ active: "starred", orgName: r.orgName, isAdmin: r.isAdmin, folders: r.folders, sharedCount: r.sharedCount, trashCount: r.trashCount, unreadCount: r.unreadCount }}
       title="Starred"
       rows={d.rows}
-      folders={d.folders}
+      mores={docRowMores(d.rows, d.folders)}
       total={d.total}
       empty="You have not starred any documents."
       pathBase="/starred/"

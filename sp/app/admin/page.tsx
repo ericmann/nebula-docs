@@ -15,6 +15,16 @@ import type { Person } from "../../data/members";
 import * as org from "../../data/org";
 import { isGuest } from "../../lib/policy";
 import { Counts, Recovery, type OwnerChoice } from "../../components/counts";
+import {
+  defaultAccessForm,
+  joinCodeForm,
+  loadDemoForm,
+  peopleActionForms,
+  peopleRoleForms,
+  recoveryRestoreForms,
+  transferForms,
+  viewAsForms,
+} from "../forms";
 import { adminData, errorText } from "./load";
 
 const RECOVERY_ERRORS: Record<string, string> = {
@@ -103,16 +113,24 @@ export default async function Admin(props: PageProps) {
       meId={d.meId}
       page={d.page}
       pages={d.pages}
-      joinCode={d.joinCode}
-      defaultAccess={d.defaultAccess}
       peopleError={peopleError}
-      codeError={code.error ? errorText(code.error.message) : ""}
-      accessError={level.error ? errorText(level.error.message) : ""}
+      roleForms={peopleRoleForms(d.people)}
+      actionForms={peopleActionForms(d.people)}
+      joinCodeForm={joinCodeForm(d.joinCode, code.error ? errorText(code.error.message) : "")}
+      accessForm={defaultAccessForm(d.defaultAccess, level.error ? errorText(level.error.message) : "")}
       extra={
         <div className="admin-extra">
           <Counts counts={counts} />
-          <Recovery orphaned={lists.orphaned} trashed={lists.trashed} owners={owners} nowMs={now} message={recoveryMessage} error={recoveryErrorText} />
-          <DemoSection stateText={stateText} members={ds.members} error={demoError} />
+          <Recovery
+            orphaned={lists.orphaned}
+            trashed={lists.trashed}
+            nowMs={now}
+            message={recoveryMessage}
+            error={recoveryErrorText}
+            transferForms={transferForms(lists.orphaned, owners)}
+            restoreForms={recoveryRestoreForms(lists.trashed)}
+          />
+          <DemoSection stateText={stateText} members={ds.members} error={demoError} loadForm={loadDemoForm()} viewAsForms={viewAsForms(ds.members)} />
         </div>
       }
     />

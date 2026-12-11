@@ -3,6 +3,7 @@ import { notFound, useFormState } from "spacepress/app";
 import { approveMember, deactivateMember, reactivateMember, setMemberRole } from "../../../../../actions/members";
 import { saveDefaultAccess, saveJoinCode } from "../../../../../actions/org";
 import { AdminPage } from "../../../../../components/adminPage";
+import { defaultAccessForm, joinCodeForm, peopleActionForms, peopleRoleForms } from "../../../../forms";
 import { adminData, errorText } from "../../../load";
 
 export const access = "authenticated";
@@ -33,11 +34,11 @@ export default async function AdminPeoplePage(props: PageProps) {
       meId={d.meId}
       page={d.page}
       pages={d.pages}
-      joinCode={d.joinCode}
-      defaultAccess={d.defaultAccess}
       peopleError={peopleError}
-      codeError={code.error ? errorText(code.error.message) : ""}
-      accessError={level.error ? errorText(level.error.message) : ""}
+      roleForms={peopleRoleForms(d.people)}
+      actionForms={peopleActionForms(d.people)}
+      joinCodeForm={joinCodeForm(d.joinCode, code.error ? errorText(code.error.message) : "")}
+      accessForm={defaultAccessForm(d.defaultAccess, level.error ? errorText(level.error.message) : "")}
     />
   );
 }

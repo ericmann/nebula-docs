@@ -15,6 +15,7 @@ import * as members from "../../../../data/members";
 import type { Person } from "../../../../data/members";
 import * as org from "../../../../data/org";
 import { shareRemoveGrant, shareSetGeneralAccess, shareSetGrant, transferDocument } from "../../../../actions/grants";
+import { accessChanges, addPersonForm } from "../../../forms";
 import { AccessTable, AddPerson, type PersonChoice } from "../../../../components/accessTable";
 
 export const access = "authenticated";
@@ -152,9 +153,9 @@ export default async function SharePage(props: PageProps) {
           </section>
           <section aria-label="People with access" className="section share-section">
             <h2 className="section-title">People with access</h2>
-            <AccessTable kind="doc" targetId={id} rows={rows} meId={actor.memberId} empty="Only you can open this document." />
+            <AccessTable kind="doc" rows={rows} meId={actor.memberId} empty="Only you can open this document." changes={accessChanges("doc", id, rows)} />
             {onlyOwner ? <p className="muted empty-state">Only you can open this document.</p> : null}
-            <AddPerson kind="doc" targetId={id} choices={addChoices} />
+            <AddPerson form={addPersonForm("doc", id, addChoices)} />
           </section>
           <section aria-label="Ownership" className="section share-section">
             <h2 className="section-title">Ownership</h2>
