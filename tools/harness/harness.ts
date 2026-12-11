@@ -2,7 +2,23 @@
 import type { Editor } from "@tiptap/core";
 import { mount } from "../../client/main";
 import { getServer, setServer } from "../../client/platform/server";
+import type { DocSetup } from "../../sp/lib/types";
+import a4 from "../../docs/fixtures/fidelity/a4-750.json";
+import footnotes from "../../docs/fixtures/fidelity/footnotes.json";
+import images from "../../docs/fixtures/fidelity/images.json";
+import plain50 from "../../docs/fixtures/fidelity/plain-50.json";
+import tables from "../../docs/fixtures/fidelity/tables.json";
 import { createMemoryServer, emptyHead, type MemoryServer } from "./memoryServer";
+
+// The page-fidelity fixtures (docs/fixtures/fidelity/), bundled into the harness only.
+type Fixture = { setup: unknown; body: unknown; images: { imageId: number; mime: string; base64: string }[] };
+const FIXTURES: Record<string, Fixture> = {
+  "plain-50": plain50 as Fixture,
+  tables: tables as Fixture,
+  footnotes: footnotes as Fixture,
+  images: images as Fixture,
+  "a4-750": a4 as Fixture,
+};
 
 declare global {
   interface Window {
@@ -16,12 +32,38 @@ declare global {
       calls: () => string[];
       emptyHead: typeof emptyHead;
       getServer: typeof getServer;
+      loadFixture: (name: string) => Promise<void>;
     };
   }
 }
 
 const server = createMemoryServer();
 setServer(server);
+
+function bytesOf(base64: string): Uint8Array {
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+
+// Makes document 1 the named fixture: its images go into the in-memory server first (their ids must come out as the
+// fixture numbers them), then its body and setup become the head. Call before the editor mounts (?fixture=<name>).
+async function loadFixture(name: string): Promise<void> {
+  const fx = FIXTURES[name];
+  if (fx === undefined) throw new Error(`no fixture ${name}`);
+  for (const img of fx.images) {
+    const { imageId } = await server.putImage(1, img.mime, bytesOf(img.base64));
+    if (imageId !== img.imageId) throw new Error(`fixture ${name}: image ${img.imageId} stored as ${imageId}`);
+  }
+  const head = emptyHead(name);
+  server.setHead(1, { ...head, body: JSON.stringify(fx.body), setup: fx.setup as DocSetup });
+  const target = document.getElementById("nebula-root");
+  if (target !== null) {
+    target.dataset.docId = "1";
+    target.dataset.caps = JSON.stringify(head.caps);
+  }
+}
 window.nebulaHarness = {
   mounted: false,
   editor: null,
@@ -32,11 +74,18 @@ window.nebulaHarness = {
   calls: server.calls,
   emptyHead,
   getServer,
+  loadFixture,
 };
 
-const root = document.getElementById("nebula-root");
-if (root) {
-  const handle = mount(root);
-  window.nebulaHarness.editor = handle.editor;
-  window.nebulaHarness.mounted = true;
+function start(): void {
+  const root = document.getElementById("nebula-root");
+  if (root && window.nebulaHarness) {
+    const handle = mount(root);
+    window.nebulaHarness.editor = handle.editor;
+    window.nebulaHarness.mounted = true;
+  }
 }
+
+const fixture = new URLSearchParams(window.location.search).get("fixture");
+if (fixture !== null) void loadFixture(fixture).then(start);
+else start();

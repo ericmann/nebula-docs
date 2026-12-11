@@ -13,7 +13,7 @@ export const FIREFOX_NOTICE = "For exact pages, print from a Chromium-based brow
 
 export type PrintOptions = { notify?: (text: string) => Promise<void> };
 
-type Saved = { el: HTMLElement; prop: "top" | "height" | "transform" | "minHeight"; value: string };
+type Saved = { el: HTMLElement; prop: "top" | "height" | "transform" | "minHeight" | "marginTop"; value: string };
 
 let restore: (() => void) | null = null;
 
@@ -88,9 +88,25 @@ export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => vo
     node = parent;
   }
 
-  // Take the gaps out: every breaker loses one gap, every drawn page and overlay piece moves up one gap per page.
-  for (const breaker of Array.from(sheet.querySelectorAll<HTMLElement>(".nebula-paging-breaker"))) {
-    set(breaker, "height", `${Math.max(0, px(breaker.style.height) - gap)}px`);
+  // Take the gaps out: every breaker loses one gap, and a spacer that follows pages ended by pushed table rows
+  // (not by a breaker) loses one gap for each of those pages too; every drawn page and overlay piece moves up one
+  // gap per page.
+  for (const widget of Array.from(sheet.querySelectorAll<HTMLElement>(".nebula-paging"))) {
+    let y = 0;
+    const parts = Array.from(widget.children) as HTMLElement[];
+    for (let i = 0; i + 1 < parts.length; i += 2) {
+      const spacer = parts[i];
+      const breaker = parts[i + 1];
+      if (spacer === undefined || breaker === undefined) continue;
+      const margin = px(spacer.style.marginTop);
+      const height = px(breaker.style.height);
+      const top = y + margin;
+      const page = Math.floor(top / pitch) + 1;
+      const previous = Math.round(y / pitch);
+      set(spacer, "marginTop", `${Math.max(0, margin - (page - 1 - previous) * gap)}px`);
+      set(breaker, "height", `${Math.max(0, height - gap)}px`);
+      y = top + height;
+    }
   }
   for (const layer of Array.from(sheet.querySelectorAll<HTMLElement>(":scope > .nebula-pages, :scope > .nebula-page-overlay"))) {
     for (const child of Array.from(layer.children)) {
@@ -100,6 +116,9 @@ export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => vo
       set(el, "top", `${top - index * gap}px`);
     }
   }
+  // Rows pushed onto a new page lose one gap the same way (the push is in the document's DOM, so the gap is taken
+  // off through a variable on the sheet rather than by editing the row).
+  sheet.style.setProperty("--nebula-print-gap", `${gap}px`);
   const count = Number(sheet.closest<HTMLElement>("[data-nebula-mount]")?.dataset.pageCount ?? "1") || 1;
   set(sheet, "minHeight", `${count * box.heightPx}px`);
   set(sheet, "height", `${count * box.heightPx}px`);
@@ -109,6 +128,7 @@ export function enterPrintLayout(setup: PageSetup, sheet: HTMLElement): () => vo
       const s = saved[i];
       if (s !== undefined) s.el.style[s.prop] = s.value;
     }
+    sheet.style.removeProperty("--nebula-print-gap");
     for (const c of classes) c.el.classList.remove(c.name);
     for (const r of removed) r.el.classList.add(r.name);
     style.remove();

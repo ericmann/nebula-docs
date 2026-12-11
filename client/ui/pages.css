@@ -45,7 +45,7 @@
 /* A table row that starts a new page is pushed down by its cells' top padding. */
 .nebula-sheet .nebula-editor tr.nebula-page-row > td,
 .nebula-sheet .nebula-editor tr.nebula-page-row > th {
-  padding-top: calc(5px + var(--nebula-push, 0px));
+  padding-top: calc(5px + var(--nebula-push, 0px) - var(--nebula-print-gap, 0px));
 }
 .nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > td,
 .nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > th {

@@ -42,7 +42,9 @@ export function pageReport(): PageReport {
   const walker = document.createTreeWalker(dom, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   for (let n = walker.nextNode(); n !== null; n = walker.nextNode()) {
-    if (n.parentElement?.closest("[data-paging]")) continue;
+    // The paging widget is not text, and the footnotes container is not on any page (its notes are drawn at the
+    // foot of their pages, outside the document).
+    if (n.parentElement?.closest("[data-paging], ol.footnotes")) continue;
     const text = n.textContent ?? "";
     const re = /\S+/g;
     for (let m = re.exec(text); m !== null; m = re.exec(text)) {
@@ -50,7 +52,8 @@ export function pageReport(): PageReport {
       range.setEnd(n, m.index + m[0].length);
       const rect = range.getClientRects()[0];
       if (rect === undefined) continue;
-      const y = (rect.top - origin) / scale;
+      // The middle of the word: a line's glyphs may reach a pixel above its line box (and so above its page).
+      const y = ((rect.top + rect.bottom) / 2 - origin) / scale;
       let page = Math.floor(y / pitch);
       if (page < 0) page = 0;
       if (page > count - 1) page = count - 1;

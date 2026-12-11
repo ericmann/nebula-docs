@@ -69,7 +69,8 @@ export function drawFootnotes(view: EditorView, overlay: HTMLElement, box: PageB
     const noteId = ref.getAttribute("data-note-id") ?? "";
     const li = dom.querySelector<HTMLElement>(`ol.footnotes li[data-note-id="${CSS.escape(noteId)}"]`);
     if (noteId === "" || li === null) return;
-    const y = (ref.getBoundingClientRect().top - sheetTop) / scale;
+    const r = ref.getBoundingClientRect();
+    const y = ((r.top + r.bottom) / 2 - sheetTop) / scale;
     let page = Math.floor(y / pitch);
     if (page < 0) page = 0;
     if (page > count - 1) page = count - 1;

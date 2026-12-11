@@ -32,6 +32,14 @@
   html.nebula-printing .nebula-page {
     box-shadow: none !important;
   }
+  /* The notes print where they are drawn, at the foot of their pages; their container stays off the paper. */
+  html.nebula-printing .nebula-editor ol.footnotes {
+    display: none !important;
+  }
+  /* A scroll container cannot be split across pages: a table's wrapper must let the table break between rows. */
+  html.nebula-printing .nebula-editor .tableWrapper {
+    overflow: visible !important;
+  }
   html.nebula-printing .nebula-page::after,
   html.nebula-printing .nebula-row-mask-gap,
   html.nebula-printing .nebula-ruler,
