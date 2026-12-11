@@ -24,7 +24,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-17 Phase 0 end: push and manual check
 - [x] P1-01 Schema: every table, deny-all
 - [x] P1-02 Policy: effective role and helpers
-- [ ] P1-03 Policy: can and capsFor, the whole truth table
+- [x] P1-03 Policy: can and capsFor, the whole truth table
 - [ ] P1-04 Validation
 - [ ] P1-05 Data: audit and org
 - [ ] P1-06 Data: accounts and members
@@ -349,3 +349,9 @@ Optional columns read back as T|null. compiler-mem 8 MB.
 
 sp/lib/policy.ts: roleRank(DocRole|Access) none0<viewer1<commenter2<editor3<owner4; isActive, isAdmin (orgRole only), isGuest (orgRole only), isPendingStatus, isDeactivatedStatus, isActiveAdmin(orgRole,status), grantsAccess, effectiveRole, roleLabel ("Owner","Can edit","Can comment","Can view"), accessLabel ("No access",...), orgRoleLabel, statusLabel.
 Tests: tests/lib/policy.test.ts (18). compiler-mem 8 MB.
+
+### P1-03 — 3dd8ee0
+
+policy.ts: type Action (25), type Subject (flat), builders orgSubject(), docSubject(facts), authoredSubject(facts, authorId), folderSubject(ownerId, grants) (copies grants), demoSubject(isDemo); can(actor, action, subject) plain ifs; capsFor(actor, facts).
+Order in can: inactive->false; org actions; folder actions (folderOwnerId/folderGrants); doc null->false; list_meta(admin), transfer/restore_trash (owner|admin), delete (owner); trashed->false; then role ranks.
+Tests: 406 in tests/lib/policy.test.ts (375-cell table vs independent oracle). compiler-mem 8 MB (policy not yet reachable from a page).
