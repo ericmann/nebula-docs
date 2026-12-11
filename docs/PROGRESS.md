@@ -199,7 +199,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-12 Chapter 2: the page
 - [x] P10-13 Chapter 3: a real document
 - [x] P10-14 Chapter 4: it keeps your work
-- [ ] P10-15 Chapter 5: share with the people you choose
+- [x] P10-15 Chapter 5: share with the people you choose
 - [ ] P10-16 Chapter 6: review
 - [ ] P10-17 Chapter 7: Word in, paper out
 - [ ] P10-18 Chapter 8: who runs it
@@ -1728,3 +1728,12 @@ NDShot additions: hover(tl, el, from, to, at, scale, secs) points without pressi
 HyperFrames lint warns duplicate_media_discovery_risk when one scene has two <img> with the same src. Use grow() instead of a second copy.
 Chapter seam ch4 to ch5: c4-restore's frame slides off upward (slideOff), uncovering ch5-share.png at the top-wide view in a plain .nd-frame (#c4-restore-next), so c5-share must start on ch5-share wide (H.wide(img, true)).
 hf check can fail with "Browser process did not exit after forced shutdown"; a rerun passes. This is a flaky tool, not a scene error.
+
+### P10-15 — 9c87802
+
+Five scenes in video/compositions/ch05/: c5-share, c5-org, c5-aiko, c5-priya, c5-renee. Snapshots were read, including 187.6 s (Priya's guest row ringed, label "Priya is a guest").
+Interpretation: the pointer acts only in c5-aiko, the one captured action. It goes to points within the measured add-form box, since the controls were not measured one by one. Priya's row is placed from the pitch of Aiko's and Renee's measured rows.
+Gotchas:
+- ch5 captures are full-page (3200x2082 and 3200x2100). Start and end on H.wide(img, true), and pass the overlay's own image to H.reveal for a whole-image wipe when heights differ.
+- gen naming: a scene with turn_next already owns the id <scene>-next (the next frame), so no overlay suffix may be "next" in such a scene.
+Chapter seam ch5 to ch6: a page turn onto ch6-dev-select.png at the top-wide view, so c6-dev must start there with the turned back sliding away, as in c3-plan.
