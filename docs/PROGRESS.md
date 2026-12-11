@@ -96,7 +96,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-07 Measuring blocks
 - [x] P4-08 Pagination plugin: pages on the desk
 - [x] P4-09 Header, footer and page numbers
-- [ ] P4-10 Footnotes at the page foot and repeated table headers
+- [x] P4-10 Footnotes at the page foot and repeated table headers
 - [ ] P4-11 Ruler
 - [ ] P4-12 Zoom
 - [ ] P4-13 Data, endpoint and route for page setup
@@ -837,3 +837,11 @@ pagination.ts drawPages draws furniture per page box.
 pages.css: furniture Geist 11px/16px #5f646d.
 NEEDS WIRING: main.ts should call setDocSetup(frame.sheet, head.setup) (P4-14 touches main.ts); until then defaults apply in the app.
 Tests: furniture.spec.ts (7). test:editor 141 green.
+
+### P4-10 — f3ff8c5
+
+client/editor/footnotePlacement.ts: overlayOf(sheet) (.nebula-page-overlay, z-index 2, pointer-events none), footnotesDecoration(state, top) (node deco on the footnotes container: class nebula-notes-hidden|nebula-notes-editing by selection, --nebula-notes-top), drawFootnotes(view, overlay, box, pitch, count, rule): per page .nebula-page-notes slot > .nebula-page-notes-block (padding-top = measured rule, ::before 160px rule) > ol li clones with value=N; mousedown selects the note.
+client/editor/tableHeaders.ts: HeaderRepeat {page, tableBlockId, headerRows, rowTop}; drawTableHeaders draws .nebula-repeat-header (cloned colgroup + header rows) at page*pitch + box.top and .nebula-row-mask strips (white/desk) from the pushed row to the next page's top margin.
+pagination.ts: PagingState.notesTop = count*pitch - box.top; decorate returns {set, repeats}; row push = nextTop + header - rowTop; overlays drawn after dispatch.
+NOTE for P4-18: pageReport still walks view.dom, so the hidden footnotes container's words land on the last page; the drawn notes (overlay) are not counted. Fidelity vs PDF must account for that (skip ol.footnotes, count overlay notes by page).
+Tests: footnotes-pages.spec.ts (6). test:editor 147 green.
