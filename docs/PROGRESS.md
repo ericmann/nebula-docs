@@ -38,7 +38,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-14 Demo members, Load demo data and View as
 - [x] P1-15 Session tool: member status and View as
 - [x] P1-16 Phase 1 walk
-- [ ] P1-17 Phase 1 publish and live walk
+- [x] P1-17 Phase 1 publish and live walk
 - [ ] P1-18 Phase 1 end: push and manual check
 - [ ] P2-01 Core: folders
 - [ ] P2-02 Core: library ordering and trash
@@ -434,3 +434,8 @@ Run: signedIn true, "member: unknown" (live v13 has starter layout), "viewing-as
 
 tools/lib/setup.mjs: completeSetup(page) -> fills #orgName (fixture org), keeps prefilled #displayName (or "Home Account"), #joinCode (fixture), submits, stills video/assets/captures/setup-before.png / setup-after.png; no-op when / doesn't lead to /setup/.
 tools/walks/phase1.mjs steps: complete setup; /home/ one h1; /admin/ (you) row Admin/Active; save join code unchanged; Load demo data twice (count tr[data-member-id] equal, "Demo data: loaded", all fixture people present); View as Dev Okafor (bar + /admin/ 404 or "Page not found"); Return to your account.
+
+### P1-17 — c8c0ae9
+
+Publish v14 activated (1 publish). Walk phase1: 7 passed, 0 failed. Live Space now set up: org Tidewater Supply Co., home account = first admin (Active), 9 demo members loaded (10 people). Setup stills saved (ignored dir). Session: member ok, viewing-as none.
+publish-log appended.
