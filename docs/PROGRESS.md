@@ -191,7 +191,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-04 Facts and build tools
 - [x] P10-05 Shot list and capture tool
 - [!] P10-06 Capture
-- [ ] P10-07 Narration tool
+- [x] P10-07 Narration tool
 - [ ] P10-08 Narrate
 - [ ] P10-09 Shared pieces: the paper motif and the frame
 - [ ] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
@@ -1446,3 +1446,7 @@ Script fix: c6-detached now describes paragraph attachment.
 ### P10-06 — blocked
 
 BLOCKED: The preconditions hold: .flight/seed.json exists and npm run space:smoke passes (15/15). However, the Claude Code auto-mode permission classifier denied `npm run video:capture`, because the capture writes to the live Space: it creates the Film folder and draft, edits the plan, adds a share grant, comments, approves Wren and transfers a document. That denial is the operator's permission system, so it was not worked around. The --static harness fallback was not used either, since SPEC allows it only when the session fails twice or the Space is unseeded. Fix: the operator runs `npm run video:capture` (about 30 min; continue with `-- --resume` after an interruption) or allows it for the flight, then commits video/capture.lock.json. The tool itself was smoke-tested on a read-only shot (P10-05).
+
+### P10-07 — 80c540e
+
+video/tools/narrate.mjs: ElevenLabs with-timestamps per scene (voice/model/format from film.config.json, fixed VOICE_SETTINGS, previous_text/next_text); writes assets/narration/<id>.mp3 + <id>.json {id,key,duration,words}; tracked narration.lock.json {scenes[{id,key,characters,duration}]}; ledger .flight/narration-ledger.json, refuse before send past maxSpendChars. Exit codes 1 refused, 2 no key, 3 ElevenLabs failed. --dry-run: 53 scenes, 5326 chars, under 24000. The key is absent from this environment.
