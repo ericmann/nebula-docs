@@ -210,7 +210,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-23 Film README
 - [x] P10-24 Review before render
 - [x] P10-25 Render and verify
-- [ ] P10-26 Record narration spend against the budget
+- [x] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
 - [x] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
@@ -1826,3 +1826,11 @@ render.mjs: video:build, then narrate only if a scene is stale and the key is se
 verify.mjs: freeze detection from 480x270 grey frames at 5 fps, pixel delta above 3, frozen when under 0.02% of pixels change (calibrated on a 5 fps draft render); it also checks the true peak against -1.
 STILL OPEN (P0 in REVIEW.md): the c9-facts voice says "181 of 207 ... 942 tests", while the screen and captions show 211/213/960 (facts at render time). The operator re-narrates c9-facts with the key (render.mjs then does it automatically), then reruns video:render and video:verify.
 Manual check: NOT VERIFIED (human): watch and listen to the film.
+
+### P10-26 — 5719bfe
+
+Measurement for narration.maxSpendChars:
+- Before: 24000. The script is 5369 characters (say or text, fact tokens unfilled).
+- Measured (.flight/narration-ledger.json): 5326 characters in 53 requests, 0 retakes, 22% of the budget. With the owed c9-facts re-narration (80 characters, by narrate --dry-run) the total would be 5406.
+- After: 24000, kept, since the operator owns it.
+A row was appended to docs/tuning.md, with a recommendation of about 2.5 times the script length for the next film. voice.id and the implementer routing are operator settings, and no task tuned them. Nothing under video/ changed.
