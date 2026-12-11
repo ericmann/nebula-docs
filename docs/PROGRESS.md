@@ -66,12 +66,12 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-10 Data: reading the head {stream: server}
 - [x] P3-11 Data: bodies.save {stream: server}
 - [x] P3-12 Data: locks {stream: server}
-- [ ] P3-13 Data and route: images {stream: server}
+- [~] P3-13 Data and route: images {stream: server}
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
-- [~] P3-18 Block ids {stream: client}
+- [x] P3-18 Block ids {stream: client}
 - [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
@@ -612,3 +612,13 @@ acquireLock: loadFor(doc.edit); mayAcquire(state,false) else returns current vie
 loadFor's action union now includes "lock.break".
 Interpretation: private lockView in documents.ts duplicates bodies.lockViewOf to avoid an import cycle (bodies imports documents).
 Tests: none (platform-only; walked by P3-31).
+
+### P3-18 — 62cbf5c
+
+client/lib/blockId.ts: formatBlockId(seed,n) = base36(seed).padStart(8,"0")+base36(n).padStart(4,"0") (12-22 chars); isBlockId(v) = /^[a-z0-9]{8,32}$/.
+client/platform/ids.ts: createIdSource() -> { next() }, seeded once from client clock.
+client/editor/blockIds.ts: BlockIds extension (registered in createEditor after documentExtensions()); exports fillBlockIds(state, source). Fills missing/invalid ids and re-ids later duplicates (first holder in doc order keeps); transformPasted strips ids so pasted blocks always get new ones; onCreate fill uses addToHistory=false.
+Tests: tests/client/blockId.test.ts (4), tests/editor/block-ids.spec.ts (7).
+Interpretation: also edited tests/editor/schema-text.spec.ts (outside Files touched): its exact round-trip used id null, impossible once ids are filled; now uses valid ids.
+HARNESS: Tiptap chain().focus() lands next animation frame; wait for view.hasFocus() before keyboard presses (helper focused() in block-ids.spec.ts).
+Note: the footnotes container is recreated by FootnoteSync when note order changes, so its own id is not stable (notes keep theirs).
