@@ -193,7 +193,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [!] P10-06 Capture
 - [x] P10-07 Narration tool
 - [!] P10-08 Narrate
-- [ ] P10-09 Shared pieces: the paper motif and the frame
+- [x] P10-09 Shared pieces: the paper motif and the frame
 - [ ] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
 - [ ] P10-11 Chapter 1: cold open
 - [ ] P10-12 Chapter 2: the page
@@ -1454,3 +1454,7 @@ video/tools/narrate.mjs: ElevenLabs with-timestamps per scene (voice/model/forma
 ### P10-08 — blocked
 
 BLOCKED: Narration: BLOCKED. ELEVENLABS_API_KEY is not set in this run's environment, and `npm run video:narrate` exits 2 without sending anything. Per the owner decision, no other voice or engine is used. Fix: the operator exports ELEVENLABS_API_KEY and runs `npm run video:narrate`, then `npm run video:build`, and checks that the total falls within 360 to 480 s. The dry run shows 5326 of 24000 characters needed.
+
+### P10-09 — 0fa32ae
+
+video/lib/look.css: tokens (--nd-desk/sheet/ink/accent/highlight, display/body fonts, shadow) and classes nd-desk, nd-sheet (680x880), nd-sheet-front/back, nd-frame (240,90,1440x900, r16), nd-cam, nd-ring (2px accent with 45% dim shadow), nd-label, nd-display. video/lib/paper.js: window.NDPaper {FRAME, MIN_MOVE, dur, slideOn, slideOff, turn, view(img, box, zoom) -> {x,y,scale}, place, glide, drift, ringBox, highlight}. Both are loaded in index.html <head>. compositions/shared/paper.html (id paper) and frame.html (id frame, variables src/imgW/imgH/box) were verified by snapshot of a scratch host. Lint: eases must be named strings, and back/elastic/bounce are refused.
