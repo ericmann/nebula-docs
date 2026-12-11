@@ -71,6 +71,10 @@
     "client": {
       "branch": "build/2026-12-10--client",
       "preexistingUntracked": []
+    },
+    "server": {
+      "branch": "build/2026-12-10--server",
+      "preexistingUntracked": []
     }
   }
 }
