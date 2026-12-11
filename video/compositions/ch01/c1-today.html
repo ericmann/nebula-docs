@@ -1,0 +1,168 @@
+<!-- Chapter 1, scene 2 (SPEC 6.9 row 1): drawn. How plans travel today: the question steps back to grey as Word
+     and Google Docs are named, and copies of the sheet slide out to the sides, each with a drawn arrow, as the file
+     is sent around; they slide back under the sheet as the line ends. The push continues. -->
+<template>
+  <style>
+    #c1-today {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .c1-cam {
+      position: absolute;
+      inset: 0;
+    }
+    .c1-sheet {
+      left: 620px;
+      top: 100px;
+    }
+    .c1-under {
+      position: absolute;
+      inset: 0;
+      background: var(--nd-sheet);
+    }
+    .c1-page {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .c1-front {
+      background: var(--nd-sheet);
+    }
+    .c1-line {
+      position: absolute;
+      left: 64px;
+      top: 88px;
+      width: 560px;
+      font-size: 68px;
+      line-height: 1.08;
+    }
+    .c1-line span {
+      display: inline-block;
+    }
+    .c1-icons {
+      position: absolute;
+      left: 64px;
+      top: 560px;
+      width: 552px;
+      height: 200px;
+      overflow: visible;
+    }
+    .c1-icons path,
+    .c1-icons rect,
+    .c1-icons circle {
+      fill: none;
+      stroke: var(--nd-ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .c1-copy {
+      position: absolute;
+      left: 875px;
+      top: 410px;
+      width: 170px;
+      height: 220px;
+      background: var(--nd-sheet);
+      box-shadow: var(--nd-shadow);
+      border-radius: 2px;
+    }
+    .c1-copy svg {
+      position: absolute;
+      inset: 0;
+    }
+    .c1-copy path,
+    .c1-arrows path {
+      fill: none;
+      stroke: var(--nd-ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .c1-arrows {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+  </style>
+  <div id="c1-today" data-composition-id="c1-today" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c1-today-cam" class="c1-cam">
+      <svg id="c1-today-arrows" class="c1-arrows" viewBox="0 0 1920 1080">
+        <path id="c1-today-arrow-a" pathLength="1" d="M612 470 C570 430 520 428 468 444 M486 430 L466 445 L488 456" />
+        <path id="c1-today-arrow-b" pathLength="1" d="M1308 440 C1350 400 1400 396 1452 410 M1432 396 L1454 411 L1434 424" />
+        <path id="c1-today-arrow-c" pathLength="1" d="M612 760 C580 800 540 812 500 812 M518 798 L498 812 L518 826" />
+      </svg>
+      <div id="c1-today-copy-a" class="c1-copy"><svg viewBox="0 0 170 220"><path d="M28 44 H142 M28 72 H142 M28 100 H120 M28 128 H142 M28 156 H96" /></svg></div>
+      <div id="c1-today-copy-b" class="c1-copy"><svg viewBox="0 0 170 220"><path d="M28 44 H142 M28 72 H142 M28 100 H120 M28 128 H142 M28 156 H96" /></svg></div>
+      <div id="c1-today-copy-c" class="c1-copy"><svg viewBox="0 0 170 220"><path d="M28 44 H142 M28 72 H142 M28 100 H120 M28 128 H142 M28 156 H96" /></svg></div>
+      <div id="c1-today-sheet" class="nd-sheet c1-sheet">
+        <div class="c1-under"></div>
+        <div class="c1-page">
+          <div class="nd-sheet-front c1-front">
+            <div id="c1-today-line" class="c1-line nd-display"></div>
+            <svg id="c1-today-icons" class="c1-icons" viewBox="0 0 552 200">
+              <g id="c1-today-paper">
+                <path pathLength="1" d="M48 30 H124 L152 58 V170 H48 Z M124 30 V58 H152" />
+                <path pathLength="1" d="M68 88 H132 M68 110 H132 M68 132 H112" />
+              </g>
+              <g id="c1-today-people">
+                <circle pathLength="1" cx="252" cy="70" r="22" />
+                <path pathLength="1" d="M212 160 C212 118 292 118 292 160" />
+                <circle pathLength="1" cx="306" cy="82" r="18" />
+                <path pathLength="1" d="M300 118 C324 112 344 128 344 160" />
+              </g>
+              <g id="c1-today-place">
+                <path pathLength="1" d="M410 96 L466 46 L522 96 V170 H410 Z" />
+                <rect pathLength="1" x="450" y="120" width="32" height="50" />
+              </g>
+            </svg>
+          </div>
+          <div class="nd-sheet-back" style="transform: rotateY(180deg)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c1-today";
+      const S = window.NDScene;
+      const scene = S.scene(ID);
+      const tl = gsap.timeline({ paused: true });
+
+      // The push continues from the last scene.
+      tl.set("#c1-today-cam", { transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#c1-today-cam", { scale: 1.01 }, { scale: 1.02, duration: window.NDPaper.dur(scene.duration), ease: "power2.inOut" }, 0);
+
+      // The sheet holds the question and the three drawn things, as the last scene left them.
+      S.spans(document.getElementById("c1-today-line"), S.firstSentence("c1-question"));
+
+      // "Word or Google Docs": the question steps back to grey (colour: power2.inOut).
+      tl.fromTo("#c1-today-line", { color: "#16181D" }, { color: "#9AA0A8", duration: 0.6, ease: "power2.inOut", immediateRender: false }, S.cue(ID, "Word"));
+
+      // "send the file around": copies of the sheet slide out from under it, one per word, each with a drawn arrow.
+      const out = [
+        ["#c1-today-copy-a", "#c1-today-arrow-a", { x: -600, y: -80, rotation: -4 }, "file"],
+        ["#c1-today-copy-b", "#c1-today-arrow-b", { x: 600, y: -110, rotation: 3 }, "around"],
+        ["#c1-today-copy-c", "#c1-today-arrow-c", { x: -560, y: 300, rotation: 2 }, "whenever"],
+      ];
+      out.forEach(function (o) {
+        const at = S.cue(ID, o[3]);
+        tl.fromTo(o[0], { x: 0, y: 0, rotation: 0 }, { x: o[2].x, y: o[2].y, rotation: o[2].rotation, duration: 0.9, ease: "expo.out", immediateRender: false }, at);
+        tl.fromTo(o[1], { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" }, at + 0.3);
+      });
+
+      // As the line ends, the copies and arrows go back under the sheet (exit: power3.in, shorter than the entrance).
+      const back = scene.duration - 0.75;
+      out.forEach(function (o, i) {
+        tl.fromTo(o[1], { strokeDashoffset: 0 }, { strokeDashoffset: 1, duration: 0.3, ease: "power3.in", immediateRender: false }, back - 0.3);
+        tl.fromTo(o[0], { x: o[2].x, y: o[2].y, rotation: o[2].rotation }, { x: 0, y: 0, rotation: 0, duration: 0.5, ease: "power3.in", immediateRender: false }, back + i * 0.05);
+      });
+
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
