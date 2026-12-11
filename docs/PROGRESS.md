@@ -34,7 +34,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-10 Layout, tokens and shared UI fragments
 - [x] P1-11 Pages: landing, setup, join, waiting, empty home
 - [x] P1-12 Admin page: people, join code, default access
-- [ ] P1-13 Demo organization fixture and generator
+- [x] P1-13 Demo organization fixture and generator
 - [ ] P1-14 Demo members, Load demo data and View as
 - [ ] P1-15 Session tool: member status and View as
 - [ ] P1-16 Phase 1 walk
@@ -413,3 +413,9 @@ redirect() inside page works at compile; app.css form.stack added. compiler-mem 
 /admin/ and /admin/people/page/[n]/: data via sp/app/admin/load.ts adminData(ctx, page) -> AdminData|null (null -> notFound) and errorText(message); render sp/components/adminPage.tsx AdminPage{rail, people, meId, page, pages, joinCode, defaultAccess, peopleError, codeError, accessError, extra?: JSX.Element} which composes sp/components/peopleTable.tsx (PeopleTable rows tr[data-member-id], per-row forms: role select aria-label "Role for <name>" + Save; Approve with select aria-label "Approve <name> as" + button aria-label "Approve <name>"; Deactivate/Reactivate buttons aria-label "<Action> <name>") and OrgSettings (#joinCode -> saveJoinCode, #defaultAccess name=access -> saveDefaultAccess).
 PLATFORM: page.tsx may export only default/metadata/access/etc (F3001) -> helpers in a sibling .ts; namespace-qualified types (ns.Type) unknown to compiler -> import types by name.
 "extra" slot reserved for demo data / counts / recovery sections later.
+
+### P1-13 — e5c5a34
+
+docs/fixtures/demo-org.json: org (Tidewater Supply Co., join code tidewater-docs-2027-q1), people keys maya/ines/dev/renee/tomas/aiko/priya/wren/luis, folders planning, planning-2027 (name "2027", parent planning), policies, letters (owner maya), folderGrants (planning-2027: renee commenter), 10 documents keys plan, supplier-policy, checkout-review, lease-letter, staffing-memo, returns-handbook, board-update, carrier-notes, vendor-scorecard (isTemplate), holiday-cutoffs (trashedDaysAgo 4). Fields: grants[], homeRole, openThreads, resolvedThreads, editedDaysAgo, trashedDaysAgo.
+Plan: generalAccess viewer, ines editor, dev commenter, priya viewer, homeRole editor; 3 open + 11 resolved threads.
+tools/gen-demo.mjs -> sp/data/demoContent.ts (deterministic, ASCII): types DemoPerson, DemoFolder, DemoFolderGrant, DemoGrant, DemoDocument; consts DEMO_ORG_NAME, DEMO_JOIN_CODE, DEMO_PEOPLE, DEMO_FOLDERS, DEMO_FOLDER_GRANTS, DEMO_DOCUMENTS (explicit array types so the compiler keeps unions). Bodies to be added by P8-10.
