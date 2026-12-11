@@ -343,3 +343,51 @@ form.stack {
   flex-direction: column;
   gap: 14px;
 }
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.row-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.row-form select,
+.row-form button {
+  height: var(--control-toolbar);
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 420px;
+}
+.narrow-form {
+  max-width: 420px;
+}
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+label.inline {
+  display: inline-flex;
+}
