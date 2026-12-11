@@ -21,4 +21,9 @@ describe("safeHref", () => {
     expect(safeHref("page.html")).toBeNull();
     expect(safeHref("")).toBeNull();
   });
+  it("a href with a control character is dropped", () => {
+    expect(safeHref("https://exa\nmple.com/")).toBeNull();
+    expect(safeHref("https://example.com/\u0000x")).toBeNull();
+    expect(safeHref("mailto:a\tb@example.com")).toBeNull();
+  });
 });
