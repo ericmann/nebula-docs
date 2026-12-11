@@ -181,7 +181,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-03 Persona walk tool
 - [x] P9-04 Publish the finished build
 - [x] P9-05 Seed the live Space
-- [ ] P9-06 Smoke check the live Space
+- [x] P9-06 Smoke check the live Space
 - [ ] P9-07 Persona walk and fixes
 - [ ] P9-08 Run the daily cron once
 - [ ] P9-09 Phase 9 end: push and manual check
@@ -1391,3 +1391,7 @@ Publish v25 activated (1 of 3); compiler-mem 263 MB. Walks in order on v25: phas
 ### P9-05 — d1b0942
 
 npm run space:seed exit 0: setup done earlier (Phase 1); 0 presses (already "Demo data: loaded" from phase1 walks); counts equal before/after the extra press: 10 people, 73 documents; .flight/seed.json planId 45, letterId 48. Plan page count in the live editor: 9. No publish.
+
+### P9-06 — 8bcbcb3
+
+Smoke on v25 failed at /setup/ (404 for an active member once the org exists). Fix: sp/app/setup/page.tsx redirects to / when an org exists (/ routes on). Publish v26 (1 of 3). Smoke on v26: 15 lines all ok, exit 0 (plan editor + setup 9 pages; share 404 for home editor, 200 as Maya; /admin/ 404 as Dev; letter 404 as Tomas).
