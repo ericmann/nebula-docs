@@ -1,19 +1,24 @@
 // Autosave (docs/SPEC.md 6.4 "Saving"). After config.save.idleMs of quiet, and never more often than
-// config.save.minIntervalMs, the saver sends toAsciiJson(doc) with baseRev, the word count and the anchors (an
-// empty list until P6-21). One save is in flight at a time. A network or server failure is retried after each
+// config.save.minIntervalMs, the saver sends toAsciiJson(doc) with baseRev, the word count and the anchors that
+// moved: refreshAnchors(open threads, text blocks) at the moment the body is serialized (6.1). One save is in flight at a time. A network or server failure is retried after each
 // entry of config.save.retryMs. stale is never retried: it goes to onStale and the saver holds until resume().
 // no_lock re-acquires the lock once (options.reacquire) and retries once; if that fails it goes to onNoLock and
 // the saver holds. Timing rules live in client/lib/saveState.ts; time comes from client/platform/clock.ts.
+// After a successful save the client's threads take the sent offsets, so the next save sends nothing for them.
 // Every change also writes the unsaved body to the draft buffer (at most once per animation frame), and a save
 // that leaves nothing unsaved clears it.
 import type { Editor } from "@tiptap/core";
+import type { Node as PMNode } from "@tiptap/pm/model";
 import { config } from "../../sp/lib/config";
+import type { AnchorUpdate } from "../../sp/lib/types";
+import { refreshAnchors, type TextBlock } from "../lib/anchors";
 import { toAsciiJson } from "../lib/ascii";
 import { nextSaveAt, retryDelay, type SaveState } from "../lib/saveState";
 import { countWords } from "../lib/words";
 import { nowMs } from "../platform/clock";
 import { clearDraft, putDraft } from "../platform/draftBuffer";
 import { getServer, ServerError } from "../platform/server";
+import { commentKey } from "./commentDecorations";
 
 export type SaverHandlers = {
   onState?: (state: SaveState, rev: number) => void;
@@ -60,6 +65,53 @@ export function saveAsCopy(editor: Editor, title: string): Promise<number> {
       .then((head) => server.save(id, body, head.rev, words, []))
       .then(() => id),
   );
+}
+
+// The document's blocks by id with their plain text (the text of their text descendants), as the comment
+// highlights resolve them.
+function textBlocks(doc: PMNode): TextBlock[] {
+  const out: TextBlock[] = [];
+  const seen = new Set<string>();
+  doc.descendants((node) => {
+    const id: unknown = node.attrs.id;
+    if (typeof id === "string" && id !== "" && !seen.has(id)) {
+      seen.add(id);
+      let text = "";
+      node.descendants((child) => {
+        if (!child.isText) return true;
+        text += child.text ?? "";
+        return false;
+      });
+      out.push({ id, text });
+    }
+    return true;
+  });
+  return out;
+}
+
+// The new offsets of every open thread whose quote moved inside its block, ascending thread id. Block-state and
+// detached threads are never sent.
+export function movedAnchors(editor: Editor): AnchorUpdate[] {
+  const threads = commentKey.getState(editor.state)?.threads ?? [];
+  const open = threads.filter((t) => t.open);
+  if (open.length === 0) return [];
+  return refreshAnchors(open, textBlocks(editor.state.doc));
+}
+
+// After a save the server holds the sent offsets: the client's threads take them too.
+function adoptSent(editor: Editor, sent: AnchorUpdate[]): void {
+  if (sent.length === 0) return;
+  const threads = commentKey.getState(editor.state)?.threads ?? [];
+  const byId = new Map<number, AnchorUpdate>();
+  for (const u of sent) byId.set(u.threadId, u);
+  let changed = false;
+  const next = threads.map((t) => {
+    const u = byId.get(t.id);
+    if (u === undefined) return t;
+    changed = true;
+    return { ...t, anchor: { ...t.anchor, start: u.start, end: u.end } };
+  });
+  if (changed) editor.commands.setCommentThreads(next);
 }
 
 function asServerError(e: unknown): ServerError {
@@ -128,14 +180,16 @@ export function createSaver(
     if (!dirty || inFlight || held) return;
     const body = bodyOf(editor);
     const words = wordsOf(editor);
+    const anchors = movedAnchors(editor);
     dirty = false;
     inFlight = true;
     lastSaveStartMs = nowMs();
     setState("saving");
     getServer()
-      .save(docId, body, rev, words, [])
+      .save(docId, body, rev, words, anchors)
       .then((result) => {
         inFlight = false;
+        adoptSent(editor, anchors);
         attempt = 0;
         lockRetried = false;
         rev = result.rev;
