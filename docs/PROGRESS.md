@@ -153,7 +153,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-07 Import and export controls
 - [x] P7-08 Round-trip fixtures
 - [x] P7-09 Round-trip test
-- [ ] P7-10 Phase 7 walk
+- [x] P7-10 Phase 7 walk
 - [ ] P7-11 Phase 7 publish and live walk
 - [ ] P7-12 Phase 7 end: push and manual check
 - [ ] P8-01 Phase 8 wiring: dependencies and the shortcut map
@@ -1238,3 +1238,7 @@ tests/editor/roundtrip.spec.ts (5) + tests/editor/lib/blockKinds.ts (blockKinds(
 Fix found by the test: parseHtml left an empty paragraph each side of an image (pandoc <p><img></p>); a paragraph holding only images is now replaced by them (client/editor/parseHtml.ts, outside Files touched).
 Note: ESM test files have no __dirname; use fileURLToPath(new URL(..., import.meta.url)). test.setTimeout(120_000) trips tunable-values-in-config; avoid literal long timeouts in tests.
 test:editor 258 green.
+
+### P7-10 — bd0ac76
+
+tools/walks/phase7.mjs: 6 steps (import headings-lists.docx from the sandbox folder with the progress line seen once + converter first-load time and pandoc.wasm bytes; headings/nested lists/Import version in history; import footnotes.docx and find .nebula-page-notes content; setup panel Download Word file -> zip with word/document.xml; text file named .docx -> exact alert, sandbox count unchanged; tidy trashes imports). stopOnFailure=false. node --check OK; not run live yet (P7-11).
