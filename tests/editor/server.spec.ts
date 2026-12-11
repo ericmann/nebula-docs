@@ -72,3 +72,38 @@ test("failNext makes exactly one call fail", async ({ page }) => {
   });
   expect(codes).toEqual(["network", "ok"]);
 });
+
+test("saveSetup stores the setup and readHead returns it", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const s = window.nebulaHarness!.server;
+    const head = await s.readHead(1);
+    const setup = {
+      ...head.setup,
+      page: { ...head.setup.page, orientation: "landscape" as const, marginLeftMil: head.setup.page.marginLeftMil + 250 },
+      headerText: "Walk header",
+    };
+    await s.saveSetup(1, setup);
+    const after = await s.readHead(1);
+    return { sent: setup, got: after.setup };
+  });
+  expect(result.got).toEqual(result.sent);
+});
+
+test("saveSetup refuses a margin under the minimum", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const s = window.nebulaHarness!.server;
+    const head = await s.readHead(1);
+    const setup = { ...head.setup, page: { ...head.setup.page, marginTopMil: 0 } };
+    try {
+      await s.saveSetup(1, setup);
+      return { code: "saved", codes: [] as string[], kept: false };
+    } catch (e) {
+      const err = e as { code: string; codes: string[] };
+      const after = await s.readHead(1);
+      return { code: err.code, codes: err.codes, kept: after.setup.page.marginTopMil === head.setup.page.marginTopMil };
+    }
+  });
+  expect(result.code).toBe("invalid_input");
+  expect(result.codes.length).toBeGreaterThan(0);
+  expect(result.kept).toBe(true);
+});

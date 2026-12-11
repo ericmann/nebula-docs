@@ -1,6 +1,6 @@
 // The one door from the browser to the server (docs/SPEC.md 4). Every editor operation goes through the Server
 // interface; the real transport (P3-30) and the harness's in-memory server both implement it.
-import type { AnchorUpdate, Head, LockView, StaleDetail } from "../../sp/lib/types";
+import type { AnchorUpdate, DocSetup, Head, LockView, StaleDetail } from "../../sp/lib/types";
 
 export type Server = {
   readHead(docId: number): Promise<Head>;
@@ -10,6 +10,7 @@ export type Server = {
   breakLock(docId: number): Promise<LockView>;
   releaseLock(docId: number): Promise<void>;
   rename(docId: number, title: string): Promise<void>;
+  saveSetup(docId: number, setup: DocSetup): Promise<void>;
   createDocument(title: string, folderId: number | null): Promise<{ id: number }>;
   putImage(docId: number, mime: string, bytes: Uint8Array): Promise<{ imageId: number }>;
   imageUrl(imageId: number): string;
@@ -172,6 +173,9 @@ export const realServer: Server = {
   },
   rename: async (docId, title) => {
     await callMutation("docRename", { id: docId, title });
+  },
+  saveSetup: async (docId, setup) => {
+    await callMutation("docSaveSetup", { id: docId, setup });
   },
   createDocument: async (title, folderId) => (await callMutation("docCreate", { title, folderId })) as { id: number },
   putImage: async (docId, mime, bytes) => {

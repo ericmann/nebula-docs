@@ -3,7 +3,8 @@
 import { ServerError, type Server } from "../../client/platform/server";
 import { config } from "../../sp/lib/config";
 import type { AnchorUpdate, Head, LockView } from "../../sp/lib/types";
-import { validateBody } from "../../sp/lib/validate";
+import { validatePageSetup } from "../../sp/lib/pagesetup";
+import { validateBody, validateHeaderText } from "../../sp/lib/validate";
 
 type Doc = { head: Head; lockHolder: string | null; lastEditor: string };
 
@@ -118,6 +119,16 @@ export function createMemoryServer(): MemoryServer {
       call("rename", () => {
         const d = doc(docId);
         d.head = { ...d.head, title };
+      }),
+    saveSetup: (docId, setup) =>
+      call("saveSetup", () => {
+        const d = doc(docId);
+        // The server's own checks (docs/SPEC.md 6.5 "Page setup panel"): margins and text area within the limits.
+        const codes = validatePageSetup(setup.page, config.page.marginMinMil, config.page.textMinMil).concat(
+          validateHeaderText(setup.headerText, config.limits.headerMax),
+        );
+        if (codes.length > 0) throw new ServerError(422, "invalid_input", codes.join(","), codes);
+        d.head = { ...d.head, setup: { ...setup, page: { ...setup.page } } };
       }),
     createDocument: (title) =>
       call("createDocument", () => {
