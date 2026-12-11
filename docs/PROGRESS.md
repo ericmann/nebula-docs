@@ -146,7 +146,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-25 Phase 6 end: push and manual check
 - [x] P7-01 Phase 7 wiring: converter dependencies and the import seam
 - [x] P7-02 Converter worker and lazy loading
-- [ ] P7-03 Document to HTML for export
+- [x] P7-03 Document to HTML for export
 - [ ] P7-04 Reference document and Word export
 - [ ] P7-05 Data and endpoint: import a body
 - [ ] P7-06 Word import
@@ -1184,3 +1184,11 @@ client/convert/pandoc-core.d.ts (new, outside Files touched): types for "pandoc-
 client/ui/converterProgress.ts: createConverterProgress(host) -> {element p[role=status], set(loading)}; text "Preparing the converter (one time)". client/ui cannot import client/convert, so callers wire onConverterLoading -> progress.set.
 build-client: dist/client/convert-worker.js + pandoc.wasm (58.6 MB, published under /nebula/); dist/harness/converter.html + converter.js (window.nebulaConverter {convert, events}).
 Tests: converter.spec.ts (6). test:editor 230 green.
+
+### P7-03 — eebb80e
+
+client/lib/exportModel.ts: footnoteOrder(refs), milToTwips(mil) = round(mil*1.44).
+client/convert/exportHtml.ts: async exportHtml(editor) -> {html, files}; exports PAGE_BREAK_STYLE "Page Break", TITLE_STYLE "Title". Title = p.title data-custom-style="Title"; headings h1-h4; align -> style text-align (pandoc drops it: P7-04 may patch); task list ul.task-list with input checkbox at start of first p; tables thead/tbody with colspan/rowspan; footnotes in pandoc's own form (a.footnote-ref role=doc-noteref href #fnN > sup N; section#footnotes.footnotes role=doc-endnotes > ol > li#fnN), verified with pandoc native that these read back as Note; pageBreak = div.page-break data-custom-style="Page Break" > p(nbsp) -> Word paragraph style "PageBreak"; images src "image-<id>.<ext>", bytes fetched from the editor's rendered img src.
+tools/harness/harness.ts (outside Files touched): nebulaHarness.exportHtml().
+Note: block ids in editor specs need the 12-char form (e.g. "blockaaa0001") or the block-id plugin replaces them and thread anchors do not resolve.
+Tests: exportModel.test.ts (3), export-html.spec.ts (5). test:editor 235 green.
