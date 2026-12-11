@@ -47,7 +47,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-05 Data: trash, restore, delete forever, stars, opens
 - [x] P2-06 Data: library lists
 - [x] P2-07 Actions: folders and documents
-- [ ] P2-08 Pages: home with the document table
+- [x] P2-08 Pages: home with the document table
 - [ ] P2-09 Pages: folder, new document, document placeholder
 - [ ] P2-10 Pages: shared, starred, trash; rail folders and counts
 - [ ] P2-11 Client: title filter
@@ -483,3 +483,9 @@ db `where: { id: { in: ids } }` and `{ ne: x }` compile; guard empty `in` lists.
 ### P2-07 — 8f2fe82
 
 sp/actions/folders.ts: createFolder{name, parentId}, renameFolder{folderId, name}, moveFolder{folderId, parentId}, trashFolder{folderId}. sp/actions/documents.ts: renameDocument{documentId, title}, moveDocument{documentId, folderId}, trashDocument{documentId}, restoreDocument{documentId}, deleteDocumentForever{documentId}, starDocument{documentId}, unstarDocument{documentId}. Empty or "0" parent/folder = top level. compiler-mem 15 MB.
+
+### P2-08 — 5f446e1
+
+/home/ and /home/page/[n]/ (n>=2) via sp/app/home/load.ts homeData(ctx, page) and helpers rowItems(actor, ListRow[], now) -> DocRowItem[], folderChoices(actor) -> FolderChoice[]; render sp/components/homeView.tsx HomeView (also exports LibraryControls{folderError, parentId}: #title-filter, #import-docx (disabled), "New folder" details form -> createFolder).
+sp/components: docTable.tsx DocTable{label, rows, folders, total, page, pages, pathBase, empty} (#list-count line, pager); docRow.tsx DocRow tr[data-doc-id][data-title] with details "More" (Rename form name=title, Move form select name=folderId, Star/Unstar, "Move to trash"); thumbs.tsx RecentSheets (a.thumb[data-doc-id]); when.ts editedLabel(atSec, nowMs) (Today/Yesterday/"Dec 4"[, year], UTC).
+Library wrapper div.library-body[data-nebula-mount="library"]. Pages load /nebula/nebula-editor.js + css via metadata.
