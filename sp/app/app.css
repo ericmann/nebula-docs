@@ -622,3 +622,118 @@ details.inline {
 .error-text {
   color: #b42318;
 }
+
+/* Sharing (docs/mock/Share.dc.html for content; the document shell and a 760 px column for look, no gray cards). */
+.share-section {
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.form-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.share-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.share-field select {
+  min-width: 240px;
+}
+.share-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.access-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Notifications (docs/SPEC.md 6.6): unread rows say "New" in words; the weight is extra, never the only sign. */
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+.notification {
+  border-bottom: 1px solid var(--hairline);
+}
+.notification-link {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.notification-link:hover {
+  background: var(--accent-tint);
+}
+.notification.unread .notification-sentence {
+  font-weight: 600;
+}
+.notification-new {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.notification-sentence {
+  flex: 1;
+  min-width: 0;
+}
+.notification-time {
+  flex: none;
+}
+
+/* Admin counts and document recovery (docs/mock/Admin.dc.html for content; the library shell look). */
+.admin-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.count-block {
+  flex: 1 1 160px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+.count-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+.recovery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+.recovery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}

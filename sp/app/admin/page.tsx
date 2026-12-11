@@ -7,7 +7,29 @@ import * as demo from "../../data/demo";
 import { DemoSection } from "../../components/demoSection";
 import { saveDefaultAccess, saveJoinCode } from "../../actions/org";
 import { AdminPage } from "../../components/adminPage";
+import { adminRestoreDocument, adminTransferDocument } from "../../actions/documents";
+import { nowMs } from "../../platform/clock";
+import * as documents from "../../data/documents";
+import * as members from "../../data/members";
+import type { Person } from "../../data/members";
+import * as org from "../../data/org";
+import { isGuest } from "../../lib/policy";
+import { Counts, Recovery, type OwnerChoice } from "../../components/counts";
 import { adminData, errorText } from "./load";
+
+const RECOVERY_ERRORS: Record<string, string> = {
+  not_active: "Choose an active member as the new owner.",
+  is_owner: "That person already owns the document.",
+  bad_id: "Choose a member.",
+};
+
+function recoveryError(message: string): string {
+  for (const code of message.split(",")) {
+    const text = RECOVERY_ERRORS[code.trim()];
+    if (text) return text;
+  }
+  return "That did not work. Try again.";
+}
 
 export const access = "authenticated";
 export const metadata = { title: "Admin" };
@@ -21,6 +43,8 @@ export default async function Admin(props: PageProps) {
   const level = useFormState(saveDefaultAccess);
   const viewAs = useFormState(startViewAs);
   const loaded = useFormState(loadDemo);
+  const restored = useFormState(adminRestoreDocument);
+  const transferred = useFormState(adminTransferDocument);
   // After "View as" the actor is the demo member, who may not see this page: confirm and link on.
   if (viewAs.result) {
     return (
@@ -48,6 +72,28 @@ export default async function Admin(props: PageProps) {
   if (role.error) peopleError = errorText(role.error.message);
   if (deactivate.error) peopleError = errorText(deactivate.error.message);
   if (reactivate.error) peopleError = errorText(reactivate.error.message);
+  // Counts and recovery (each call writes its own audit row, rule 15). Nothing here reads a body.
+  const now = nowMs();
+  const counts = await org.adminCounts(actor, now);
+  const lists = await documents.adminListDocuments(actor, now);
+  let people: Person[] = [];
+  try {
+    people = await members.listActive(actor);
+  } catch (e) {
+    people = [];
+  }
+  const owners: OwnerChoice[] = [];
+  for (const p of people) {
+    if (isGuest({ memberId: p.id, orgRole: p.orgRole, status: p.status })) continue;
+    owners.push({ id: p.id, name: p.displayName });
+  }
+  let recoveryMessage = "";
+  if (restored.result) recoveryMessage = "The document was restored to its owner.";
+  if (transferred.result) recoveryMessage = "Ownership was transferred.";
+  let recoveryErrorText = "";
+  if (restored.error) recoveryErrorText = recoveryError(restored.error.message);
+  if (transferred.error) recoveryErrorText = recoveryError(transferred.error.message);
+  const demoError = loaded.error ? loaded.error.message : viewAs.error ? viewAs.error.message : "";
   const r = d.rail;
   return (
     <AdminPage
@@ -61,7 +107,13 @@ export default async function Admin(props: PageProps) {
       peopleError={peopleError}
       codeError={code.error ? errorText(code.error.message) : ""}
       accessError={level.error ? errorText(level.error.message) : ""}
-      extra={<DemoSection stateText={stateText} members={ds.members} error={loaded.error ? loaded.error.message : viewAs.error ? viewAs.error.message : ""} />}
+      extra={
+        <div className="admin-extra">
+          <Counts counts={counts} />
+          <Recovery orphaned={lists.orphaned} trashed={lists.trashed} owners={owners} nowMs={now} message={recoveryMessage} error={recoveryErrorText} />
+          <DemoSection stateText={stateText} members={ds.members} error={demoError} />
+        </div>
+      }
     />
   );
 }

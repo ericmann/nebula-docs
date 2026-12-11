@@ -78,6 +78,7 @@ export function FolderView(props: {
   folders: FolderChoice[];
   total: number;
   error: string;
+  sharing?: JSX.Element;
 }) {
   return (
     <LibraryShell
@@ -108,6 +109,7 @@ export function FolderView(props: {
           </section>
         ) : null}
         <DocTable label="Documents" rows={props.rows} folders={props.folders} total={props.total} page={1} pages={1} pathBase={"/folder/" + String(props.id) + "/"} empty="No documents in this folder yet." />
+        {props.sharing ? props.sharing : null}
       </div>
     </LibraryShell>
   );

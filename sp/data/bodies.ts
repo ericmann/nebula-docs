@@ -8,11 +8,12 @@ import { joinBody, splitBody, type Chunk } from "../lib/chunks";
 import { bodyKeyFor } from "../lib/library";
 import { lockState } from "../lib/locks";
 import { can, capsFor, docSubject } from "../lib/policy";
-import type { Actor, AnchorUpdate, DocSetup, Head, LockView, ThreadView } from "../lib/types";
+import type { Actor, AnchorUpdate, DocSetup, Head, LockView } from "../lib/types";
 import { validateBody, validateRev } from "../lib/validate";
 import { pruneAuto, snapshotReason, type SnapRow } from "../lib/versions";
 import * as audit from "./audit";
 import { factsFor, loadFor, memberName, type DocRow } from "./documents";
+import { applyAnchors, viewsFor } from "./threads";
 
 // The body stored under bodyKey, joined in seq order. A missing seq throws Invalid (chunk_gap).
 export async function readChunks(bodyKey: string): Promise<string> {
@@ -90,7 +91,7 @@ export async function lockViewOf(actor: Actor, row: DocRow, nowMs: number): Prom
   return { state: state, holderName: holderName };
 }
 
-// Shape checks for the refreshed anchor offsets the client sends with a save. They are applied from P6-07.
+// Shape checks for the refreshed anchor offsets the client sends with a save; threads.applyAnchors applies them.
 function anchorCodes(anchors: AnchorUpdate[]): string[] {
   const codes: string[] = [];
   for (const a of anchors) {
@@ -191,7 +192,8 @@ export async function save(
   });
   // (8) the audit row.
   await audit.record(actor.memberId, "doc.save", "doc", row.id, "rev " + String(newRev), nowMs);
-  // (9) anchors were validated above and are applied from P6-07.
+  // (9) refreshed anchors, for this document's open threads only.
+  await applyAnchors(row.id, anchors);
   return { rev: newRev };
 }
 
@@ -201,7 +203,7 @@ export async function readHead(actor: Actor, id: number, nowMs: number): Promise
   if (!can(actor, "doc.read", docSubject(loaded.facts))) throw new NotFound("document");
   const row = loaded.row;
   const body = await readChunks(row.bodyKey);
-  const threads: ThreadView[] = [];
+  const threads = await viewsFor(actor, loaded.facts, row.id);
   return {
     body: body,
     rev: row.rev,
