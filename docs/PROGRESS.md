@@ -180,7 +180,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-02 Smoke check tool
 - [x] P9-03 Persona walk tool
 - [x] P9-04 Publish the finished build
-- [ ] P9-05 Seed the live Space
+- [x] P9-05 Seed the live Space
 - [ ] P9-06 Smoke check the live Space
 - [ ] P9-07 Persona walk and fixes
 - [ ] P9-08 Run the daily cron once
@@ -1387,3 +1387,7 @@ tools/walks/personas.mjs (node tools/walk.mjs personas; viewport 1800x1000; stop
 ### P9-04 — b6c52f2
 
 Publish v25 activated (1 of 3); compiler-mem 263 MB. Walks in order on v25: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14, phase7 6, phase8 8 - all passed.
+
+### P9-05 — d1b0942
+
+npm run space:seed exit 0: setup done earlier (Phase 1); 0 presses (already "Demo data: loaded" from phase1 walks); counts equal before/after the extra press: 10 people, 73 documents; .flight/seed.json planId 45, letterId 48. Plan page count in the live editor: 9. No publish.
