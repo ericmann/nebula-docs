@@ -45,7 +45,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-03 Data: folders
 - [x] P2-04 Data: documents — facts, create, rename, move
 - [x] P2-05 Data: trash, restore, delete forever, stars, opens
-- [ ] P2-06 Data: library lists
+- [x] P2-06 Data: library lists
 - [ ] P2-07 Actions: folders and documents
 - [ ] P2-08 Pages: home with the document table
 - [ ] P2-09 Pages: folder, new document, document placeholder
@@ -473,3 +473,9 @@ Select defaults (paper etc.) come from schema defaults (config values are typed 
 SIGNATURE CHANGE: documents.factsFor(actor, id, nowMs), loadFor(actor, id, action, nowMs) (actions now also doc.restore_trash|doc.delete|doc.transfer), meta(actor, id, nowMs). isGone(row, nowMs) (purgeDue).
 documents.trash(actor, id, nowMs) (doc.trash; clears lock), restoreFromTrash(actor, id, nowMs) (doc.restore_trash; folder trashed/missing -> root; audit doc.restore_trash when not owner), deleteForever(actor, id, nowMs) (doc.delete; Invalid not_trashed), removeEverything(row) (chunks head+snapshots, snapshots, grants, threads+comments, stars, opens, image rows, notifications, doc) for cron reuse.
 sp/data/stars.ts: star/unstar(actor, docId, nowMs) (doc.read; idempotent), isStarred(actor, docId), recordOpen(actor, docId, nowMs) (read-first upsert; render-safe).
+
+### P2-06 — f48eac9
+
+documents.ts lists: types ListRow {id, title, location ("Home" | folder path | "Shared with me"), ownerName ("You" for self), access (roleLabel), role, openThreads, updatedAt, starred, daysLeft}, ListPage {rows, page, pages, total}.
+listHome(actor, page, nowMs) (owned + opened, edited order), listRecent(actor, nowMs) -> ListRow[] (5, open order), listFolder(actor, folderId, page, nowMs) (title order; page must check folder via folders.get first), listShared(actor, page, nowMs) (all non-owned untrashed filtered by can doc.read), listStarred, listTrash (owner's trashed, daysLeft), railCounts(actor, nowMs) -> {shared, trash}.
+db `where: { id: { in: ids } }` and `{ ne: x }` compile; guard empty `in` lists.
