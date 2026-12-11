@@ -209,7 +209,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-22 Captions
 - [x] P10-23 Film README
 - [x] P10-24 Review before render
-- [ ] P10-25 Render and verify
+- [x] P10-25 Render and verify
 - [ ] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
@@ -1813,3 +1813,16 @@ Open notes, ranked:
 - P2: the c6-detached note is cut at the top of its capture.
 - P2: c6-resolve has no post-change ring.
 The committed facts are 210/213 tasks and 960 tests; the timings are unchanged.
+
+### P10-25 — b91f682
+
+Rendered through kukulu_verify: video:render exit 0 (about 13 min of HyperFrames capture at 60 fps, 3 workers), and video:verify exit 0 with every check passing:
+- 417.57 s, 1920x1080, 60 fps, with audio and subtitle streams;
+- -16.1 LUFS and -2.3 dBTP;
+- longest frozen stretch 2.4 s, at 415 s (the close's hold);
+- narration spend 5326 of 24000.
+File: video/out/nebula-docs-walkthrough.mp4 (488 MB, not committed). Intermediates in video/out/: .picture.mp4, .mix.wav, .vtt.
+render.mjs: video:build, then narrate only if a scene is stale and the key is set, then mix.mjs, captions.mjs, the HyperFrames render (delivery, landscape, fps from config), and the ffmpeg mux (copy video, AAC 192k, mov_text English).
+verify.mjs: freeze detection from 480x270 grey frames at 5 fps, pixel delta above 3, frozen when under 0.02% of pixels change (calibrated on a 5 fps draft render); it also checks the true peak against -1.
+STILL OPEN (P0 in REVIEW.md): the c9-facts voice says "181 of 207 ... 942 tests", while the screen and captions show 211/213/960 (facts at render time). The operator re-narrates c9-facts with the key (render.mjs then does it automatically), then reruns video:render and video:verify.
+Manual check: NOT VERIFIED (human): watch and listen to the film.
