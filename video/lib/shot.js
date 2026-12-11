@@ -19,7 +19,10 @@
     return window.NDScene.shot(shotId).image;
   }
 
-  /** The named target of a shot in image pixels, clipped to the image; `pad` CSS pixels of air on each side. */
+  /**
+   * The named target of a shot in image pixels, clipped to the image; `pad` CSS pixels of air on each side. Targets
+   * are measured in viewport pixels, so a target below the fold lies outside the capture and is refused.
+   */
   function box(shotId, name, pad) {
     var sh = window.NDScene.shot(shotId);
     var b = sh.targets[name];
@@ -30,7 +33,8 @@
     var y = Math.max(0, (b.y - p) * d);
     var r = Math.min(sh.image.width, (b.x + b.width + p) * d);
     var btm = Math.min(sh.image.height, (b.y + b.height + p) * d);
-    return { x: x, y: y, width: Math.max(1, r - x), height: Math.max(1, btm - y) };
+    if (r - x < 2 || btm - y < 2) throw new Error("NDShot: target " + name + " of " + shotId + " lies outside the capture");
+    return { x: x, y: y, width: r - x, height: btm - y };
   }
 
   /** The smallest box holding all of `boxes`. */
@@ -148,5 +152,16 @@
     });
   }
 
-  window.NDShot = { img: img, box: box, union: union, wide: wide, glide: glide, reveal: reveal, ring: ring, mid: mid, point: point, away: away, type: type, stillsOf: stillsOf };
+  /**
+   * A label below the frame: the scene's own words (NDScene.phrase), in with the style given (NDHighlight.label) when
+   * the narrator names them, dead still once landed, and out at `until` (exit: power3.in).
+   */
+  function label(tl, el, sceneId, words, at, until, style) {
+    var node = typeof el === "string" ? document.querySelector(el) : el;
+    var spans = window.NDScene.spans(node, window.NDScene.phrase(sceneId, words));
+    window.NDHighlight.label(tl, spans, at, style);
+    if (until !== undefined && until !== null) tl.fromTo(node, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power3.in", immediateRender: false }, until);
+  }
+
+  window.NDShot = { img: img, box: box, union: union, wide: wide, glide: glide, reveal: reveal, ring: ring, mid: mid, point: point, away: away, type: type, stillsOf: stillsOf, label: label };
 })();

@@ -6131,9 +6131,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch2-style-menu.closeup.png",
-    "dsf": 3,
     "width": 95,
-    "height": 28
+    "height": 28,
+    "image": {
+     "width": 190,
+     "height": 58
+    }
    }
   },
   "ch2-list": {
@@ -6757,9 +6760,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch3-footnote.closeup.png",
-    "dsf": 3,
     "width": 624,
-    "height": 51
+    "height": 51,
+    "image": {
+     "width": 1248,
+     "height": 102
+    }
    }
   },
   "ch3-header": {
@@ -6827,9 +6833,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch3-wordcount.closeup.png",
-    "dsf": 3,
     "width": 1560,
-    "height": 26
+    "height": 26,
+    "image": {
+     "width": 3120,
+     "height": 52
+    }
    }
   },
   "ch3-find": {
@@ -6949,9 +6958,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch4-saved-a.closeup.png",
-    "dsf": 3,
     "width": 100,
-    "height": 18
+    "height": 18,
+    "image": {
+     "width": 200,
+     "height": 40
+    }
    }
   },
   "ch4-saved-b": {
@@ -6986,9 +6998,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch4-saved-b.closeup.png",
-    "dsf": 3,
     "width": 106,
-    "height": 18
+    "height": 18,
+    "image": {
+     "width": 212,
+     "height": 40
+    }
    }
   },
   "ch4-editing-line": {
@@ -7018,9 +7033,12 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch4-editing-line.closeup.png",
-    "dsf": 3,
     "width": 816,
-    "height": 42
+    "height": 42,
+    "image": {
+     "width": 1632,
+     "height": 84
+    }
    }
   },
   "ch4-recovered": {

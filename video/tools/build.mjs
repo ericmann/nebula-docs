@@ -10,8 +10,9 @@
 //     scene's narration (when not provisional), between the build markers. A scene's file is
 //     compositions/ch<NN>/<id>.html (NN its chapter, two digits), or compositions/<id>.html.
 //   - video/lib/film-data.js sets window.NDFilm: every scene of the timeline, the measured boxes of every capture
-//     (from assets/captures/<shot>.json, when captured), the capture source and motion.maxFreezeSeconds. Scenes read
-//     copy and timing from it, since a composition may not fetch (rule 27).
+//     (from assets/captures/<shot>.json, when captured; a close-up carries its PNG's own pixel size), the capture
+//     source and motion.maxFreezeSeconds. Scenes read copy and timing from it, since a composition may not fetch
+//     (rule 27).
 // The output is a pure function of its inputs: no clock, no randomness, keys in a fixed order.
 // Usage: node video/tools/build.mjs           write video/timeline.json and video/index.html
 //        node video/tools/build.mjs --check   exit 1 when either differs from what would be written
@@ -145,8 +146,18 @@ export function shotData(meta) {
     caret: meta.caret ? box(meta.caret) : null,
     frames: (meta.frames ?? []).map((f) => ({ file: `assets/captures/${f.file}`, label: f.label, caret: f.caret ? box(f.caret) : null })),
   };
-  if (meta.closeUp) out.closeUp = { file: `assets/captures/${meta.closeUp.file}`, dsf: meta.closeUp.deviceScaleFactor, width: meta.closeUp.width, height: meta.closeUp.height };
+  if (meta.closeUp) {
+    const size = pngSize(join(capturesDir, meta.closeUp.file));
+    out.closeUp = { file: `assets/captures/${meta.closeUp.file}`, width: meta.closeUp.width, height: meta.closeUp.height, image: size };
+  }
   return out;
+}
+
+/** A PNG's pixel size from its header, or null when the file is absent. */
+export function pngSize(path) {
+  if (!existsSync(path)) return null;
+  const head = readFileSync(path).subarray(16, 24);
+  return { width: head.readUInt32BE(0), height: head.readUInt32BE(4) };
 }
 
 /** The text of video/lib/film-data.js. */
