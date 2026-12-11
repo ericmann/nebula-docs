@@ -192,7 +192,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-05 Shot list and capture tool
 - [!] P10-06 Capture
 - [x] P10-07 Narration tool
-- [ ] P10-08 Narrate
+- [!] P10-08 Narrate
 - [ ] P10-09 Shared pieces: the paper motif and the frame
 - [ ] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
 - [ ] P10-11 Chapter 1: cold open
@@ -1450,3 +1450,7 @@ BLOCKED: The preconditions hold: .flight/seed.json exists and npm run space:smok
 ### P10-07 — 80c540e
 
 video/tools/narrate.mjs: ElevenLabs with-timestamps per scene (voice/model/format from film.config.json, fixed VOICE_SETTINGS, previous_text/next_text); writes assets/narration/<id>.mp3 + <id>.json {id,key,duration,words}; tracked narration.lock.json {scenes[{id,key,characters,duration}]}; ledger .flight/narration-ledger.json, refuse before send past maxSpendChars. Exit codes 1 refused, 2 no key, 3 ElevenLabs failed. --dry-run: 53 scenes, 5326 chars, under 24000. The key is absent from this environment.
+
+### P10-08 — blocked
+
+BLOCKED: Narration: BLOCKED. ELEVENLABS_API_KEY is not set in this run's environment, and `npm run video:narrate` exits 2 without sending anything. Per the owner decision, no other voice or engine is used. Fix: the operator exports ELEVENLABS_API_KEY and runs `npm run video:narrate`, then `npm run video:build`, and checks that the total falls within 360 to 480 s. The dry run shows 5326 of 24000 characters needed.
