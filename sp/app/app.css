@@ -1,11 +1,339 @@
-/* Starter stylesheet. The shells and tokens of docs/mock/README.md arrive in Phase 1. */
+/* Tokens and shells of docs/mock/README.md. Interface type is Geist (files arrive in P4-06; system fallback until then). */
+:root {
+  --chrome: #ffffff;
+  --desk: #eef0f2;
+  --hairline: #e4e6ea;
+  --ink: #16181d;
+  --muted: #5f646d;
+  --accent: #3d4ee8;
+  --accent-strong: #2a39b8;
+  --accent-tint: #eef0ff;
+  --highlight: #ffe58a;
+  --para-tint: #fff6d6;
+  --notice: #fff8db;
+  --notice-line: #ead48a;
+  --page-edge: #d9dce1;
+  --radius: 6px;
+  --control-toolbar: 28px;
+  --control-form: 30px;
+  --rail-width: 208px;
+  --bar-height: 48px;
+  --ui-font: Geist, system-ui, sans-serif;
+  --doc-font: "Source Serif 4", Georgia, serif;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #16181d;
+  background: var(--chrome);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-strong);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.shell {
+  min-height: 100vh;
 }
 .main {
-  max-width: 40rem;
+  margin: 0;
+  padding: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Controls: 28 px in toolbars, 30 px in forms and panels, 6 px radius. */
+.button,
+button,
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select {
+  box-sizing: border-box;
+  height: var(--control-form);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.button,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  background: var(--chrome);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary,
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+.button.ghost,
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.button.danger,
+button.danger {
+  color: #a3261c;
+}
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  background: var(--chrome);
+  color: var(--ink);
+}
+textarea {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  font: inherit;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field-error,
+[role="alert"] {
+  color: #a3261c;
+}
+
+/* Library shell. */
+.library {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+.rail {
+  flex: 1 1 var(--rail-width);
+  max-width: var(--rail-width);
+  box-sizing: border-box;
+  padding: 12px;
+  border-right: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 12px;
+}
+.rail-product {
+  font-weight: 600;
+}
+.rail-org {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rail-new {
+  margin-bottom: 10px;
+}
+.rail-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--control-toolbar);
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.rail-link.current {
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail-badge {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rail-heading {
+  padding: 14px 8px 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rail-spacer {
+  flex: 1;
+  min-height: 16px;
+}
+.library-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.library-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Document shell. */
+.document {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--bar-height);
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar-right {
+  gap: 8px;
+}
+.topbar-home {
+  display: inline-flex;
+}
+.topbar-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.document-body {
+  flex: 1;
+  min-height: 0;
+}
+.document-column {
+  max-width: 760px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Notice and "View as". */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--notice-line);
+  border-radius: var(--radius);
+  background: var(--notice);
+}
+.notice-actions {
+  display: flex;
+  gap: 14px;
+}
+.acting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--accent-tint);
+  border-bottom: 1px solid var(--hairline);
+}
+.acting-form {
+  margin: 0;
+}
+.acting-form .button {
+  height: var(--control-toolbar);
+}
+
+/* Text for roles and status (never color alone). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+/* Tables (36 px rows). */
+table.dense {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.dense th {
+  padding: 6px 12px 6px 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
+table.dense td {
+  height: 36px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--desk);
+}
+
+/* Single-column pages: landing, setup, join, waiting, not found. */
+.landing,
+.narrow,
+.not-found {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
