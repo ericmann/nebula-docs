@@ -32,7 +32,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-08 The identity door: actor.ts
 - [x] P1-09 Actions: guard, org, members
 - [x] P1-10 Layout, tokens and shared UI fragments
-- [ ] P1-11 Pages: landing, setup, join, waiting, empty home
+- [x] P1-11 Pages: landing, setup, join, waiting, empty home
 - [ ] P1-12 Admin page: people, join code, default access
 - [ ] P1-13 Demo organization fixture and generator
 - [ ] P1-14 Demo members, Load demo data and View as
@@ -401,3 +401,9 @@ sp/components: shell.tsx (LibraryShell{rail, title, actions?, children}, Documen
 sp/data/shell.ts: railData(actor, nowMs) -> RailData {orgName, isAdmin, folders: RailFolder{id,name,depth}[], sharedCount, trashCount, unreadCount}.
 layout.tsx: outer div has data-member-status (none|pending|active), data-acting-as, data-visitor, data-viewing-as; ActingBar with bound stopViewAs form "Return to your account".
 app.css: tokens + classes (.button[.primary|.ghost|.danger], .library, .rail*, .topbar*, .document-column, .notice, .acting-bar, .pill, table.dense, .narrow/.landing/.not-found). not-found.tsx (h1 "Page not found", link /home/).
+
+### P1-11 — 420cf15
+
+Pages: / (anyone; visitor kind -> redirect /home/ | /setup/ | /join/, waiting page "Waiting for approval", off page "Account deactivated", landing with Sign in link), /setup/ (inputs #orgName #displayName #joinCode -> setupOrg; result -> "Nebula Docs is ready" + link /home/; notFound once org exists), /join/ (#joinCode #displayName -> join; result -> "Request sent"), /home/ (LibraryShell "Home", "No documents yet.").
+Pattern: const state = useFormState(action); state.result / state.error.message (codes comma-joined -> sentences via local map).
+redirect() inside page works at compile; app.css form.stack added. compiler-mem 10 MB.
