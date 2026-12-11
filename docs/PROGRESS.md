@@ -25,7 +25,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-01 Schema: every table, deny-all
 - [x] P1-02 Policy: effective role and helpers
 - [x] P1-03 Policy: can and capsFor, the whole truth table
-- [ ] P1-04 Validation
+- [x] P1-04 Validation
 - [ ] P1-05 Data: audit and org
 - [ ] P1-06 Data: accounts and members
 - [ ] P1-07 Data: admin people functions and acting-as
@@ -355,3 +355,10 @@ Tests: tests/lib/policy.test.ts (18). compiler-mem 8 MB.
 policy.ts: type Action (25), type Subject (flat), builders orgSubject(), docSubject(facts), authoredSubject(facts, authorId), folderSubject(ownerId, grants) (copies grants), demoSubject(isDemo); can(actor, action, subject) plain ifs; capsFor(actor, facts).
 Order in can: inactive->false; org actions; folder actions (folderOwnerId/folderGrants); doc null->false; list_meta(admin), transfer/restore_trash (owner|admin), delete (owner); trashed->false; then role ranks.
 Tests: 406 in tests/lib/policy.test.ts (375-cell table vs independent oracle). compiler-mem 8 MB (policy not yet reachable from a page).
+
+### P1-04 — b49ad0c
+
+sp/lib/validate.ts: validateBody (too_large, not_ascii, bad_envelope), validateTitle/FolderName/DisplayName/Comment (empty, too_long), validateJoinCode(code,min,max) (too_short, too_long), validateHeaderText (too_long), validateAnchor (bad_block, bad_range, quote_too_long), validateRev (bad_rev), validateFooterKind (bad_footer). type AnchorInput.
+COMPILER LESSONS (sf check): string.charCodeAt is refused (F4001) -> compare charAt(i) > "~"; avoid RegExp in sp/lib (used char-set walk); object literals passed to typed params need explicit type annotations (`as const` ignored: literal fields widen to string).
+Probed by compiling validate+policy from a temporary page (removed): ok, 8 MB.
+Tests: 37.
