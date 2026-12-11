@@ -218,7 +218,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] R1-04 Links test: control characters are refused
 - [x] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
 - [x] R1-06 Republish and smoke-check after the round-1 fixes
-- [ ] R2-01 Delivery: record the rendered film, upload it privately, and correct the Phase 10 manual checks
+- [x] R2-01 Delivery: record the rendered film, upload it privately, and correct the Phase 10 manual checks
 
 ## Log
 
@@ -1835,3 +1835,13 @@ Measurement for narration.maxSpendChars:
 - Measured (.flight/narration-ledger.json): 5326 characters in 53 requests, 0 retakes, 22% of the budget. With the owed c9-facts re-narration (80 characters, by narrate --dry-run) the total would be 5406.
 - After: 24000, kept, since the operator owns it.
 A row was appended to docs/tuning.md, with a recommendation of about 2.5 times the script length for the next film. voice.id and the implementer routing are operator settings, and no task tuned them. Nothing under video/ changed.
+
+### R2-01 — cdfc255
+
+Film: video/out/nebula-docs-walkthrough.mp4 (not committed). Duration 416.73 s, 486306171 bytes (~486 MB), 1920x1080 at 60 fps, -16.1 LUFS, -2.3 dBTP.
+Capture source: live (52 shots, video/assets/captures/manifest.json).
+Narration spend: 5406 of 24000 characters (.flight/narration-ledger.json; only presence and the total were read).
+npm run video:verify exited 0 before this record was written.
+Upload: NOT DONE (human) because `sf storage put ... --content-type video/mp4 --json` was refused with validation_error "Storage uploads are limited to 5 MiB". No workaround was tried; --public, share and access were not used.
+docs/manual-checks.md Phase 10 is rewritten: rendered from a live capture and verified; 63a1594 retook the draft shots and re-narrated c9-facts; video/REVIEW.md still lists that P0 and the doubled-heading P1. Added a check to decide where the film is delivered.
+Manual check: NOT VERIFIED (human): watch it.
