@@ -65,3 +65,27 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - Put CRON_KEY in .flight/env and run `node tools/cron-once.mjs` (expects 204, then 404); the daily path may first need declaring as a cron in spacefast.config.ts. NOT VERIFIED (human)
 - Drop the spike tables listed in docs/spikes/README.md and the README (spike1Blobs, spike2Texts, spike2Atomic, spike3Chunks, the bucket spike3Images) once nothing needs them. NOT VERIFIED (human)
 - Decide whether to open the Space; it stayed private for the whole flight. NOT VERIFIED (human)
+
+## Phase 10
+
+**The film was not rendered.** No file exists at `video/out/nebula-docs-walkthrough.mp4` and nothing was uploaded (`Upload: NOT DONE (human)`). Two steps blocked:
+
+- **P10-06, the live capture.** The host's permission classifier refused `npm run video:capture`, because the capture writes to the live Space.
+- **P10-08, the narration.** `ELEVENLABS_API_KEY` was absent from the run's environment. The owner decision allows no other voice and no silence.
+
+P10-11 to P10-22 and P10-24 to P10-26 were skipped behind those two. They cover the chapter scenes, sound, captions, review, render, verification and the narration budget.
+
+What is built and checked:
+- `video/` scaffold;
+- script and shot list;
+- facts and build tools;
+- capture and narration tools, both dry-run and smoke tested;
+- the shared paper, frame, camera, pointer, caret and highlight pieces, all snapshotted;
+- `video/README.md`.
+
+Checks for the operator:
+- Allow or run `npm run video:capture` on the freshly seeded Space. It takes about 30 minutes and writes to the Space; continue with `-- --resume` if it is interrupted. Then commit `video/capture.lock.json`. NOT VERIFIED (human)
+- Export `ELEVENLABS_API_KEY` and run `npm run video:narrate`, then `npm run video:build`. The total must fall within 360 to 480 s. The dry run needs 5326 of 24000 characters. NOT VERIFIED (human)
+- Re-run the flight to build the skipped chapter, sound, caption, review, render and verify tasks. NOT VERIFIED (human)
+- Once rendered: watch the film end to end, check its claims against what the build does, and listen to the narration and the mix. NOT VERIFIED (human)
+- Decide whether to drop the spike tables and whether to open the Space; it stayed private. NOT VERIFIED (human)
