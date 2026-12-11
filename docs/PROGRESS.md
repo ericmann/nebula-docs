@@ -22,7 +22,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-15 Gate
 - [x] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
 - [x] P0-17 Phase 0 end: push and manual check
-- [ ] P1-01 Schema: every table, deny-all
+- [x] P1-01 Schema: every table, deny-all
 - [ ] P1-02 Policy: effective role and helpers
 - [ ] P1-03 Policy: can and capsFor, the whole truth table
 - [ ] P1-04 Validation
@@ -337,3 +337,10 @@ Values unchanged; config.ts comments note the tuning; docs/tuning.md created (ta
 
 docs/manual-checks.md created with section "Phase 0" (read digest + gate; confirm spike tables incl. bucket spike3Images). Push: origin build/2026-12-10 at 53d3438.
 Manual check: NOT VERIFIED (human)
+
+### P1-01 — eebf72e
+
+All tables in sp/schema.ts, deny-all: org, accounts (userId unique), members, folders, documents, bodyChunks (unique bodyKey+seq), snapshots (+wordCount), grants (unique triple), threads, comments, images, stars, opens, notifications (unique memberId+dedupeKey, +folderId), audit; plus private file bucket imageFiles (storage recipe; no imageChunks).
+IMPORTANT: comments column is `removedAt` (not deletedAt): platform reserves deletedAt/deletedBy/deletedGroup/_live for softDelete (F3001).
+Schema imports ./lib/config for defaults (docDefaults, orgDefaults.generalAccess, body.schemaVersion, image.maxBytes). New docs default rev 1, bodyKey "".
+Optional columns read back as T|null. compiler-mem 8 MB.
