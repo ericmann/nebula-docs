@@ -81,7 +81,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-25 Editing lock in the client {stream: client}
 - [x] P3-26 Conflict and failure flows {stream: client}
 - [x] P3-27 Outline rail and status bar {stream: client}
-- [ ] P3-28 Find and replace {stream: client}
+- [x] P3-28 Find and replace {stream: client}
 - [ ] P3-29 Images in the editor {stream: client}
 - [ ] P3-30 Wire the real transport into server.ts
 - [ ] P3-31 Phase 3 walk
@@ -723,3 +723,11 @@ client/ui/statusBar.ts: buildStatusBar(bar, editor) -> {page, words, paper, zoom
 main.ts: both built right after the toolbar.
 Interpretation: title = level-1 outline entry; empty headings get no row; pages are 1 until P4-16 calls setPages. Key `zoom:` is refused by zoom-is-a-transform, hence zoomSlot.
 Tests: tests/editor/outline.spec.ts (5).
+
+### P3-28 — 4a05080
+
+client/editor/findDecorations.ts: findPlugin(), findKey, findState(editor), matchesIn(doc, needle, matchCase), setNeedle, moveMatch (wraps), replaceCurrent, replaceAll (one transaction each).
+client/ui/findPanel.ts: buildFindPanel(desk, editor) -> {open(withReplace), close}; registers the plugin via editor.registerPlugin; Mod+F / Mod+Shift+H on document; role="search" "Find and replace"; count role=status aria-live polite.
+main.ts: buildFindPanel after the status bar.
+Interpretation: plugin registered at runtime (editor.ts not in files); text blocks keyed by position; inline atoms are an object char so matches never span them; styling inline (editor.css not in files).
+Tests: tests/editor/find.spec.ts (7).
