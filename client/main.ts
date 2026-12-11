@@ -4,10 +4,12 @@ import "./ui/editor.css";
 import type { Editor } from "@tiptap/core";
 import type { Caps } from "../sp/lib/types";
 import { createEditor, loadBody } from "./editor/editor";
+import { createSaver, type Saver } from "./editor/saver";
 import { fromAsciiJson } from "./lib/ascii";
 import { getServer } from "./platform/server";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
+import { bindSaveStatus } from "./ui/saveStatus";
 import { buildToolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
@@ -29,6 +31,16 @@ function readCaps(root: HTMLElement): Caps | null {
 function readDocId(root: HTMLElement): number | null {
   const id = Number(root.dataset.docId ?? "");
   return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+// Mod+S saves now, wherever focus is on the page.
+function bindSaveKey(saver: Saver): void {
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saver.saveNow();
+    }
+  });
 }
 
 function syncDocType(frame: Frame, editor: Editor): void {
@@ -59,6 +71,12 @@ function mountEditor(root: HTMLElement): Editor {
       const caps = readCaps(root) ?? head.caps;
       editor.setEditable(caps.edit === true);
       toolbar.setVisible(caps.edit === true);
+      const status = bindSaveStatus(frame.status);
+      status("saved", head.rev);
+      if (caps.edit === true) {
+        const saver = createSaver(editor, docId, head.rev, { onState: status });
+        bindSaveKey(saver);
+      }
       root.dataset.nebulaLoaded = "1";
     })
     .catch(() => {
