@@ -4,6 +4,9 @@ import "./ui/editor.css";
 import "./ui/fonts.css";
 import type { Editor } from "@tiptap/core";
 import type { Caps, Head } from "../sp/lib/types";
+import { onConverterLoading } from "./convert/converter";
+import { exportDocx } from "./convert/exportDocx";
+import { importDocx } from "./convert/importDocx";
 import { createEditor, loadBody } from "./editor/editor";
 import { createLock } from "./editor/lock";
 import { createSaver, saveAsCopy, type Saver } from "./editor/saver";
@@ -14,6 +17,8 @@ import { fontsReady } from "./platform/fonts";
 import { getServer, type ServerError } from "./platform/server";
 import { buildCommentComposer } from "./ui/commentComposer";
 import { buildCommentsMargin } from "./ui/commentsMargin";
+import { createConverterProgress } from "./ui/converterProgress";
+import { mountImportControl } from "./ui/importControl";
 import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
@@ -217,7 +222,17 @@ function mountEditor(root: HTMLElement): Editor {
       syncDocType(frame, editor);
       const caps = readCaps(root) ?? head.caps;
       // The page setup panel applies the head's setup (pages and furniture) and opens on data-open-panel="setup".
-      const panel = buildSetupPanel({ frame, docId, setup: head.setup, canEdit: caps.edit === true });
+      const panel = buildSetupPanel({
+        frame,
+        docId,
+        setup: head.setup,
+        canEdit: caps.edit === true,
+        // "Download Word file" only with caps.exportDoc; nothing is sent to the server.
+        exportWord: caps.exportDoc === true ? (setup) => exportDocx(editor, setup, head.title) : undefined,
+        pageCount: Number(root.dataset.pageCount ?? "1") || 1,
+      });
+      watchPageCount(root, panel.setPageCount);
+      showConverterProgress(panel.exportBox);
       if (root.dataset.openPanel === "setup") panel.open();
       // Comments: the head's threads are drawn at once; with caps.comment a selection can start a thread, also in
       // a read-only editor.
@@ -249,6 +264,17 @@ function mountEditor(root: HTMLElement): Editor {
   return editor;
 }
 
+// The converter's one-time loading line, drawn in host while the worker and its binary load.
+function showConverterProgress(host: HTMLElement): void {
+  const progress = createConverterProgress(host);
+  onConverterLoading(progress.set);
+}
+
+// Calls fn with the page count each time pagination writes it on the mount root.
+function watchPageCount(root: HTMLElement, fn: (n: number) => void): void {
+  new MutationObserver(() => fn(Number(root.dataset.pageCount ?? "1") || 1)).observe(root, { attributes: true, attributeFilter: ["data-page-count"] });
+}
+
 export function mount(root: HTMLElement): MountHandle {
   const existing = handles.get(root);
   if (existing) return existing;
@@ -256,6 +282,8 @@ export function mount(root: HTMLElement): MountHandle {
   const handle: MountHandle = { editor: null };
   if (kind === "library") {
     mountLibraryFilter(root);
+    // "Import .docx" sits in the page's header controls, outside the mount root.
+    if (mountImportControl(document, (file, folderId) => importDocx(file, folderId)) !== null) showConverterProgress(root);
     void showDraftNotice(root);
     void mountThumbnails(root);
   }

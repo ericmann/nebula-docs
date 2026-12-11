@@ -16,7 +16,22 @@ import { applyPageSetup, type Frame } from "./frame";
 // Asks the panel to open; sent (bubbling) by the toolbar's "Page setup" and the status bar's paper line.
 export const OPEN_PANEL_EVENT = "nebula-open-panel";
 
-export type SetupPanel = { element: HTMLElement; open: () => void; close: () => void; isOpen: () => boolean };
+export type SetupPanel = {
+  element: HTMLElement;
+  open: () => void;
+  close: () => void;
+  isOpen: () => boolean;
+  // The Export section (the converter's progress line goes in it).
+  exportBox: HTMLElement;
+  // Rewrites the export sentence for the document's current page count.
+  setPageCount: (n: number) => void;
+};
+
+/** The Export section's sentence for a page count (docs/SPEC.md 6.6 "Export"). */
+export function exportSentence(pages: number): string {
+  const what = pages === 1 ? "this 1 page as it appears here" : `these ${String(pages)} pages as they appear here`;
+  return `Printing sends ${what}: same line breaks, same page breaks. The Word file keeps structure, and Word lays it out again with its own fonts.`;
+}
 
 type Side = "marginTopMil" | "marginBottomMil" | "marginLeftMil" | "marginRightMil";
 
@@ -144,7 +159,15 @@ export function notifyThenContinue(text: string): Promise<void> {
   });
 }
 
-export type SetupPanelOptions = { frame: Frame; docId: number | null; setup: DocSetup; canEdit: boolean };
+export type SetupPanelOptions = {
+  frame: Frame;
+  docId: number | null;
+  setup: DocSetup;
+  canEdit: boolean;
+  // With caps.exportDoc: builds and downloads the Word file for the current setup. Absent, the button is not shown.
+  exportWord?: (setup: DocSetup) => Promise<void>;
+  pageCount?: number;
+};
 
 export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
   const { frame, docId, canEdit } = options;
@@ -248,10 +271,31 @@ export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
   wordButton.className = "nebula-setup-secondary";
   wordButton.dataset.export = "docx";
   wordButton.textContent = "Download Word file (.docx)";
-  wordButton.disabled = true;
+  const exportNote = document.createElement("p");
+  exportNote.className = "nebula-setup-note";
+  exportNote.textContent = exportSentence(options.pageCount ?? 1);
+  const exportError = document.createElement("p");
+  exportError.className = "nebula-setup-error";
+  exportError.setAttribute("role", "alert");
+  exportError.hidden = true;
   exportBox.appendChild(exportTitle);
   exportBox.appendChild(printButton);
-  exportBox.appendChild(wordButton);
+  const exportWord = options.exportWord;
+  if (exportWord !== undefined) {
+    exportBox.appendChild(wordButton);
+    wordButton.addEventListener("click", () => {
+      if (wordButton.disabled) return;
+      wordButton.disabled = true;
+      showError(exportError, "");
+      exportWord(current)
+        .catch(() => showError(exportError, "The Word file could not be made. Try again."))
+        .finally(() => {
+          wordButton.disabled = false;
+        });
+    });
+  }
+  exportBox.appendChild(exportNote);
+  exportBox.appendChild(exportError);
   aside.appendChild(exportBox);
 
   printButton.addEventListener("click", () => {
@@ -393,5 +437,14 @@ export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
 
   fill();
   apply(current);
-  return { element: aside, open, close, isOpen: () => !aside.hidden };
+  return {
+    element: aside,
+    open,
+    close,
+    isOpen: () => !aside.hidden,
+    exportBox,
+    setPageCount: (n: number) => {
+      exportNote.textContent = exportSentence(n);
+    },
+  };
 }

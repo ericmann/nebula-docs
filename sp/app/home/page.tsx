@@ -1,6 +1,7 @@
 import type { PageProps } from "spacepress/app";
 import { redirect, useFormState } from "spacepress/app";
-import { visitor } from "../../platform/actor";
+import { can, orgSubject } from "../../lib/policy";
+import { optionalActor, visitor } from "../../platform/actor";
 import { createFolder } from "../../actions/folders";
 import { HomeView } from "../../components/homeView";
 import { homeData } from "./load";
@@ -19,6 +20,9 @@ export default async function HomePage(props: PageProps) {
   const d = await homeData(props, 1);
   if (d === null) redirect("/");
   const r = d.rail;
+  // "Import .docx" only for an actor who can create documents (rule 7: the policy decides).
+  const actor = await optionalActor(props);
+  const canImport = actor !== null && can(actor, "doc.create", orgSubject());
   return (
     <HomeView
       rail={{ active: "home", orgName: r.orgName, isAdmin: r.isAdmin, folders: r.folders, sharedCount: r.sharedCount, trashCount: r.trashCount, unreadCount: r.unreadCount }}
@@ -30,6 +34,7 @@ export default async function HomePage(props: PageProps) {
       pages={d.pages}
       folderError={folder.error ? folder.error.message : ""}
       notice={folder.result ? "Folder created." : ""}
+      canImport={canImport}
     />
   );
 }

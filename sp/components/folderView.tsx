@@ -5,11 +5,12 @@ import type { RailProps } from "./rail";
 import { LibraryShell } from "./shell";
 import { DocTable } from "./docTable";
 import type { DocRowItem, FolderChoice } from "./docRow";
+import { ImportButton } from "./homeView";
 
 export type Crumb = { id: number; name: string };
 export type SubFolder = { id: number; name: string };
 
-function FolderControls(props: { id: number; name: string; canManage: boolean; choices: FolderChoice[]; error: string }) {
+function FolderControls(props: { id: number; name: string; canManage: boolean; choices: FolderChoice[]; error: string; canImport?: boolean }) {
   const id = String(props.id);
   return (
     <div className="library-actions">
@@ -17,6 +18,7 @@ function FolderControls(props: { id: number; name: string; canManage: boolean; c
       <a href={"/d/new/" + id + "/"} className="button primary">
         New document
       </a>
+      {props.canImport === true ? <ImportButton folderId={props.id} /> : null}
       <details className="new-folder">
         <summary className="button">New folder</summary>
         <form action={createFolder} className="stack more-panel">
@@ -79,12 +81,13 @@ export function FolderView(props: {
   total: number;
   error: string;
   sharing?: JSX.Element;
+  canImport?: boolean;
 }) {
   return (
     <LibraryShell
       rail={props.rail}
       title={props.name}
-      actions={<FolderControls id={props.id} name={props.name} canManage={props.canManage} choices={props.folders} error={props.error} />}
+      actions={<FolderControls id={props.id} name={props.name} canManage={props.canManage} choices={props.folders} error={props.error} canImport={props.canImport} />}
     >
       <div className="library-body" data-nebula-mount="library">
         <nav aria-label="Breadcrumb" className="muted">

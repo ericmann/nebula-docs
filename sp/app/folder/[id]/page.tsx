@@ -7,7 +7,7 @@ import * as grants from "../../../data/grants";
 import type { AccessRow } from "../../../data/grants";
 import * as members from "../../../data/members";
 import type { Person } from "../../../data/members";
-import { isGuest } from "../../../lib/policy";
+import { can, isGuest, orgSubject } from "../../../lib/policy";
 import { moveFolder, renameFolder, trashFolder } from "../../../actions/folders";
 import { shareFolderRemove, shareFolderSet } from "../../../actions/grants";
 import { FolderSharing, type PersonChoice } from "../../../components/accessTable";
@@ -93,6 +93,8 @@ export default async function FolderPage(props: PageProps) {
     sharing = <FolderSharing folderId={id} rows={rows} choices={choices} meId={actor.memberId} message={shareMessage} error={shareError} />;
   }
   const r = d.rail;
+  // "Import .docx" into this folder only for an actor who can create documents (rule 7: the policy decides).
+  const canImport = actor !== null && can(actor, "doc.create", orgSubject());
   const children: { id: number; name: string }[] = [];
   for (const c of d.children) children.push({ id: c.id, name: c.name });
   return (
@@ -108,6 +110,7 @@ export default async function FolderPage(props: PageProps) {
       total={d.total}
       error={error}
       sharing={sharing}
+      canImport={canImport}
     />
   );
 }

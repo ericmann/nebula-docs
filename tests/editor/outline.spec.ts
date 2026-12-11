@@ -90,12 +90,16 @@ test("choosing a row moves the selection to that heading", async ({ page }) => {
   const row = rows(page).filter({ hasText: "Detail" });
   await row.click();
   await expect(row).toHaveAttribute("aria-current", "location");
-  const where = await page.evaluate(() => {
-    const ed = window.nebulaHarness!.editor!;
-    const parent = ed.state.selection.$from.parent;
-    return { type: parent.type.name, text: parent.textContent, focused: ed.view.hasFocus() };
-  });
-  expect(where).toEqual({ type: "heading", text: "Detail", focused: true });
+  // The editor's focus command lands on the next animation frame, so the focus is polled.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const ed = window.nebulaHarness!.editor!;
+        const parent = ed.state.selection.$from.parent;
+        return { type: parent.type.name, text: parent.textContent, focused: ed.view.hasFocus() };
+      }),
+    )
+    .toEqual({ type: "heading", text: "Detail", focused: true });
   await expect(rows(page).filter({ hasText: "Peak season" })).not.toHaveAttribute("aria-current", "location");
 });
 

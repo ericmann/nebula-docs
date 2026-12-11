@@ -7,13 +7,21 @@ import { RecentSheets, type ThumbItem } from "./thumbs";
 import { DocTable } from "./docTable";
 import type { DocRowItem, FolderChoice } from "./docRow";
 
-export function LibraryControls(props: { folderError: string; parentId: number }) {
+// "Import .docx" (docs/SPEC.md 6.6 "Import"): rendered only for an actor who can create documents; the bundle
+// enables it. On a folder page it carries the folder id.
+export function ImportButton(props: { folderId: number | null }) {
+  return (
+    <button type="button" id="import-docx" data-import-docx="" data-folder-id={props.folderId === null ? "" : String(props.folderId)} disabled>
+      Import .docx
+    </button>
+  );
+}
+
+export function LibraryControls(props: { folderError: string; parentId: number; canImport?: boolean }) {
   return (
     <div className="library-actions">
       <input type="text" id="title-filter" aria-label="Filter by title" placeholder="Filter by title" className="filter" />
-      <button type="button" id="import-docx" disabled>
-        Import .docx
-      </button>
+      {props.canImport === true ? <ImportButton folderId={null} /> : null}
       <details className="new-folder">
         <summary className="button">New folder</summary>
         <form action={createFolder} className="stack more-panel">
@@ -40,9 +48,10 @@ export function HomeView(props: {
   pages: number;
   folderError: string;
   notice: string;
+  canImport?: boolean;
 }) {
   return (
-    <LibraryShell rail={props.rail} title="Home" actions={<LibraryControls folderError={props.folderError} parentId={0} />}>
+    <LibraryShell rail={props.rail} title="Home" actions={<LibraryControls folderError={props.folderError} parentId={0} canImport={props.canImport} />}>
       <div className="library-body" data-nebula-mount="library">
         {props.notice ? <p role="status">{props.notice}</p> : null}
         <RecentSheets items={props.recent} />

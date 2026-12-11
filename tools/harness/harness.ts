@@ -41,6 +41,7 @@ declare global {
       seedThreads: MemoryServer["seedThreads"];
       exportHtml: () => ReturnType<typeof exportHtml>;
       exportDocx: (setup: DocSetup, title: string) => Promise<void>;
+      mount: typeof mount;
       importDocx: (bytes: number[], name: string, folderId: number | null) => Promise<{ result: ImportResult; messages: string[]; went: string[] }>;
     };
   }
@@ -98,6 +99,8 @@ window.nebulaHarness = {
     if (!editor) return Promise.reject(new Error("the editor is not mounted"));
     return exportDocx(editor, setup, title);
   },
+  // Mounts another element (a library root in tests/editor/import-export-controls.spec.ts).
+  mount,
   // The Word import, with its messages and navigation recorded instead of shown (tests/editor/import-docx.spec.ts).
   importDocx: async (bytes, name, folderId) => {
     const messages: string[] = [];
