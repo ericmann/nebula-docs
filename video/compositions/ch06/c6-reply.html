@@ -1,0 +1,81 @@
+<!-- Chapter 6, scene 4 (SPEC 6.9 row 6): a reply, then the rewrite. The pointer goes to the card and Maya's reply
+     wipes in and is ringed; then the rewritten paragraph wipes in and the rest of the rewrite types on with the
+     caret, and the highlight that follows the words is ringed as it is named. -->
+<template>
+  <style>
+    #c6-reply {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c6-reply-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-reply-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c6-reply" data-composition-id="c6-reply" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c6-reply-frame" class="nd-frame">
+        <div id="c6-reply-cam" class="nd-cam">
+          <img id="c6-reply-img" src="assets/captures/ch6-maya-card.png" data-file="assets/captures/ch6-maya-card.png" alt="" />
+          <img id="c6-reply-reply" class="nd-over" src="assets/captures/ch6-reply.png" data-file="assets/captures/ch6-reply.png" alt="" />
+          <img id="c6-reply-s01" class="nd-over" src="assets/captures/ch6-rewrite-01.png" data-file="assets/captures/ch6-rewrite-01.png" alt="" />
+          <img id="c6-reply-s02" class="nd-over" src="assets/captures/ch6-rewrite-02.png" data-file="assets/captures/ch6-rewrite-02.png" alt="" />
+          <img id="c6-reply-s03" class="nd-over" src="assets/captures/ch6-rewrite-03.png" data-file="assets/captures/ch6-rewrite-03.png" alt="" />
+          <img id="c6-reply-s04" class="nd-over" src="assets/captures/ch6-rewrite-04.png" data-file="assets/captures/ch6-rewrite-04.png" alt="" />
+          <div id="c6-reply-ring" class="nd-ring"></div>
+          <div id="c6-reply-caret" class="nd-caret"></div>
+          <svg id="c6-reply-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c6-reply-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c6-reply";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch6-reply");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const reply = H.box("ch6-reply", "reply", 4);
+      const paragraph = H.box("ch6-rewrite", "paragraph", 4);
+      const highlight = H.box("ch6-rewrite", "highlight", 4);
+      const onReply = P.view(image, reply, 1.6);
+      const onParagraph = P.view(image, paragraph, 1.5);
+      const replied = S.cue(ID, "reply") + 0.6;
+      const rewrite = S.cue(ID, "rewrite");
+      H.glide(tl, "#c6-reply-cam", image, WIDE, [
+        { at: S.cue(ID, "reply"), state: onReply },
+        { at: rewrite + 0.5, state: onParagraph },
+      ], WIDE, end);
+      H.point(tl, "#c6-reply-pointer", { x: reply.x - 300, y: reply.y + 200 }, H.mid(reply), replied, WIDE.scale, 0.6);
+      H.away(tl, "#c6-reply-pointer", replied + 0.4);
+      H.reveal(tl, "#c6-reply-reply", replied, reply, image);
+      H.ring(tl, "#c6-reply-ring", replied + 0.4, rewrite - 0.2, reply, onReply.scale);
+
+      // The rewrite: the page scrolled to the paragraph (a wipe), then the words type on, one still each.
+      const stills = H.stillsOf("ch6-rewrite", root);
+      const caret = "#c6-reply-caret";
+      H.reveal(tl, stills[0].el, rewrite, null, image);
+      H.caretAt(tl, caret, stills[0].caret, 2, rewrite + 0.5, onParagraph.scale);
+      const typedTo = H.type(tl, stills.slice(1), caret, rewrite + 0.6, S.cue(ID, "highlight") - 0.1, onParagraph.scale, 2);
+      window.NDCaret.blink(tl, caret, typedTo, end - 1.2);
+      H.ring(tl, "#c6-reply-ring", S.cue(ID, "follows"), end - 1.3, highlight, onParagraph.scale);
+      H.label(tl, "#c6-reply-label", ID, "The highlight follows the words", S.cue(ID, "highlight"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

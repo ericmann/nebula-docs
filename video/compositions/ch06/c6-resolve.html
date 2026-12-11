@@ -1,0 +1,63 @@
+<!-- Chapter 6, scene 6 (SPEC 6.9 row 6): resolve. The pointer presses on the card as "resolve" is said, and
+     the page without the card wipes in. -->
+<template>
+  <style>
+    #c6-resolve {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c6-resolve-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-resolve-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c6-resolve" data-composition-id="c6-resolve" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c6-resolve-frame" class="nd-frame">
+        <div id="c6-resolve-cam" class="nd-cam">
+          <img id="c6-resolve-img" src="assets/captures/ch6-detached.png" data-file="assets/captures/ch6-detached.png" alt="" />
+          <img id="c6-resolve-after" class="nd-over" src="assets/captures/ch6-resolve.png" data-file="assets/captures/ch6-resolve.png" alt="" />
+          <div id="c6-resolve-ring" class="nd-ring"></div>
+          <div id="c6-resolve-caret" class="nd-caret"></div>
+          <svg id="c6-resolve-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c6-resolve-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c6-resolve";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch6-resolve");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const line = H.box("ch6-detached", "line", 4);
+      const onLine = P.view(image, line, 1.6);
+      const resolved = S.cue(ID, "resolve") + 0.2;
+      H.glide(tl, "#c6-resolve-cam", image, WIDE, [
+        { at: S.cue(ID, "settled"), state: onLine },
+        { at: S.cue(ID, "moves"), state: WIDE },
+      ], WIDE, end);
+      H.ring(tl, "#c6-resolve-ring", S.cue(ID, "point"), resolved - 0.1, line, onLine.scale);
+      H.point(tl, "#c6-resolve-pointer", { x: line.x - 200, y: line.y + 300 }, H.mid(line), resolved, onLine.scale, 0.6);
+      H.away(tl, "#c6-resolve-pointer", resolved + 0.4);
+      H.reveal(tl, "#c6-resolve-after", resolved, null, image);
+      H.label(tl, "#c6-resolve-label", ID, "you resolve the thread", S.cue(ID, "resolve"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

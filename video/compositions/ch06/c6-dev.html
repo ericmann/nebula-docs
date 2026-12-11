@@ -1,0 +1,80 @@
+<!-- Chapter 6, scene 1 (SPEC 6.9 row 6): as Dev, select a phrase and comment. Chapter 5's frame has turned
+     over onto Dev's view with the phrase selected; its back slides away. The selected phrase is ringed as it is named,
+     the pointer presses the floating Comment button, and the comment card with its highlight wipes in. -->
+<template>
+  <style>
+    #c6-dev {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c6-dev-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-dev-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c6-dev-back {
+      position: absolute;
+      left: -1200px;
+      top: 90px;
+      width: 1440px;
+      height: 900px;
+      border-radius: 16px;
+      background: var(--nd-sheet-back);
+      box-shadow: var(--nd-shadow);
+    }
+  </style>
+  <div id="c6-dev" data-composition-id="c6-dev" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c6-dev-back"></div>
+    <div id="c6-dev-frame" class="nd-frame">
+        <div id="c6-dev-cam" class="nd-cam">
+          <img id="c6-dev-img" src="assets/captures/ch6-dev-select.png" data-file="assets/captures/ch6-dev-select.png" alt="" />
+          <img id="c6-dev-comment" class="nd-over" src="assets/captures/ch6-dev-comment.png" data-file="assets/captures/ch6-dev-comment.png" alt="" />
+          <div id="c6-dev-ring" class="nd-ring"></div>
+          <div id="c6-dev-caret" class="nd-caret"></div>
+          <svg id="c6-dev-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c6-dev-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c6-dev";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch6-dev-select");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      tl.fromTo("#c6-dev-back", { x: 0 }, { x: -800, duration: 0.5, ease: "power3.in" }, 0.2);
+      const phrase = H.box("ch6-dev-select", "phrase", 4);
+      const float = H.box("ch6-dev-select", "float", 2);
+      const card = H.box("ch6-dev-comment", "card", 4);
+      const onPhrase = P.view(image, H.union([phrase, float]), 1.5);
+      const onBoth = P.view(image, H.union([phrase, card]), 1.2);
+      const commented = S.cue(ID, "leaves");
+      H.glide(tl, "#c6-dev-cam", image, WIDE, [
+        { at: S.cue(ID, "selects"), state: onPhrase },
+        { at: S.cue(ID, "comment"), state: onBoth },
+      ], WIDE, end);
+      H.ring(tl, "#c6-dev-ring", S.cue(ID, "phrase"), commented - 0.4, phrase, onPhrase.scale);
+      H.point(tl, "#c6-dev-pointer", { x: phrase.x + phrase.width, y: phrase.y + phrase.height }, H.mid(float), commented, onPhrase.scale, 0.6);
+      H.away(tl, "#c6-dev-pointer", commented + 0.4);
+      H.reveal(tl, "#c6-dev-comment", commented, null, image);
+      H.ring(tl, "#c6-dev-ring", S.cue(ID, "comment") + 0.4, end - 1.3, card, onBoth.scale);
+      H.label(tl, "#c6-dev-label", ID, "Review happens with signed-in people", S.cue(ID, "Review"), S.cue(ID, "Dev") - 0.2, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,87 @@
+<!-- Chapter 6, scene 8 (SPEC 6.9 row 6): no tracked changes. The notification list stays under a slow drift
+     while two lines are named. The chapter ends as a sheet slides onto the desk carrying chapter 7's first capture
+     (the paper motif). -->
+<template>
+  <style>
+    #c6-no-tracking {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c6-no-tracking-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-no-tracking-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c6-no-tracking-2-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-no-tracking-2-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c6-no-tracking-sheet {
+      position: absolute;
+      left: 240px;
+      top: 90px;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--nd-sheet);
+      box-shadow: var(--nd-shadow);
+    }
+  </style>
+  <div id="c6-no-tracking" data-composition-id="c6-no-tracking" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c6-no-tracking-frame" class="nd-frame">
+        <div id="c6-no-tracking-cam" class="nd-cam">
+          <img id="c6-no-tracking-img" src="assets/captures/ch6-notifications.png" data-file="assets/captures/ch6-notifications.png" alt="" />
+          <div id="c6-no-tracking-ring" class="nd-ring"></div>
+          <div id="c6-no-tracking-caret" class="nd-caret"></div>
+          <svg id="c6-no-tracking-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c6-no-tracking-label" class="nd-label"></div>
+    <div id="c6-no-tracking-2-label" class="nd-label"></div>
+    <div id="c6-no-tracking-sheet">
+      <div id="c6-no-tracking-sheet-cam" class="nd-cam"><img id="c6-no-tracking-sheet-img" src="assets/captures/ch7-import.png" data-file="assets/captures/ch7-import.png" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c6-no-tracking";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch6-notifications");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const TOP = H.wide(image, true);
+      const list = H.box("ch6-notifications", "list", 4);
+      const onList = P.view(image, list, 1.5);
+      H.glide(tl, "#c6-no-tracking-cam", image, TOP, [{ at: S.cue(ID, "tracked"), state: onList }], TOP, end - 0.95);
+      H.label(tl, "#c6-no-tracking-label", ID, "There are no tracked changes here", S.cue(ID, "There"), S.cue(ID, "One person") - 0.3, "words");
+      H.label(tl, "#c6-no-tracking-2-label", ID, "One person edits at a time", S.cue(ID, "One person"), end - 1.2, "ink");
+
+      const next = H.img("ch7-import");
+      document.getElementById("c6-no-tracking-sheet-img").style.width = next.width + "px";
+      P.place(tl, "#c6-no-tracking-sheet-cam", 0, H.wide(next, true));
+      P.slideOn(tl, "#c6-no-tracking-sheet", end - 0.95, 0.9);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
