@@ -1,0 +1,41 @@
+<!-- The paper motif (SPEC 6.9 "Look"): a sheet slides onto the desk and settles, then its page turns over to the
+     next. Chapter scenes copy this pattern through window.NDPaper (video/lib/paper.js), which index.html loads. -->
+<template>
+  <style>
+    #paper {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #paper-sheet {
+      left: 620px;
+      top: 100px;
+    }
+    #paper-page {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    #paper-under {
+      position: absolute;
+      inset: 0;
+      background: var(--nd-sheet);
+    }
+  </style>
+  <div id="paper" data-composition-id="paper" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="paper-sheet" class="nd-sheet">
+      <div id="paper-under"></div>
+      <div id="paper-page">
+        <div class="nd-sheet-front" style="background: var(--nd-sheet)"></div>
+        <div class="nd-sheet-back" style="transform: rotateY(180deg)"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.NDPaper.slideOn(tl, "#paper-sheet", 0.2, 0.9);
+    window.NDPaper.turn(tl, "#paper-page", 1.6, 0.8);
+    window.__timelines["paper"] = tl;
+  </script>
+</template>

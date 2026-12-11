@@ -19,6 +19,7 @@ const MIN_MOVE_SECONDS = 0.3;
 const TEXT_EXT = /\.(html|js|mjs|cjs|ts|css|json)$/;
 const SKIP_DIRS = new Set(["node_modules", "out", ".hyperframes", "narration", "captures"]);
 const DOCS = new Set(["README.md", "SPEC.md", "STORYLINES.md", "REVIEW.md"]);
+const NAMED_EASE = /^(?:none|linear|(?:power[0-4]|sine|expo|circ|quad|cubic|quart|quint|strong)(?:\.(?:in|out|inOut))?)$/;
 const MOVE_PROPS = /^(x|y|z|xPercent|yPercent|scale|scaleX|scaleY|left|top|right|bottom|translateX|translateY)$/;
 
 function walk(dir, out = []) {
@@ -138,7 +139,16 @@ export function lintText(rel, text) {
       if (moves && dur !== undefined && /^[\d.]+$/.test(dur) && Number(dur) < MIN_MOVE_SECONDS) {
         findings.push(`${rel}:${tw.line}: duration: a position or scale tween of ${dur} s is under ${MIN_MOVE_SECONDS} s`);
       }
-      if (moves && dur !== undefined && !/^[\d.]+$/.test(dur)) {
+      const ease = tw.vars.get("ease");
+      if (ease !== undefined) {
+        const m = /^["']([A-Za-z0-9.]+)(?:\([^)]*\))?["']$/.exec(ease);
+        if (!m) findings.push(`${rel}:${tw.line}: ease: name the ease as a string, not ${ease}`);
+        else if (/^(back|elastic|bounce)/i.test(m[1])) findings.push(`${rel}:${tw.line}: ease: ${m[1]} overshoots; nothing may overshoot by more than 2%`);
+        else if (!NAMED_EASE.test(m[1])) findings.push(`${rel}:${tw.line}: ease: ${m[1]} is not a named ease`);
+      }
+      // dur(...) is the shared floor of video/lib/paper.js: Math.max(MIN_MOVE, seconds), MIN_MOVE = 0.3.
+      const guarded = dur !== undefined && /^dur\(/.test(dur) && /function dur\(\w+\)\s*\{\s*return Math\.max\(MIN_MOVE,/.test(text) && /MIN_MOVE = 0\.3;/.test(text);
+      if (moves && dur !== undefined && !/^[\d.]+$/.test(dur) && !guarded) {
         findings.push(`${rel}:${tw.line}: duration: a position or scale tween must state its duration as a number, not ${dur}`);
       }
     }
@@ -342,6 +352,11 @@ export function selfTest() {
     ["compositions/a.html", "tl.to(\"#page\", { opacity: 1, duration: 0.5 }, 0);", "ease"],
     ["compositions/a.html", "tl.fromTo(\"#p\", { x: 0 }, { x: 40, duration: 0.2, ease: \"expo.out\" }, 1);", "duration"],
     ["compositions/a.html", "tl.to(\"#p\", { scale: 1.1, duration: 0.25, ease: \"power2.inOut\" });", "duration"],
+    ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: 0.6, ease: \"back.out(1.7)\" });", "ease"],
+    ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: 0.6, ease: \"elastic.out\" });", "ease"],
+    ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: 0.6, ease: myEase });", "ease"],
+    ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: 0.6, ease: \"wobble\" });", "ease"],
+    ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: dur(0.1), ease: \"expo.out\" });", "duration"],
     // The import lines are assembled so this file does not itself trip the repository's import constraint.
     ["build.mjs", `import { TOKENS } ${FROM} "../client/ui/tokens.js";`, "imports"],
     ["tools/x.mjs", `import { a } ${FROM} "../../tests/editor/lib/a.js";`, "imports"],
@@ -350,6 +365,7 @@ export function selfTest() {
     ["compositions/a.html", "tl.to(page, { rotateY: -180, duration: 0.8, ease: \"power2.inOut\" });"],
     ["compositions/a.html", "tl.fromTo(\"#l\", { opacity: 0 }, { opacity: 1, duration: 0.13, ease: \"power4.out\" }, 2);"],
     ["compositions/a.html", "tl.set(\"#hit\", { opacity: 1 }, 3.2);"],
+    ["lib/paper.js", "var MIN_MOVE = 0.3;\nfunction dur(seconds) {\n  return Math.max(MIN_MOVE, seconds);\n}\ntl.fromTo(s, { y: 9 }, { y: 0, duration: dur(seconds || 0.9), ease: \"expo.out\" }, at);"],
     ["compositions/a.html", "// Date and Math.random are banned here"],
     ["tools/build.mjs", "const stamp = new Date().toISOString();"],
     ["tools/narrate.mjs", `import { CONFIG } ${FROM} "../../sp/lib/config.ts";`],

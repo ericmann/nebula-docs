@@ -1,0 +1,46 @@
+<!-- The frame a capture is shown in (SPEC 6.9 "Look", "Motion"): the image at no more than its own pixels, on the
+     desk, with the product's page edge and shadow. The camera drifts slowly, glides to a measured box, and the box
+     is ringed while the rest dims. Chapter scenes build the same pieces through window.NDPaper. -->
+<html
+  data-composition-variables='[
+    {"id":"src","type":"string","label":"Capture","default":"assets/captures/setup-before.png"},
+    {"id":"imgW","type":"number","label":"Capture width (px)","default":3200},
+    {"id":"imgH","type":"number","label":"Capture height (px)","default":2000},
+    {"id":"box","type":"string","label":"Box to show (x,y,w,h in image px)","default":"1200,560,800,420"}
+  ]'
+>
+  <template>
+    <style>
+      #frame {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+    </style>
+    <div id="frame" data-composition-id="frame" data-width="1920" data-height="1080">
+      <div class="nd-desk"></div>
+      <div id="frame-box" class="nd-frame">
+        <div id="frame-cam" class="nd-cam">
+          <img id="frame-img" data-var-src="src" src="assets/captures/setup-before.png" alt="" />
+        </div>
+        <div id="frame-ring" class="nd-ring"></div>
+      </div>
+    </div>
+    <script>
+      const v = window.__hyperframes.getVariables();
+      const img = { width: Number(v.imgW), height: Number(v.imgH) };
+      const [bx, by, bw, bh] = String(v.box).split(",").map(Number);
+      const box = { x: bx, y: by, width: bw, height: bh };
+      document.getElementById("frame-img").style.width = img.width + "px";
+      const P = window.NDPaper;
+      const tl = gsap.timeline({ paused: true });
+      const wide = P.view(img, null, 1);
+      P.place(tl, "#frame-cam", 0, wide);
+      const drifted = P.drift(tl, "#frame-cam", 0, 1.8, wide, img);
+      const close = P.view(img, box, 1.8);
+      P.glide(tl, "#frame-cam", 1.8, drifted, close, 1.1);
+      P.highlight(tl, "#frame-ring", 3.0, undefined, box, close);
+      window.__timelines["frame"] = tl;
+    </script>
+  </template>
+</html>
