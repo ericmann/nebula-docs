@@ -179,7 +179,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-01 Seed tool
 - [x] P9-02 Smoke check tool
 - [x] P9-03 Persona walk tool
-- [ ] P9-04 Publish the finished build
+- [x] P9-04 Publish the finished build
 - [ ] P9-05 Seed the live Space
 - [ ] P9-06 Smoke check the live Space
 - [ ] P9-07 Persona walk and fixes
@@ -1383,3 +1383,7 @@ tools/smoke.mjs (npm run space:smoke): reads .flight/seed.json {planId, letterId
 ### P9-03 — 9401799
 
 tools/walks/personas.mjs (node tools/walk.mjs personas; viewport 1800x1000; stopOnFailure false): EXPECTED table per persona (Maya, Ines, Dev, Renee, Priya, Tomas) over 18 checks (home/shared/admin/editor/setup/share/history answers; toolbar, Comment (.nebula-comment-float present), reply box + Resolve on another's card (Dev's, Renee's for Dev), History/Share links, setup Left field enabled, Download Word file, setup Print, Take over (expected nowhere), Move to trash on plan row). Reads planId from .flight/seed.json. Last step writes docs/persona-walk.md (contradictions first, table expected/observed) and fails on any contradiction.
+
+### P9-04 — b6c52f2
+
+Publish v25 activated (1 of 3); compiler-mem 263 MB. Walks in order on v25: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14, phase7 6, phase8 8 - all passed.
