@@ -201,7 +201,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-14 Chapter 4: it keeps your work
 - [x] P10-15 Chapter 5: share with the people you choose
 - [x] P10-16 Chapter 6: review
-- [ ] P10-17 Chapter 7: Word in, paper out
+- [x] P10-17 Chapter 7: Word in, paper out
 - [ ] P10-18 Chapter 8: who runs it
 - [ ] P10-19 Chapter 9: how it is built
 - [ ] P10-20 Chapter 10: close
@@ -1747,3 +1747,13 @@ Interpretation:
 - The Resolve and Reply controls were not measured, so the pointer targets the measured card or reply box.
 Gotcha: H.glide starts each glide 0.9 to 1.4 s before its cue. When two cues are close, the camera leaves the first target early, so ring windows must end before the next glide starts.
 Chapter seam ch6 to ch7: a sheet slides on carrying ch7-import.png at the top-wide view, so c7-import starts there in a plain .nd-frame.
+
+### P10-17 — 3f0e900
+
+Six scenes in video/compositions/ch07/: c7-import, c7-imported, c7-setup, c7-print, c7-download, c7-roundtrip.
+c7-print side by side: one scale s = floor(888/2112) for both pages. The editor capture's page box sits at frame x 40 (camera state {x: 40 - page.x*s, y: 6 - page.y*s, scale: s}), and the PDF page (ch7-pdf.pdfpage.png, 1632x2112, the same pixel scale as the DSF-2 capture) sits in a desk-coloured panel at frame x 735, top 6. Both tops are level, verified in snapshots at 294.5 to 297 s. The camera holds still while paired; rings in frame px use a second ring element outside the camera layer.
+Interpretation:
+- The imported table and footnotes are below the fold (y 30759 and 3034), so the outline carries the structure.
+- Round trip: there is no Word capture, so the outline is ringed.
+- The Download button is only hovered, since the download shows no visible change.
+Chapter seam ch7 to ch8: a page turn onto ch8-people.png at the top-wide view (a full page, 3200x9416), so c8-people starts at H.wide(img, true) with the turned back sliding away.
