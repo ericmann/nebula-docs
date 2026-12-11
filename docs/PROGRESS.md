@@ -62,7 +62,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-06 Document schema: lists and tables
 - [x] P3-07 Document schema: images and footnotes
 - [x] P3-08 Core: chunks and locks {stream: server}
-- [ ] P3-09 Core: versions {stream: server}
+- [~] P3-09 Core: versions {stream: server}
 - [ ] P3-10 Data: reading the head {stream: server}
 - [ ] P3-11 Data: bodies.save {stream: server}
 - [ ] P3-12 Data: locks {stream: server}
@@ -70,7 +70,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
-- [~] P3-17 Client core: outline and find {stream: client}
+- [x] P3-17 Client core: outline and find {stream: client}
 - [ ] P3-18 Block ids {stream: client}
 - [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
@@ -576,3 +576,10 @@ chunks.ts: splitBody(body, chunkChars): string[], joinBody(chunks: Chunk[]): str
 locks.ts: lockState(nowMs, lockMemberId|null, lockAt(sec), actorId, ttlMs): LockState ("free"|"mine"|"held"|"expired"), mayAcquire(state, canBreak). Expiry checked before ownership, so the actor's own stale lock is "expired".
 Tests: tests/lib/chunks.test.ts (5 named), tests/lib/locks.test.ts (5 named); sizes from config.body.chunkChars / config.lock.ttlMs.
 Note: tsconfig has noUncheckedIndexedAccess; use for-of rather than indexed access in core code.
+
+### P3-17 — 1e2653b
+
+client/lib/outline.ts: buildOutline(headings) -> OutlineRow[] {blockId,text,page,indent=level-minLevel}, input order kept. Exports types OutlineHeading, OutlineRow.
+client/lib/find.ts: findAll(blocks, needle, matchCase) -> FindMatch[] {blockId,start,end}; order = block input order then start asc; non-overlapping (resume at end); empty needle -> [].
+Interpretation: case folding is per character and length-preserving (a char whose lowercase changes length, e.g. U+0130, is kept), so offsets index the original text.
+Tests: tests/client/outline.test.ts (4), tests/client/find.test.ts (5).
