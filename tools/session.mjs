@@ -67,8 +67,28 @@ try {
       report = { signedIn, status: response.status(), base: minted.base, ...member };
     }
   }
+  // Phase 1 (P1-15): who the account is inside the application, read from the layout's data-visitor and
+  // data-viewing-as (sp/app/layout.tsx puts them on its outermost element). Never prints a cookie or the state file.
+  if (report.signedIn && existsSync(STATE)) {
+    const context = await browser.newContext({ storageState: STATE });
+    const page = await context.newPage();
+    await page.goto(`${report.base ?? `https://${link.space}.space.fast`}/home/`);
+    const el = page.locator("[data-visitor]").first();
+    if ((await el.count()) > 0) {
+      report.visitor = (await el.getAttribute("data-visitor")) || "unknown";
+      report.viewingAs = (await el.getAttribute("data-viewing-as")) || "none";
+    } else {
+      report.visitor = "unknown";
+      report.viewingAs = "none";
+    }
+    await context.close();
+  }
 } finally {
   await browser.close();
 }
 console.log(JSON.stringify(report));
+if (report.signedIn) {
+  console.log(`member: ${report.visitor ?? "unknown"}`);
+  console.log(`viewing-as: ${report.viewingAs ?? "none"}`);
+}
 process.exit(report.signedIn ? 0 : 4);
