@@ -84,7 +84,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-28 Find and replace {stream: client}
 - [x] P3-29 Images in the editor {stream: client}
 - [x] P3-30 Wire the real transport into server.ts
-- [ ] P3-31 Phase 3 walk
+- [x] P3-31 Phase 3 walk
 - [ ] P3-32 Phase 3 publish and live walk
 - [ ] P3-33 Phase 3 end: push and manual check
 - [ ] P4-01 Phase 4 wiring: dependencies and the setup seam
@@ -749,3 +749,10 @@ Save protocol single: one docSave call. releaseLock uses fetch keepalive:true (s
 putImage: upload FormData "file" to /wp-json/spacepress/v1/files/imageFiles, read data.id, then imgPut {documentId, fileId}.
 imageUrl /api/img/<id>/. Harness still setServer()s the memory server.
 Tests: none new; test:editor 113 green.
+
+### P3-31 — a1c4894
+
+tools/walks/phase3.mjs: 8 steps (create+rename in sandbox; type Title/H1/paragraph/bulleted list/2x2 table, Mod+S, wait "Saved · version N"; reload and find text; footnote + canvas PNG via Insert > Image file chooser, reload, GET /api/img/<id>/ 200 image/*; stale via second page calling doc-head + doc-save in page.evaluate, first page types -> .nebula-conflict-notice, then Reload; third page types and closes after 400 ms -> .nebula-draft-notice on /home/ naming the doc, then Discard; View as Dev Okafor -> /d/<id>/ is 404; return to self).
+Selectors: #nebula-root .ProseMirror, [data-nebula-save-state], combobox "Paragraph style", button "Bulleted list", menu "Insert", sup.footnote-ref, img[data-image-id].
+Interpretation: title typed with the Title style AND document renamed via the folder row (unique name for the draft notice).
+Not yet run live (P3-32).
