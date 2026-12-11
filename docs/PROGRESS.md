@@ -113,7 +113,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-01 Phase 5 wiring: the snapshot seam
 - [x] P5-02 Data: snapshot list, read and pruning on save
 - [x] P5-03 Data: name, restore, copy to new
-- [ ] P5-04 History actions and endpoint
+- [x] P5-04 History actions and endpoint
 - [ ] P5-05 Client: read-only preview mount
 - [ ] P5-06 Pages: version list and preview
 - [ ] P5-07 Phase 5 walk
@@ -952,3 +952,8 @@ Interpretation: nowMs added as last param to list/read.
 
 sp/data/snapshots.ts: name(actor, id, rev, label, nowMs) {ok} (doc.history; head without a snapshot -> new named snapshot on the head bodyKey); restore(actor, id, rev, nowMs) {rev} (doc.restore_version via factsFor+can; Conflict "locked" unless mayAcquire(lockState, false); pre_restore snapshot label "Before restore"; new body under bodyKeyFor(id, rev+1); documents updated last incl. lastSnapshotAt; audit doc.restore); copyToNew(actor, id, rev, nowMs) {id} (documents.create "<title> (copy)" no folder, body at rev 2, generalAccess none, setup copied).
 Helpers: loadForRestore, versionBody(loaded, rev).
+
+### P5-04 — 14f652a
+
+sp/actions/snapshots.ts: query docSnapshot {id, rev} -> snapshots.read; mutations (rate.write) nameVersion {documentId, rev, label}, restoreVersion {documentId, rev} -> {rev}, copyVersion {documentId, rev} -> {id}. All guard + requireActor + nowMs. rev parsed with idFrom (>= 1).
+For P5-06: forms must use exactly these field names; copy result {id} to link "/d/<id>/" via useFormState result.
