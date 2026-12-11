@@ -163,7 +163,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-05 Empty states
 - [x] P8-06 Not-found and error pages
 - [x] P8-07 Narrow layout: read and comment below 900 px
-- [ ] P8-08 Demo document source: the operating plan
+- [x] P8-08 Demo document source: the operating plan
 - [ ] P8-09 Demo document sources: the other nine
 - [ ] P8-10 Demo generator: Markdown to bodies
 - [ ] P8-11 Demo loader: folders, documents, access
@@ -1299,3 +1299,10 @@ Tests: editor-core.spec +2. test:editor 307 green.
 client/ui/narrow.ts: NARROW_QUERY "screen and (max-width: 899px)" (screen: print must not switch mode - plain max-width put the line into the PDF), NARROW_TEXT, narrowMode() {narrow, onChange}, applyNarrow(parts, on). main.ts: narrow at load -> read-only, no lock, setup panel closed; widening -> startEditing once; narrowing later -> read-only, widening restores previous editability. CSS .nebula-narrow hides toolbar children except .nebula-narrow-title and [data-narrow-keep] (zoom slot, Comment on selection), outline, setup panel; line hidden in print.
 Server: sp/components/shell.tsx details.narrow-menu with a second Rail (shown only below 900 px; side rail hidden); app.css @media screen and (max-width: 899px).
 Tests: narrow.spec.ts (5). test:editor 312 green.
+
+### P8-08 — 275eef5
+
+docs/fixtures/demo-docs/q1-2027-operating-plan.md: YAML front matter {key: plan, title, headerText "Tidewater Supply Co. · Draft", threads[], versions[]}; body Markdown with GFM tables, nested lists, [^footnotes] (3), \pagebreak lines before "## 4. Risks", "## 5. Calendar", "## Appendix: October changes". First line is the subtitle paragraph; the title is front matter (P8-10 should make it the title node).
+Thread shape: {author key, open, block: start of block text, quote, daysAgo, time "HH:MM", body, replies?[{author, daysAgo, time, body}]}; 4 open (dev exact + maya reply; ines quote "spend the quarter on supplier intake" no longer in block -> paragraph state; renee "Hiring stays frozen"; ines detached via block start "The returns desk moves to the new queue" which no block starts with) + 11 resolved.
+Version shape oldest first: {rev, kind import|named|auto|pre_restore|current, label, author, daysAgo, time, blocks (leading block count; current = 0 means all)}: revs 2,18,22,31,35,38,41,42 per History mock.
+Placeholders filled with fictional figures; ~2,350 body words; no capitalized "Date".
