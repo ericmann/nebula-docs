@@ -62,7 +62,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-06 Document schema: lists and tables
 - [x] P3-07 Document schema: images and footnotes
 - [x] P3-08 Core: chunks and locks {stream: server}
-- [~] P3-09 Core: versions {stream: server}
+- [x] P3-09 Core: versions {stream: server}
 - [ ] P3-10 Data: reading the head {stream: server}
 - [ ] P3-11 Data: bodies.save {stream: server}
 - [ ] P3-12 Data: locks {stream: server}
@@ -71,7 +71,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
-- [ ] P3-18 Block ids {stream: client}
+- [~] P3-18 Block ids {stream: client}
 - [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
@@ -583,3 +583,9 @@ client/lib/outline.ts: buildOutline(headings) -> OutlineRow[] {blockId,text,page
 client/lib/find.ts: findAll(blocks, needle, matchCase) -> FindMatch[] {blockId,start,end}; order = block input order then start asc; non-overlapping (resume at end); empty needle -> [].
 Interpretation: case folding is per character and length-preserving (a char whose lowercase changes length, e.g. U+0130, is kept), so offsets index the original text.
 Tests: tests/client/outline.test.ts (4), tests/client/find.test.ts (5).
+
+### P3-09 — 46e9b72
+
+versions.ts: snapshotReason(nowMs, lastSnapshotAt(sec), lastEditedBy, savingMemberId, minIntervalMs): SnapshotReason ("none"|"interval"|"author_change"); pruneAuto(snaps: SnapRow[], keep): number[]. Exports types SnapshotReason, SnapRow.
+Interpretation: lastEditedBy 0 = no previous editor (first save falls through to the interval check). Order is createdAt then id, higher id newer on ties; returned ids oldest first; input not mutated; negative keep treated as 0. Only kind "auto" is ever returned.
+Tests: tests/lib/versions.test.ts (8 named), interval/keep from config.snapshot.minIntervalMs / keepAuto.
