@@ -1,8 +1,10 @@
 // The editor frame (docs/mock/Editor.dc.html; docs/SPEC.md 8 Phase 3): a 40 px toolbar row, then the outline
 // column, the desk and its one continuous sheet, then a 26 px status bar. Built with createElement and
 // textContent only (rule 11). The sheet's width and side margins come from pageBox and nothing else (rule 22).
+import "./pages.css";
 import { config } from "../../sp/lib/config";
 import { pageBox, type PageSetup } from "../../sp/lib/pagesetup";
+import { PAGE_SETUP_EVENT } from "../editor/pagination";
 
 export type Frame = {
   frame: HTMLElement;
@@ -45,6 +47,10 @@ export function buildFrame(root: HTMLElement): Frame {
   desk.tabIndex = 0;
   desk.setAttribute("aria-label", "Document pages");
   const sheet = el("div", "nebula-sheet");
+  // The white page boxes, drawn by the pagination plugin behind the text (client/editor/pagination.ts).
+  const pages = el("div", "nebula-pages");
+  pages.setAttribute("aria-hidden", "true");
+  sheet.appendChild(pages);
   desk.appendChild(sheet);
   row.appendChild(outline);
   row.appendChild(desk);
@@ -61,7 +67,8 @@ export function buildFrame(root: HTMLElement): Frame {
   return { frame, toolbar, outline, desk, sheet, status };
 }
 
-// Sizes the sheet from the page setup: width, side margins, and the top and bottom margins of the page.
+// Sizes the sheet from the page setup: width, side margins, and the top and bottom margins of the page. The
+// setup is left on the sheet (data-page-setup) for the pagination plugin, which repaginates on PAGE_SETUP_EVENT.
 export function applyPageSetup(f: Frame, setup: PageSetup): void {
   const box = pageBox(setup, config.page.dpi);
   const s = f.sheet.style;
@@ -71,6 +78,8 @@ export function applyPageSetup(f: Frame, setup: PageSetup): void {
   s.paddingRight = box.right + "px";
   s.paddingTop = box.top + "px";
   s.paddingBottom = box.bottom + "px";
+  f.sheet.dataset.pageSetup = JSON.stringify(setup);
+  f.sheet.dispatchEvent(new CustomEvent(PAGE_SETUP_EVENT));
 }
 
 // The document's type settings, applied as CSS custom properties on the sheet.

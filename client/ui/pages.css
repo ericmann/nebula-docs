@@ -1,0 +1,53 @@
+/* Pages on the desk (docs/SPEC.md 6.5 "Geometry"; docs/mock/Editor.dc.html): white boxes with a 1 px edge and a
+   soft shadow, stacked with config.page.gapPx between them. The boxes are drawn behind the text by the pagination
+   plugin; the sheet itself is transparent, so the desk shows through the gaps. Sizes are set from pageBox in code. */
+.nebula-sheet {
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+}
+.nebula-pages {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.nebula-page {
+  position: absolute;
+  left: 0;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1, 0 6px 20px rgba(22, 24, 29, 0.08);
+}
+.nebula-sheet > .nebula-editor {
+  position: relative;
+  z-index: 1;
+  /* A block formatting context: holds the paging floats and keeps the first block's margin inside the page. */
+  display: flow-root;
+}
+
+/* The paging widget: zero-width spacers carry each page's used height, full-width breakers carry the rest of the
+   page, the gap and the next page's top margin; lines that meet a breaker move below it. */
+.nebula-paging {
+  height: 0;
+}
+.nebula-paging-spacer {
+  float: left;
+  clear: both;
+  width: 0;
+  height: 0;
+}
+.nebula-paging-breaker {
+  float: left;
+  clear: both;
+  width: 100%;
+}
+
+/* A table row that starts a new page is pushed down by its cells' top padding. */
+.nebula-sheet .nebula-editor tr.nebula-page-row > td,
+.nebula-sheet .nebula-editor tr.nebula-page-row > th {
+  padding-top: calc(5px + var(--nebula-push, 0px));
+}
+.nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > td,
+.nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > th {
+  padding-top: 5px;
+}

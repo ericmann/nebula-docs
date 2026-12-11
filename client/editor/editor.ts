@@ -2,6 +2,7 @@
 // StarterKit brings the Markdown-style input rules (headings, lists, quote, code, bold, italic) and undo/redo.
 import { Editor, type JSONContent } from "@tiptap/core";
 import { BlockIds } from "./blockIds";
+import { Pagination } from "./pagination";
 import { documentExtensions } from "./schema";
 
 export type EditorOptions = { content?: JSONContent; editable?: boolean };
@@ -9,7 +10,7 @@ export type EditorOptions = { content?: JSONContent; editable?: boolean };
 export function createEditor(element: HTMLElement, options: EditorOptions = {}): Editor {
   return new Editor({
     element,
-    extensions: [...documentExtensions(), BlockIds],
+    extensions: [...documentExtensions(), BlockIds, Pagination],
     content: options.content ?? emptyDoc(),
     editable: options.editable ?? true,
     editorProps: { attributes: { class: "nebula-editor", spellcheck: "true" } },
