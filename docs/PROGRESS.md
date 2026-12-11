@@ -177,7 +177,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-19 Phase 8 publish and live walk
 - [x] P8-20 Phase 8 end: push and manual check
 - [x] P9-01 Seed tool
-- [ ] P9-02 Smoke check tool
+- [x] P9-02 Smoke check tool
 - [ ] P9-03 Persona walk tool
 - [ ] P9-04 Publish the finished build
 - [ ] P9-05 Seed the live Space
@@ -1375,3 +1375,7 @@ Manual check: NOT VERIFIED (human)
 ### P9-01 — 381eeb3
 
 tools/seed.mjs (npm run space:seed): completeSetup; /admin/ Load demo data until "Demo data: loaded" (<=5 presses); counts (People/Documents count-value) equal after one more press; planId from home's /shared/ tr[data-title="Q1 2027 operating plan"]; letterId via viewAs("Maya Lindqvist") /home/ tr[data-title="Warehouse lease renewal letter"], always returnToSelf; writes .flight/seed.json {planId, letterId, people, documents}. Lines "ok  <step> - detail" / "FAIL ..."; exit 4 no session, 1 on failure. package.json script space:seed added.
+
+### P9-02 — cf2dc64
+
+tools/smoke.mjs (npm run space:smoke): reads .flight/seed.json {planId, letterId}; routes /, /home/, /shared/, /starred/, /trash/, /notifications/, /admin/, /setup/, /join/ -> 200 + one h1 after redirects; /d/<plan>/ and setup/ -> 200, one h1, data-page-count 9 after settling; history/ -> 200; share/ -> 404 for the home account (editor) and 200 as Maya (owner) via View as; /admin/ as Dev -> 404; /d/<letter>/ as Tomas -> 404. returnToSelf in finally. Exit 1 first failure, 4 no session. Script space:smoke added.
