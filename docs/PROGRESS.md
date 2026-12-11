@@ -190,26 +190,26 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-03 The script
 - [x] P10-04 Facts and build tools
 - [x] P10-05 Shot list and capture tool
-- [!] P10-06 Capture
+- [ ] P10-06 Capture
 - [x] P10-07 Narration tool
 - [!] P10-08 Narrate
 - [x] P10-09 Shared pieces: the paper motif and the frame
 - [x] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
 - [-] P10-11 Chapter 1: cold open
-- [-] P10-12 Chapter 2: the page
-- [-] P10-13 Chapter 3: a real document
-- [-] P10-14 Chapter 4: it keeps your work
-- [-] P10-15 Chapter 5: share with the people you choose
-- [-] P10-16 Chapter 6: review
-- [-] P10-17 Chapter 7: Word in, paper out
-- [-] P10-18 Chapter 8: who runs it
+- [ ] P10-12 Chapter 2: the page
+- [ ] P10-13 Chapter 3: a real document
+- [ ] P10-14 Chapter 4: it keeps your work
+- [ ] P10-15 Chapter 5: share with the people you choose
+- [ ] P10-16 Chapter 6: review
+- [ ] P10-17 Chapter 7: Word in, paper out
+- [ ] P10-18 Chapter 8: who runs it
 - [-] P10-19 Chapter 9: how it is built
-- [-] P10-20 Chapter 10: close
-- [-] P10-21 Sound and the mix
+- [ ] P10-20 Chapter 10: close
+- [ ] P10-21 Sound and the mix
 - [-] P10-22 Captions
 - [x] P10-23 Film README
-- [-] P10-24 Review before render
-- [-] P10-25 Render and verify
+- [ ] P10-24 Review before render
+- [ ] P10-25 Render and verify
 - [-] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
@@ -1606,3 +1606,51 @@ No re-seed, no schema change, session returned to the home account.
 docs/publish-log.md: one line.
 Push: done by kukulu_run_finish at the end of the round.
 Manual check: NOT VERIFIED (human)
+
+### P10-06 — reopened
+
+REOPENED: The operator authorized the capture and it was run from the controller session: `npm run video:capture` completed, 52 shots, source live, and video/capture.lock.json is committed in 6e0be83. Stills are in video/assets/captures/. Do not run the capture again (shots that write are never retaken). Three fixes were made while capturing, in the same commit: heading targets in video/shots.json use h2, the outline row target accepts any aria-current value, and holdLockAs in video/tools/capture.mjs keeps the holder's page open until releaseLockAs.
+
+### P10-12 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-13 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-14 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-15 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-16 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-17 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-18 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-20 — reopened
+
+reopened: it was skipped because of P10-06, which is open again
+
+### P10-21 — reopened
+
+reopened: it was skipped because of P10-20, which is open again
+
+### P10-24 — reopened
+
+reopened: it was skipped because of P10-21, which is open again
+
+### P10-25 — reopened
+
+reopened: it was skipped because of P10-24, which is open again
