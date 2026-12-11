@@ -43,3 +43,9 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - As the owner, type before and around the commented phrase and see the highlight follow it; rewrite the phrase and see the paragraph tint with the attached-to-paragraph line; delete the paragraph and find the thread under "detached". NOT VERIFIED (human)
 - A guest (Priya Raman through "View as") never sees a document whose general access is "Can view" for everyone unless it is shared with her by name. NOT VERIFIED (human)
 - With a second real account (not "View as"), a comment or share by one person delivers a notification to the other, and opening it marks it read and goes to the document. NOT VERIFIED (human)
+
+## Phase 7
+
+- Import a real Word file (not one of the generated fixtures) from "Import .docx" in the "Flight sandbox" folder; the new document opens with its headings, lists, tables and footnotes, and History shows an "Import" version. NOT VERIFIED (human)
+- From that document's Page setup panel, "Download Word file (.docx)", open the export in LibreOffice and compare headings, lists, tables (merged cells included) and footnotes with the editor. NOT VERIFIED (human)
+- Known limit to look at: paragraph alignment and page breaks do not survive the trip through pandoc into Word (pandoc has no paragraph alignment; a page break is written as a "Page Break" paragraph style with page-break-before). NOT VERIFIED (human)
