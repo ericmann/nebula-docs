@@ -1,8 +1,9 @@
 // Autosave (docs/SPEC.md 6.4 "Saving"). After config.save.idleMs of quiet, and never more often than
 // config.save.minIntervalMs, the saver sends toAsciiJson(doc) with baseRev, the word count and the anchors (an
 // empty list until P6-21). One save is in flight at a time. A network or server failure is retried after each
-// entry of config.save.retryMs; stale and no_lock are never retried here: they go to the handlers and the saver
-// holds until resume(). Timing rules live in client/lib/saveState.ts; time comes from client/platform/clock.ts.
+// entry of config.save.retryMs. stale is never retried: it goes to onStale and the saver holds until resume().
+// no_lock re-acquires the lock once (options.reacquire) and retries once; if that fails it goes to onNoLock and
+// the saver holds. Timing rules live in client/lib/saveState.ts; time comes from client/platform/clock.ts.
 // Every change also writes the unsaved body to the draft buffer (at most once per animation frame), and a save
 // that leaves nothing unsaved clears it.
 import type { Editor } from "@tiptap/core";
@@ -21,7 +22,9 @@ export type SaverHandlers = {
   onGiveUp?: (error: ServerError) => void;
 };
 
-export type SaverOptions = { title?: () => string };
+// title: the document title for the draft buffer. reacquire: asks for the editing lock again; true when it is
+// ours, which lets a save refused with no_lock be retried once.
+export type SaverOptions = { title?: () => string; reacquire?: () => Promise<boolean> };
 
 export type Saver = {
   saveNow: () => void;
@@ -61,6 +64,7 @@ export function createSaver(
   let inFlight = false;
   let held = false;
   let again = false;
+  let lockRetried = false;
   let attempt = 0;
   let lastChangeMs = 0;
   let lastSaveStartMs = Number.NEGATIVE_INFINITY;
@@ -117,6 +121,7 @@ export function createSaver(
       .then((result) => {
         inFlight = false;
         attempt = 0;
+        lockRetried = false;
         rev = result.rev;
         if (dirty) {
           setState("saving");
@@ -134,6 +139,23 @@ export function createSaver(
         again = false;
         dirty = true;
         const error = asServerError(e);
+        if (error.code === "no_lock" && !lockRetried && options.reacquire) {
+          lockRetried = true;
+          setState("saving");
+          const reacquire = options.reacquire;
+          void reacquire()
+            .catch(() => false)
+            .then((ours) => {
+              if (ours) {
+                fire();
+                return;
+              }
+              held = true;
+              setState("unsaved");
+              handlers.onNoLock?.(error);
+            });
+          return;
+        }
         if (error.code === "stale" || error.code === "no_lock") {
           held = true;
           setState("unsaved");
@@ -178,6 +200,7 @@ export function createSaver(
     resume: () => {
       held = false;
       attempt = 0;
+      lockRetried = false;
       schedule();
     },
     setBaseRev: (next: number) => {

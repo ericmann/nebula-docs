@@ -2,8 +2,9 @@
 // data-nebula-mount, dispatching on its kind: "library" mounts the title filter, "editor" the editor.
 import "./ui/editor.css";
 import type { Editor } from "@tiptap/core";
-import type { Caps } from "../sp/lib/types";
+import type { Caps, Head } from "../sp/lib/types";
 import { createEditor, loadBody } from "./editor/editor";
+import { createLock } from "./editor/lock";
 import { createSaver, type Saver } from "./editor/saver";
 import { fromAsciiJson } from "./lib/ascii";
 import { clearDraft, getDraft } from "./platform/draftBuffer";
@@ -12,8 +13,9 @@ import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } 
 import { mountLibraryFilter } from "./ui/libraryFilter";
 import { showDraftNotice } from "./ui/draftNotice";
 import { offerDraft } from "./ui/draftPrompt";
-import { bindSaveStatus } from "./ui/saveStatus";
-import { buildToolbar } from "./ui/toolbar";
+import { createLockLine } from "./ui/lockLine";
+import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
+import { buildToolbar, type Toolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
 
@@ -67,13 +69,64 @@ function offerBufferedDraft(editor: Editor, saver: Saver, docId: number, headBod
   });
 }
 
+function setEditing(editor: Editor, toolbar: Toolbar, on: boolean): void {
+  editor.setEditable(on);
+  toolbar.setVisible(on);
+}
+
+// Acquires the lock (editable only while it is ours; a holder's name and Take over otherwise), then creates the
+// saver, which re-acquires once on no_lock, and offers a buffered draft.
+function startEditing(
+  editor: Editor,
+  toolbar: Toolbar,
+  frame: Frame,
+  docId: number,
+  head: Head,
+  caps: Caps,
+  status: SaveStatus,
+): Promise<void> {
+  let saver: Saver | null = null;
+  const line = createLockLine(frame.desk, frame.sheet, () => {
+    void lock.takeOver();
+  });
+  const lock = createLock(docId, {
+    onMine: () => {
+      line.hide();
+      setEditing(editor, toolbar, true);
+      saver?.resume();
+    },
+    onHeld: (holderName) => {
+      setEditing(editor, toolbar, false);
+      line.show(holderName, caps.breakLock === true);
+    },
+  });
+  saver = createSaver(
+    editor,
+    docId,
+    head.rev,
+    {
+      onState: status,
+      onNoLock: () => {
+        void lock.reacquire();
+      },
+    },
+    { title: () => head.title, reacquire: () => lock.reacquire() },
+  );
+  const ready = saver;
+  bindSaveKey(ready);
+  return lock.start().then(() => {
+    offerBufferedDraft(editor, ready, docId, head.body);
+  });
+}
+
 function syncDocType(frame: Frame, editor: Editor): void {
   const attrs = editor.state.doc.attrs;
   applyDocType(frame, String(attrs.bodyFont), Number(attrs.bodySizePt));
 }
 
 // Builds the frame, the editor and the toolbar at once (blank, read-only, toolbar hidden), then loads the head:
-// the body, the page setup, and editing (with the toolbar) only when caps.edit is true. Without data-doc-id (the
+// the body, the page setup, and, when caps.edit is true, the lock, the saver and the draft offer; editing (with
+// the toolbar) is on only while the lock is ours. Without data-doc-id (the
 // bare harness page) there is nothing to load and the blank sheet stays editable.
 function mountEditor(root: HTMLElement): Editor {
   const frame = buildFrame(root);
@@ -93,16 +146,16 @@ function mountEditor(root: HTMLElement): Editor {
       applyPageSetup(frame, head.setup.page);
       syncDocType(frame, editor);
       const caps = readCaps(root) ?? head.caps;
-      editor.setEditable(caps.edit === true);
-      toolbar.setVisible(caps.edit === true);
       const status = bindSaveStatus(frame.status);
       status("saved", head.rev);
-      if (caps.edit === true) {
-        const saver = createSaver(editor, docId, head.rev, { onState: status }, { title: () => head.title });
-        bindSaveKey(saver);
-        offerBufferedDraft(editor, saver, docId, head.body);
+      if (caps.edit !== true) {
+        setEditing(editor, toolbar, false);
+        root.dataset.nebulaLoaded = "1";
+        return;
       }
-      root.dataset.nebulaLoaded = "1";
+      return startEditing(editor, toolbar, frame, docId, head, caps, status).then(() => {
+        root.dataset.nebulaLoaded = "1";
+      });
     })
     .catch(() => {
       showStatusLine(frame, "This document could not be loaded. Reload the page to try again.");
