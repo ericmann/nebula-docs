@@ -46,7 +46,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-04 Data: documents — facts, create, rename, move
 - [x] P2-05 Data: trash, restore, delete forever, stars, opens
 - [x] P2-06 Data: library lists
-- [ ] P2-07 Actions: folders and documents
+- [x] P2-07 Actions: folders and documents
 - [ ] P2-08 Pages: home with the document table
 - [ ] P2-09 Pages: folder, new document, document placeholder
 - [ ] P2-10 Pages: shared, starred, trash; rail folders and counts
@@ -479,3 +479,7 @@ sp/data/stars.ts: star/unstar(actor, docId, nowMs) (doc.read; idempotent), isSta
 documents.ts lists: types ListRow {id, title, location ("Home" | folder path | "Shared with me"), ownerName ("You" for self), access (roleLabel), role, openThreads, updatedAt, starred, daysLeft}, ListPage {rows, page, pages, total}.
 listHome(actor, page, nowMs) (owned + opened, edited order), listRecent(actor, nowMs) -> ListRow[] (5, open order), listFolder(actor, folderId, page, nowMs) (title order; page must check folder via folders.get first), listShared(actor, page, nowMs) (all non-owned untrashed filtered by can doc.read), listStarred, listTrash (owner's trashed, daysLeft), railCounts(actor, nowMs) -> {shared, trash}.
 db `where: { id: { in: ids } }` and `{ ne: x }` compile; guard empty `in` lists.
+
+### P2-07 — 8f2fe82
+
+sp/actions/folders.ts: createFolder{name, parentId}, renameFolder{folderId, name}, moveFolder{folderId, parentId}, trashFolder{folderId}. sp/actions/documents.ts: renameDocument{documentId, title}, moveDocument{documentId, folderId}, trashDocument{documentId}, restoreDocument{documentId}, deleteDocumentForever{documentId}, starDocument{documentId}, unstarDocument{documentId}. Empty or "0" parent/folder = top level. compiler-mem 15 MB.
