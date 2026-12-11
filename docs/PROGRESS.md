@@ -108,7 +108,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-19 Thumbnails on home
 - [-] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [x] P4-21 Phase 4 walk
-- [ ] P4-22 Phase 4 publish, live walk and repagination measurement
+- [x] P4-22 Phase 4 publish, live walk and repagination measurement
 - [ ] P4-23 Phase 4 end: push and manual check
 - [ ] P5-01 Phase 5 wiring: the snapshot seam
 - [ ] P5-02 Data: snapshot list, read and pruning on save
@@ -920,3 +920,12 @@ SKIPPED: depends on P4-18
 tools/walks/phase4.mjs: 7 steps (3 pages via synthetic paste + Mod+S; /d/<id>/setup/ panel, Left 1.5 in changes count and back; footer x_of_y_right reads "Page 2 of N"; pageReport same at zoom 50/200; Print (window.print stubbed) + emulateMedia print + page.pdf page count == editor; /home/ .thumb-sheet[data-thumb='1']; trash walk docs).
 export measureRepagination(page): new sandbox doc + plain-50 body via doc-save, 20 mid-document keystrokes timed keydown -> next data-page-count mutation; returns {medianMs, maxMs, pages}.
 Not run live (P4-20/P4-22 publish tasks are skipped behind blocked P4-18).
+
+### P4-22 — 9064209
+
+Publishes: v18, v19 activated (2 of 3). Bundle v18 540,129 B raw / 171,789 gzip. Walks on v19: phase1 7/7, phase2 10/10, phase3 8/8, phase4 7/7.
+Repagination (paging.budgetMs row in docs/tuning.md): plain-50 live, median 95 ms, max 114 ms (incl. 60 ms debounce), 20 keystrokes. No tunable changed.
+DEFECT FOUND + FIXED (sp/lib/validate.ts): doc.save 500 after ~30 s for bodies > 96,000 chars; isAscii per-char loop was quadratic on the server (length + charAt re-scan). Now 4096-char slices split once. Test added in validate.test.ts.
+Codebase note: on the SpacePress server runtime, string.length and charAt(i) are O(n); never loop per character over a long string; slice + split per block.
+Walk updates: phase3 selects drawn footnote (.nebula-page-notes-block li mousedown); phase4 fills last page before the margin step.
+Note: P4-20 (Phase 4 timing/tuning?) is skipped behind blocked P4-18.
