@@ -39,7 +39,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-15 Session tool: member status and View as
 - [x] P1-16 Phase 1 walk
 - [x] P1-17 Phase 1 publish and live walk
-- [ ] P1-18 Phase 1 end: push and manual check
+- [x] P1-18 Phase 1 end: push and manual check
 - [ ] P2-01 Core: folders
 - [ ] P2-02 Core: library ordering and trash
 - [ ] P2-03 Data: folders
@@ -439,3 +439,8 @@ tools/walks/phase1.mjs steps: complete setup; /home/ one h1; /admin/ (you) row A
 
 Publish v14 activated (1 publish). Walk phase1: 7 passed, 0 failed. Live Space now set up: org Tidewater Supply Co., home account = first admin (Active), 9 demo members loaded (10 people). Setup stills saved (ignored dir). Session: member ok, viewing-as none.
 publish-log appended.
+
+### P1-18 — aa63523
+
+docs/manual-checks.md "Phase 1" appended (first admin sign-in; second account joins/approved as guest/empty library; shells vs mock; View as and return). Push: origin build/2026-12-10 at aa63523.
+Manual check: NOT VERIFIED (human)
