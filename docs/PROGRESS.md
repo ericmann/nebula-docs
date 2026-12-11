@@ -86,7 +86,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-30 Wire the real transport into server.ts
 - [x] P3-31 Phase 3 walk
 - [x] P3-32 Phase 3 publish and live walk
-- [ ] P3-33 Phase 3 end: push and manual check
+- [x] P3-33 Phase 3 end: push and manual check
 - [ ] P4-01 Phase 4 wiring: dependencies and the setup seam
 - [ ] P4-02 Paging: types, hard breaks, whole blocks, pageOf
 - [ ] P4-03 Paging: splitting text with widow and orphan control
@@ -764,3 +764,9 @@ Bundle v17: 499,877 B raw, 158,758 B gzip. Walks on v17: phase1 7/7, phase2 10/1
 Fixes found by the walk (outside Files touched, per publish protocol): server.ts uploadImage reads {data:{id}} from /wp-json/spacepress/v1/files/imageFiles; toolbar.ts applyStyle("title") inserts an empty paragraph after the only block (schema "title? block+" made setNode fail silently). New harness test "Title applies to the only line of a new document".
 Walk notes: after a stale save + Reload the draft stays buffered (SPEC: only a successful save clears it), so the next open offers "Unsaved text on this device" dialog; walk discards it.
 Codebase note: spacepress files endpoint wraps its answer in {data: ...}; abilities endpoint does not.
+
+### P3-33 — 742e8d8
+
+docs/manual-checks.md: "Phase 3" section (3,000 words + table + image + two footnotes survive reload; second editor via View as sees the read-only line), each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed to origin (742e8d8).
+Manual check: NOT VERIFIED (human)
