@@ -1,6 +1,7 @@
 // Entry point of the nebula-editor bundle (docs/SPEC.md section 4). Mounts on every element carrying
 // data-nebula-mount, dispatching on its kind: "library" mounts the title filter, "editor" the editor.
 import "./ui/editor.css";
+import "./ui/fonts.css";
 import type { Editor } from "@tiptap/core";
 import type { Caps, Head } from "../sp/lib/types";
 import { createEditor, loadBody } from "./editor/editor";
@@ -9,6 +10,7 @@ import { createSaver, saveAsCopy, type Saver } from "./editor/saver";
 import { documentToHtml, htmlFileName } from "./editor/toHtml";
 import { fromAsciiJson } from "./lib/ascii";
 import { clearDraft, getDraft } from "./platform/draftBuffer";
+import { fontsReady } from "./platform/fonts";
 import { getServer, type ServerError } from "./platform/server";
 import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
@@ -178,6 +180,18 @@ function syncDocType(frame: Frame, editor: Editor): void {
 // load and the blank sheet stays editable.
 function mountEditor(root: HTMLElement): Editor {
   const frame = buildFrame(root);
+  // No page paints before the document fonts are loaded (docs/SPEC.md 6.5 "Fonts").
+  frame.sheet.classList.add("nebula-fonts-pending");
+  const fonts = fontsReady().then(() => {
+    frame.sheet.classList.remove("nebula-fonts-pending");
+    root.dataset.nebulaFonts = "1";
+  });
+  // The document counts as loaded (data-nebula-loaded) only once its fonts are in too.
+  const loaded = (value: string) => {
+    void fonts.then(() => {
+      root.dataset.nebulaLoaded = value;
+    });
+  };
   const docId = readDocId(root);
   const editor = createEditor(frame.sheet, { editable: docId === null });
   const toolbar = buildToolbar(frame.toolbar, editor);
@@ -201,16 +215,16 @@ function mountEditor(root: HTMLElement): Editor {
       status("saved", head.rev);
       if (caps.edit !== true) {
         setEditing(editor, toolbar, false);
-        root.dataset.nebulaLoaded = "1";
+        loaded("1");
         return;
       }
       return startEditing(editor, toolbar, frame, docId, head, caps, status).then(() => {
-        root.dataset.nebulaLoaded = "1";
+        loaded("1");
       });
     })
     .catch(() => {
       showStatusLine(frame, "This document could not be loaded. Reload the page to try again.");
-      root.dataset.nebulaLoaded = "error";
+      loaded("error");
     });
   return editor;
 }

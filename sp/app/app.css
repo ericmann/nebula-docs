@@ -1,4 +1,27 @@
-/* Tokens and shells of docs/mock/README.md. Interface type is Geist (files arrive in P4-06; system fallback until then). */
+/* Tokens and shells of docs/mock/README.md. Interface type is Geist, served by the Space itself from /nebula/fonts/
+   (copied there by tools/build-client.mjs; rule 19: same origin, no absolute URL). */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-600-normal.woff2") format("woff2");
+}
+
 :root {
   --chrome: #ffffff;
   --desk: #eef0f2;

@@ -21,6 +21,8 @@ const common = {
   sourcemap: false,
   legalComments: "none",
   logLevel: "warning",
+  // client/ui/fonts.css refers to fonts/<file>.woff2 next to the stylesheet; the files are copied below.
+  external: ["fonts/*"],
 };
 
 await build({
@@ -28,6 +30,29 @@ await build({
   entryPoints: { "nebula-editor": join(root, "client", "main.ts") },
   outdir,
 });
+
+// The document fonts (docs/SPEC.md 6.5 "Fonts"): the latin .woff2 faces from the installed @fontsource packages,
+// copied to dist/client/fonts/ (served by the harness, and published under /nebula/fonts/ below).
+const FONT_FILES = [
+  ["@fontsource/source-serif-4", "source-serif-4-latin-400-normal.woff2"],
+  ["@fontsource/source-serif-4", "source-serif-4-latin-400-italic.woff2"],
+  ["@fontsource/source-serif-4", "source-serif-4-latin-600-normal.woff2"],
+  ["@fontsource/source-serif-4", "source-serif-4-latin-600-italic.woff2"],
+  ["@fontsource/geist", "geist-latin-400-normal.woff2"],
+  ["@fontsource/geist", "geist-latin-500-normal.woff2"],
+  ["@fontsource/geist", "geist-latin-600-normal.woff2"],
+  ["@fontsource/geist-mono", "geist-mono-latin-400-normal.woff2"],
+];
+const fontDir = join(outdir, "fonts");
+mkdirSync(fontDir, { recursive: true });
+for (const [pkg, file] of FONT_FILES) {
+  const src = join(root, "node_modules", pkg, "files", file);
+  if (!existsSync(src)) {
+    console.error(`build-client: missing font ${pkg}/files/${file}`);
+    process.exit(1);
+  }
+  copyFileSync(src, join(fontDir, file));
+}
 
 await build({
   ...common,
