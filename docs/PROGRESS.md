@@ -169,7 +169,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-11 Demo loader: folders, documents, access
 - [x] P8-12 Demo loader: threads, versions, stars and notifications
 - [x] P8-13 Demo plan page-count test
-- [ ] P8-14 Tune lock.heartbeatMs and lock.ttlMs
+- [x] P8-14 Tune lock.heartbeatMs and lock.ttlMs
 - [ ] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
 - [ ] P8-16 Tune limits.commentMax and limits.quoteMax
 - [ ] P8-17 Repository README
@@ -1334,3 +1334,9 @@ compiler-mem 263 MB. Not run live yet (P9-05).
 
 tests/editor/demo-plan.spec.ts (4): 9 pages; outline headings 1,1,1,2,2,2,2,4,6,7; page-1 footnote via .nebula-page-overlay > .nebula-page-notes (top / pitch); header on page 2 not page 1 ("Tidewater Supply Co. · Draft" from front matter).
 Plan was 8 pages; added appendix "### Measurements to keep" (3 paras + table) -> 9 pages; regenerated bodies.json + demoContent.ts. Pagination rules untouched. test:editor 320 green.
+
+### P8-14 — 2441013
+
+Measurement: lock.heartbeatMs before 30000 -> measured idle 2 write calls/min vs rate.write 30/min; worst-case typing (bursts with idleMs quiet) 10 saves/min vs rate.save 30/min + 2 writes/min; reader editable within 30 s after a normal leave -> after 30000 (kept). lock.ttlMs before 120000 -> measured 3 missed heartbeats tolerated; killed tab holds <=120 s, reader gets it <=150 s -> after 120000 (kept). Recorded in docs/tuning.md; config comments "tuned P8-14: kept".
+Note: continuous typing never saves (saver waits idleMs of quiet); worst case is bursts.
+Tests: tests/editor/lock-budget.spec.ts (3). test:editor 323 green.
