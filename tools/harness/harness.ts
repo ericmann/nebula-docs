@@ -1,6 +1,7 @@
 // The local harness (docs/SPEC.md section 4): the same client code on a static page, with the in-memory server.
 import type { Editor } from "@tiptap/core";
 import { mount } from "../../client/main";
+import { exportHtml } from "../../client/convert/exportHtml";
 import { getServer, setServer } from "../../client/platform/server";
 import type { DocSetup } from "../../sp/lib/types";
 import a4 from "../../docs/fixtures/fidelity/a4-750.json";
@@ -35,6 +36,7 @@ declare global {
       loadFixture: (name: string) => Promise<void>;
       setViewer: MemoryServer["setViewer"];
       seedThreads: MemoryServer["seedThreads"];
+      exportHtml: () => ReturnType<typeof exportHtml>;
     };
   }
 }
@@ -79,6 +81,12 @@ window.nebulaHarness = {
   loadFixture,
   setViewer: server.setViewer,
   seedThreads: server.seedThreads,
+  // The Word export's HTML for the mounted editor (tests/editor/export-html.spec.ts).
+  exportHtml: () => {
+    const editor = window.nebulaHarness?.editor;
+    if (!editor) return Promise.reject(new Error("the editor is not mounted"));
+    return exportHtml(editor);
+  },
 };
 
 function start(): void {
