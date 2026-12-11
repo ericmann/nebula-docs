@@ -1,0 +1,423 @@
+[
+  {
+    "id": "c1-question",
+    "chapter": 1,
+    "text": "What do you need from a word processor? A page that behaves like paper, the people you trust, and a safe place to keep it.",
+    "shots": []
+  },
+  {
+    "id": "c1-today",
+    "chapter": 1,
+    "text": "You probably write in Word or Google Docs today, and you send the file around whenever it needs a review.",
+    "shots": []
+  },
+  {
+    "id": "c1-name",
+    "chapter": 1,
+    "text": "This is Nebula Docs: a paged word processor that runs in your browser, inside a Space that you own.",
+    "shots": []
+  },
+  {
+    "id": "c2-new",
+    "chapter": 2,
+    "text": "Say you are Maya, and the quarter's operating plan is yours to write. A new document opens on a real page.",
+    "shots": [
+      "ch2-new-doc"
+    ]
+  },
+  {
+    "id": "c2-ruler",
+    "chapter": 2,
+    "text": "The ruler shows the margins, and the grey desk around the sheet marks the edge of the paper.",
+    "shots": [
+      "ch2-ruler"
+    ]
+  },
+  {
+    "id": "c2-type",
+    "chapter": 2,
+    "text": "You type a title, a heading and a first paragraph, and the text sets on the page exactly where it will print.",
+    "shots": [
+      "ch2-type-title",
+      "ch2-type-heading",
+      "ch2-type-paragraph"
+    ]
+  },
+  {
+    "id": "c2-styles",
+    "chapter": 2,
+    "text": "Styles come from the menu, from Title down to Code, so every heading in the plan looks the same.",
+    "shots": [
+      "ch2-style-menu"
+    ]
+  },
+  {
+    "id": "c2-list-table",
+    "chapter": 2,
+    "text": "A bulleted list holds the goals, then a table holds the budget, each one typed straight onto the page.",
+    "shots": [
+      "ch2-list",
+      "ch2-table"
+    ]
+  },
+  {
+    "id": "c2-more",
+    "chapter": 2,
+    "text": "Check lists, links, images and page breaks are here too, and each prints in the place you see it on screen.",
+    "shots": [
+      "ch2-insert-menu"
+    ]
+  },
+  {
+    "id": "c2-zoom",
+    "chapter": 2,
+    "text": "Zoom out to two pages side by side, then back again. The text never reflows, and not a single line moves.",
+    "shots": [
+      "ch2-zoom-two",
+      "ch2-zoom-back"
+    ]
+  },
+  {
+    "id": "c3-plan",
+    "chapter": 3,
+    "text": "A few days later the plan runs to nine pages. The outline lists every heading with the page it starts on.",
+    "shots": [
+      "ch3-plan",
+      "ch3-outline"
+    ]
+  },
+  {
+    "id": "c3-jump",
+    "chapter": 3,
+    "text": "Click a heading in the outline and you land on page four, at the top of that section.",
+    "shots": [
+      "ch3-page4"
+    ]
+  },
+  {
+    "id": "c3-footnote",
+    "chapter": 3,
+    "text": "Footnotes sit at the foot of their own page, and the running header and the page numbers repeat on every sheet.",
+    "shots": [
+      "ch3-footnote",
+      "ch3-header"
+    ]
+  },
+  {
+    "id": "c3-count-find",
+    "chapter": 3,
+    "text": "The word count stays in view, and find and replace steps through every match in the plan, one at a time.",
+    "shots": [
+      "ch3-wordcount",
+      "ch3-find"
+    ]
+  },
+  {
+    "id": "c3-replace",
+    "chapter": 3,
+    "text": "Replace a phrase everywhere at once, and the outline and the page numbers follow the new text.",
+    "shots": [
+      "ch3-replace"
+    ]
+  },
+  {
+    "id": "c4-saved",
+    "chapter": 4,
+    "text": "Your work saves as you type. The status line reads saved, with a version number that ticks over as you go.",
+    "shots": [
+      "ch4-saved-a",
+      "ch4-saved-b"
+    ]
+  },
+  {
+    "id": "c4-editing",
+    "chapter": 4,
+    "text": "One person edits at a time. Anyone else who opens the plan sees who is editing, and reads along.",
+    "shots": [
+      "ch4-editing-line"
+    ]
+  },
+  {
+    "id": "c4-recovered",
+    "chapter": 4,
+    "text": "If your connection drops before a save, the draft stays in your browser, and Home offers it back to you.",
+    "shots": [
+      "ch4-recovered"
+    ]
+  },
+  {
+    "id": "c4-history",
+    "chapter": 4,
+    "text": "Version history keeps automatic versions and named ones, like the version you marked Sent to leadership.",
+    "shots": [
+      "ch4-history"
+    ]
+  },
+  {
+    "id": "c4-preview",
+    "chapter": 4,
+    "text": "You can open any version read-only to compare it, or make a copy of it as a new document.",
+    "shots": [
+      "ch4-preview"
+    ]
+  },
+  {
+    "id": "c4-restore",
+    "chapter": 4,
+    "text": "Restoring an older version first saves the current text as a version of its own, so nothing is lost.",
+    "shots": [
+      "ch4-restore"
+    ]
+  },
+  {
+    "id": "c5-share",
+    "chapter": 5,
+    "text": "Now the plan needs readers. The share page lists exactly who can open it, and with which role.",
+    "shots": [
+      "ch5-share"
+    ]
+  },
+  {
+    "id": "c5-org",
+    "chapter": 5,
+    "text": "Everyone at the company can view it, because you set the organization's access level to viewer.",
+    "shots": [
+      "ch5-org"
+    ]
+  },
+  {
+    "id": "c5-aiko",
+    "chapter": 5,
+    "text": "You add Aiko as a commenter, so she can discuss the text with you without changing a word of it.",
+    "shots": [
+      "ch5-aiko-add",
+      "ch5-aiko-added"
+    ]
+  },
+  {
+    "id": "c5-priya",
+    "chapter": 5,
+    "text": "Priya is a guest. Guests never receive the company-wide access, so Priya sees this one document and nothing else.",
+    "shots": [
+      "ch5-priya"
+    ]
+  },
+  {
+    "id": "c5-renee",
+    "chapter": 5,
+    "text": "Renee's access comes from the folder the plan lives in, and the share page tells you so.",
+    "shots": [
+      "ch5-renee"
+    ]
+  },
+  {
+    "id": "c6-dev",
+    "chapter": 6,
+    "text": "Review happens with signed-in people. Dev selects a phrase in the budget section and leaves a comment on it.",
+    "shots": [
+      "ch6-dev-select",
+      "ch6-dev-comment"
+    ]
+  },
+  {
+    "id": "c6-role",
+    "chapter": 6,
+    "text": "Dev holds the commenter role, so he can discuss any passage of the plan, but he cannot edit the text.",
+    "shots": [
+      "ch6-dev-comment"
+    ]
+  },
+  {
+    "id": "c6-card",
+    "chapter": 6,
+    "text": "Back as Maya, you see Dev's card beside the text it refers to, with his phrase highlighted on the page.",
+    "shots": [
+      "ch6-maya-card"
+    ]
+  },
+  {
+    "id": "c6-reply",
+    "chapter": 6,
+    "text": "You reply in the thread, then rewrite the sentence. The highlight follows the words while you edit them.",
+    "shots": [
+      "ch6-reply",
+      "ch6-rewrite"
+    ]
+  },
+  {
+    "id": "c6-detached",
+    "chapter": 6,
+    "text": "When a comment's words are deleted altogether, it stays attached to its paragraph and is marked detached, so it is never lost.",
+    "shots": [
+      "ch6-detached"
+    ]
+  },
+  {
+    "id": "c6-resolve",
+    "chapter": 6,
+    "text": "Once the point is settled, you resolve the thread, and it moves out of the way with the other resolved comments.",
+    "shots": [
+      "ch6-resolve"
+    ]
+  },
+  {
+    "id": "c6-notify",
+    "chapter": 6,
+    "text": "Replies and new comments arrive in the notification list inside the app. Nothing is sent by email.",
+    "shots": [
+      "ch6-notifications"
+    ]
+  },
+  {
+    "id": "c6-no-tracking",
+    "chapter": 6,
+    "text": "There are no tracked changes here. One person edits at a time, and everyone else reads and comments.",
+    "shots": [
+      "ch6-notifications"
+    ]
+  },
+  {
+    "id": "c7-import",
+    "chapter": 7,
+    "text": "Plans often begin in Word. You import a .docx file, and the conversion runs right here in your browser.",
+    "say": "Plans often begin in Word. You import a dot doc x file, and the conversion runs right here in your browser.",
+    "shots": [
+      "ch7-import"
+    ]
+  },
+  {
+    "id": "c7-imported",
+    "chapter": 7,
+    "text": "Its headings, its table and its footnotes arrive intact, in a document you can edit straight away.",
+    "shots": [
+      "ch7-imported"
+    ]
+  },
+  {
+    "id": "c7-setup",
+    "chapter": 7,
+    "text": "Page setup sets the paper and the margins. Widen a margin, and the pages repaginate in front of you.",
+    "shots": [
+      "ch7-setup",
+      "ch7-repaginated"
+    ]
+  },
+  {
+    "id": "c7-print",
+    "chapter": 7,
+    "text": "Printing uses the editor's own pages. Here the PDF page sits beside the editor page, line for line.",
+    "shots": [
+      "ch7-pdf"
+    ]
+  },
+  {
+    "id": "c7-download",
+    "chapter": 7,
+    "text": "When someone still needs Word, you download a .docx file, with the paper size and the margins carried over.",
+    "say": "When someone still needs Word, you download a dot doc x file, with the paper size and the margins carried over.",
+    "shots": [
+      "ch7-download"
+    ]
+  },
+  {
+    "id": "c7-roundtrip",
+    "chapter": 7,
+    "text": "That file opens in Word with its headings, lists, tables and footnotes where you left them.",
+    "shots": [
+      "ch7-download"
+    ]
+  },
+  {
+    "id": "c8-people",
+    "chapter": 8,
+    "text": "Every Space has one owner. On the admin page, the owner sees every person and the role each one holds.",
+    "shots": [
+      "ch8-people"
+    ]
+  },
+  {
+    "id": "c8-wren",
+    "chapter": 8,
+    "text": "Wren has asked to join as a guest. Nobody gets in until the owner approves the request.",
+    "shots": [
+      "ch8-wren-pending",
+      "ch8-wren-approved"
+    ]
+  },
+  {
+    "id": "c8-transfer",
+    "chapter": 8,
+    "text": "When someone leaves, the owner hands their documents to a colleague, without opening or reading them.",
+    "shots": [
+      "ch8-transfer"
+    ]
+  },
+  {
+    "id": "c8-audit",
+    "chapter": 8,
+    "text": "Each of these actions is written to the audit log, with who did it, to what, and when.",
+    "shots": [
+      "ch8-audit"
+    ]
+  },
+  {
+    "id": "c9-space",
+    "chapter": 9,
+    "text": "Underneath, there is one Space: sign-in, a database and a daily job. There is nothing else to run.",
+    "shots": []
+  },
+  {
+    "id": "c9-door",
+    "chapter": 9,
+    "text": "Every table denies direct access. All reads and writes pass through one door, which checks your role first.",
+    "shots": []
+  },
+  {
+    "id": "c9-browser",
+    "chapter": 9,
+    "text": "Conversion to and from Word happens in your browser, so your documents never visit a conversion service.",
+    "shots": []
+  },
+  {
+    "id": "c9-nothing-else",
+    "chapter": 9,
+    "text": "That diagram is the whole system: there is no other server, no email service and no public interface.",
+    "shots": []
+  },
+  {
+    "id": "c9-built",
+    "chapter": 9,
+    "text": "Nebula Docs was built from a written specification by an unattended Kūkulu flight, task by task.",
+    "say": "Nebula Docs was built from a written specification by an unattended koo-KOO-loo flight, task by task.",
+    "shots": []
+  },
+  {
+    "id": "c9-facts",
+    "chapter": 9,
+    "text": "The flight finished {fact:tasksDone} of {fact:tasksTotal} planned tasks, with {fact:testsPassing} tests passing at the end.",
+    "fallback": "Every task the flight finished was checked by the same tests and constraints, which still run on every change.",
+    "shots": []
+  },
+  {
+    "id": "c10-last",
+    "chapter": 10,
+    "text": "Back on the first page, you type the plan's last line, and it is ready to share and to print.",
+    "shots": [
+      "ch2-last-line"
+    ]
+  },
+  {
+    "id": "c10-recap",
+    "chapter": 10,
+    "text": "You write on real pages, review with signed-in people, and print exactly what you see on screen.",
+    "shots": [
+      "ch2-last-line"
+    ]
+  },
+  {
+    "id": "c10-close",
+    "chapter": 10,
+    "text": "This is Nebula Docs: your documents, and everything around them, in a place that you own.",
+    "shots": []
+  }
+]

@@ -5,6 +5,8 @@
 //   2. Every tween (.to / .from / .fromTo) states its ease.
 //   3. No tween on position or scale is shorter than 0.3 s.
 //   4. Nothing under video/ imports from sp/, client/ or tests/, except sp/lib/config.ts.
+//   5. script.json: schema, character budget, banned words, 12 to 30 words a scene, every chapter 1 to 10 present,
+//      a length at a normal speaking rate inside length.minSeconds..maxSeconds, no typed number in chapter 9.
 // Usage: node video/tools/lint.mjs [dir]   (dir defaults to video/; a fixture directory in tests)
 // Exits 1 and prints one line per finding: <file>:<line>: <rule>: <text>.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -143,12 +145,116 @@ export function lintText(rel, text) {
   return findings;
 }
 
+// ---- The script (SPEC 6.9 "Script"; P10-03) ----
+
+/** Words a TTS voice reads in a second at a normal rate (150 words a minute), and the pause between scenes. */
+export const WORDS_PER_SECOND = 2.5;
+export const SCENE_GAP_SECONDS = 0.5;
+const SCENE_KEYS = new Set(["id", "chapter", "text", "say", "fallback", "shots"]);
+const FACT = /\{fact:[A-Za-z]+\}/g;
+const BANNED = [
+  [/\brevolution(?:ary|ize|ise)\b/i, "revolutionary"],
+  [/\bunlock/i, "unlock"],
+  [/\bseamless/i, "seamless"],
+  [/\bsupercharge/i, "supercharge"],
+  [/\bgame[- ]?changer/i, "game-changer"],
+  [/\beffortless/i, "effortless"],
+  [/\bin seconds\b/i, "in seconds"],
+  [/\b(?:best|fastest|easiest|simplest|greatest|ultimate|world-class|most powerful|unmatched|unbeatable)\b/i, "superlative"],
+  [/\breplace(?:s|ment for)? (?:Microsoft )?Word\b/i, "replaces Word"],
+  [/\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/, "a date"],
+  [/\b(?:19|20)\d\d\b/, "a year"],
+  [/\$\s?\d|\bprice|\bpricing\b|\bper month\b|\bfree of charge\b/i, "a price"],
+  [/\bcustomers?\b/i, "a customer"],
+];
+
+export function wordsOf(text) {
+  return text.replace(FACT, "N").split(/\s+/).filter(Boolean).length;
+}
+
+/** Findings for a parsed script against the film config; `name` labels each line. */
+export function lintScriptData(scenes, config, name = "script.json") {
+  const out = [];
+  const bad = (msg) => out.push(`${name}: script: ${msg}`);
+  if (!Array.isArray(scenes)) {
+    bad("the script is an ordered list of scenes");
+    return out;
+  }
+  const ids = new Set();
+  let lastChapter = 0;
+  let chars = 0;
+  let words = 0;
+  const chapters = new Set();
+  scenes.forEach((sc, i) => {
+    const at = `scene ${i + 1}${sc && sc.id ? ` (${sc.id})` : ""}`;
+    if (!sc || typeof sc !== "object") return bad(`${at}: not an object`);
+    for (const k of Object.keys(sc)) if (!SCENE_KEYS.has(k)) bad(`${at}: unknown key ${k}`);
+    if (typeof sc.id !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(sc.id)) bad(`${at}: id must be lower-case words joined by "-"`);
+    else if (ids.has(sc.id)) bad(`${at}: duplicate id`);
+    else ids.add(sc.id);
+    if (!Number.isInteger(sc.chapter) || sc.chapter < 1 || sc.chapter > 10) bad(`${at}: chapter must be 1 to 10`);
+    else {
+      if (sc.chapter < lastChapter) bad(`${at}: chapter ${sc.chapter} comes after chapter ${lastChapter}`);
+      lastChapter = Math.max(lastChapter, sc.chapter);
+      chapters.add(sc.chapter);
+    }
+    if (typeof sc.text !== "string" || sc.text.trim() === "") return bad(`${at}: text is required`);
+    if (sc.say !== undefined && (typeof sc.say !== "string" || sc.say.trim() === "")) bad(`${at}: say must be text when present`);
+    if (sc.fallback !== undefined && typeof sc.fallback !== "string") bad(`${at}: fallback must be text when present`);
+    if (!Array.isArray(sc.shots) || sc.shots.some((x) => typeof x !== "string" || x === "")) bad(`${at}: shots must be a list of shot ids`);
+    const spoken = sc.say ?? sc.text;
+    const variants = [sc.text, spoken, ...(sc.fallback ? [sc.fallback] : [])];
+    for (const v of variants) {
+      const n = wordsOf(v);
+      if (n < 12 || n > 30) bad(`${at}: ${n} words; a scene has 12 to 30`);
+      for (const [re, label] of BANNED) if (re.test(v)) bad(`${at}: banned (${label}): ${v}`);
+      if (/tracked changes/i.test(v) && !/\b(?:no|not|never)\b/i.test(v)) bad(`${at}: tracked changes are mentioned only to say they are not here`);
+      if (sc.chapter > 1 && v.includes("?")) bad(`${at}: no questions after chapter 1`);
+    }
+    const facts = sc.text.match(FACT) ?? [];
+    if (facts.length > 0 && !sc.fallback) bad(`${at}: a scene with {fact:...} needs a fallback without numbers`);
+    if (sc.fallback && FACT.test(sc.fallback)) bad(`${at}: the fallback may not use {fact:...}`);
+    FACT.lastIndex = 0;
+    if (sc.chapter === 9) {
+      for (const v of [sc.text, sc.fallback ?? ""]) {
+        if (/\d/.test(v.replace(FACT, ""))) bad(`${at}: chapter 9 never types a number; use a {fact:...} token`);
+      }
+    }
+    chars += Math.max(...variants.map((v) => v.length));
+    words += wordsOf(spoken);
+  });
+  for (let c = 1; c <= 10; c++) if (!chapters.has(c)) bad(`chapter ${c} has no scene`);
+  const max = config?.narration?.maxScriptChars;
+  if (typeof max !== "number") bad("film.config.json has no narration.maxScriptChars");
+  else if (chars > max) bad(`${chars} characters, over narration.maxScriptChars ${max}`);
+  const seconds = words / WORDS_PER_SECOND + SCENE_GAP_SECONDS * scenes.length;
+  const lo = config?.length?.minSeconds;
+  const hi = config?.length?.maxSeconds;
+  if (typeof lo !== "number" || typeof hi !== "number") bad("film.config.json has no length.minSeconds/maxSeconds");
+  else if (seconds < lo || seconds > hi) bad(`about ${seconds.toFixed(0)} s at a normal rate, outside ${lo} to ${hi} s`);
+  return out;
+}
+
+export function lintScript(videoDir) {
+  const path = join(videoDir, "script.json");
+  if (!existsSync(path)) return [];
+  let scenes;
+  try {
+    scenes = JSON.parse(readFileSync(path, "utf8"));
+  } catch (err) {
+    return [`script.json: script: not valid JSON: ${err.message}`];
+  }
+  const config = JSON.parse(readFileSync(join(videoDir, "film.config.json"), "utf8"));
+  return lintScriptData(scenes, config);
+}
+
 export function lintDir(dir) {
   const root = resolve(dir);
   const findings = [];
   for (const file of walk(root)) {
     findings.push(...lintText(relative(root, file), readFileSync(file, "utf8")));
   }
+  if (existsSync(join(root, "film.config.json"))) findings.push(...lintScript(root));
   return findings;
 }
 
@@ -186,6 +292,30 @@ export function selfTest() {
     const f = lintText(rel, line);
     if (f.length > 0) errors.push(`false finding: ${f.join("; ")}`);
   }
+  // The script checks: a valid short script, then one fault at a time.
+  const cfg = { narration: { maxScriptChars: 100000 }, length: { minSeconds: 0, maxSeconds: 100000 } };
+  const line = "You type a title, a heading and a first paragraph, and the text sets on the page as it prints.";
+  const valid = Array.from({ length: 10 }, (_, i) => ({ id: `c${i + 1}-a`, chapter: i + 1, text: line, shots: [] }));
+  if (lintScriptData(valid, cfg).length > 0) errors.push(`false script finding: ${lintScriptData(valid, cfg).join("; ")}`);
+  const faults = [
+    ["chapter 10 has no scene", (s) => s.slice(0, 9)],
+    ["words", (s) => (s[2].text = "Too short to be a scene.", s)],
+    ["banned (seamless)", (s) => (s[3].text = "A seamless way to " + line, s)],
+    ["banned (superlative)", (s) => (s[3].text = "The best way: " + line, s)],
+    ["no questions after chapter 1", (s) => (s[4].text = line.replace(/\.$/, "?"), s)],
+    ["tracked changes", (s) => (s[5].text = "Tracked changes show every edit you make, and " + line, s)],
+    ["never types a number", (s) => (s[8].text = "It finished 180 tasks. " + line, s)],
+    ["needs a fallback", (s) => (s[8].text = "It finished {fact:tasksDone} tasks. " + line, s)],
+    ["unknown key", (s) => ((s[0].voice = "other"), s)],
+    ["duplicate id", (s) => ((s[1].id = s[0].id), s)],
+    ["over narration.maxScriptChars", (s) => s, { narration: { maxScriptChars: 50 }, length: cfg.length }],
+    ["outside", (s) => s, { narration: cfg.narration, length: { minSeconds: 360, maxSeconds: 480 } }],
+  ];
+  for (const [want, mutate, c] of faults) {
+    const scenes = mutate(structuredClone(valid));
+    const f = lintScriptData(scenes, c ?? cfg);
+    if (!f.some((x) => x.includes(want))) errors.push(`script check missed "${want}"`);
+  }
   return errors;
 }
 
@@ -202,6 +332,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const findings = lintDir(dir);
   for (const f of findings) console.log(f);
+  const scriptPath = join(dir, "script.json");
+  if (existsSync(scriptPath)) {
+    const scenes = JSON.parse(readFileSync(scriptPath, "utf8"));
+    if (Array.isArray(scenes)) {
+      const words = scenes.reduce((n, sc) => n + wordsOf(sc.say ?? sc.text ?? ""), 0);
+      const secs = words / WORDS_PER_SECOND + SCENE_GAP_SECONDS * scenes.length;
+      console.log(`video lint: script ${scenes.length} scenes, ${words} words, about ${secs.toFixed(0)} s`);
+    }
+  }
   console.log(`video lint: ${findings.length === 0 ? "ok" : `${findings.length} finding(s)`}`);
   process.exit(findings.length === 0 ? 0 : 1);
 }
