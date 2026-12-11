@@ -20,10 +20,11 @@ function sum(values: number[]): number {
   return total;
 }
 
-function heightOf(block: Measured): number {
-  if (block.kind === "break") return 0;
-  if (block.kind === "table") return sum(block.rowHeights);
-  return sum(block.lineHeights);
+// The units a block is measured in: rows for a table, lines for anything else, none for a break.
+function unitsOf(block: Measured): number[] {
+  if (block.kind === "break") return [];
+  if (block.kind === "table") return block.rowHeights;
+  return block.lineHeights;
 }
 
 function wholeBlock(blockId: string): PageBreak {
@@ -33,23 +34,9 @@ function wholeBlock(blockId: string): PageBreak {
 // Widow and orphan control: a split leaves at least this many lines on each side (SPEC 6.1; a rule, not a tunable).
 const MIN_LINES = 2;
 
-function sumFrom(values: number[], from: number): number {
-  let total = 0;
-  for (let i = from; i < values.length; i++) total += values[i] ?? 0;
-  return total;
-}
-
-// How many entries from `from` fit, one after another, in `room`.
-function countFit(values: number[], from: number, room: number): number {
-  let total = 0;
-  let count = 0;
-  for (let i = from; i < values.length; i++) {
-    total += values[i] ?? 0;
-    if (total > room) break;
-    count += 1;
-  }
-  return count;
-}
+// The cost of a run of units on one page: their heights, the footnotes referenced on them, and the separator rule
+// the first time the page gains a footnote. `notes` says whether the page holds a footnote after the run.
+type Span = { height: number; notes: boolean };
 
 // Returns the breaks in document order (the order of `blocks`). Rules (SPEC 6.1):
 // - A `break` block ends its page: the break is recorded before the block that follows it, so a trailing break
@@ -63,19 +50,66 @@ function countFit(values: number[], from: number, room: number): number {
 //   image gets a page of its own and the content after it starts the next page.
 // - A keepWithNext block (a heading) never ends a page: when the block after it moves to a new page, the run of
 //   keepWithNext blocks just before it moves too, unless that run already starts the page.
-// footnoteHeights is accepted for the footnote rule (P4-05) and not used yet.
+// - Footnotes: footnoteHeights["<blockId>:<line or row>"] is the height of the footnotes referenced on that unit,
+//   reserved at the foot of the page that holds it, and footnoteHeights["rule"] is the separator, reserved once on
+//   a page with any footnote. A unit and its footnotes always share a page. Only these named keys are read.
 export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeights: Record<string, number>): PageBreak[] {
-  void footnoteHeights;
+  const lookup = (key: string): number => {
+    if (!Object.prototype.hasOwnProperty.call(footnoteHeights, key)) return 0;
+    const v = footnoteHeights[key];
+    return typeof v === "number" && v > 0 ? v : 0;
+  };
+  const rule = lookup("rule");
+
   const breaks: PageBreak[] = [];
   // For each block that started on the current page: the height used before it. Cleared on every new page.
   let startedHere = new Map<number, number>();
   let used = 0;
+  let notes = false;
   let pendingBreak = false;
 
   const newPage = (b: PageBreak) => {
     breaks.push(b);
     used = 0;
+    notes = false;
     startedHere = new Map<number, number>();
+  };
+
+  const span = (block: Measured, from: number, to: number, hasNotes: boolean): Span => {
+    const units = unitsOf(block);
+    let height = 0;
+    let withNotes = hasNotes;
+    for (let k = from; k < to && k < units.length; k++) {
+      height += units[k] ?? 0;
+      const note = lookup(`${block.blockId}:${k}`);
+      if (note > 0) {
+        height += note;
+        if (!withNotes) height += rule;
+        withNotes = true;
+      }
+    }
+    return { height, notes: withNotes };
+  };
+
+  // How many units from `from` fit, one after another, in `room`, with their footnotes.
+  const countFit = (block: Measured, from: number, room: number, hasNotes: boolean): number => {
+    const units = unitsOf(block);
+    let count = 0;
+    let height = 0;
+    let withNotes = hasNotes;
+    for (let k = from; k < units.length; k++) {
+      const one = span(block, k, k + 1, withNotes);
+      if (height + one.height > room) break;
+      height += one.height;
+      withNotes = one.notes;
+      count += 1;
+    }
+    return count;
+  };
+
+  const take = (s: Span) => {
+    used += s.height;
+    notes = s.notes;
   };
 
   // The first index of the run of keepWithNext blocks that ends just before `i` and started on this page, or `i`.
@@ -87,6 +121,71 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
       j -= 1;
     }
     return j;
+  };
+
+  // Places a text block that starts on the current page, splitting it as often as needed. `firstCount` is how many
+  // of its lines stay on the current page (at least 1; at least MIN_LINES unless the page was empty).
+  const placeSplitting = (block: Measured, firstCount: number): void => {
+    const n = block.lineHeights.length;
+    let from = 0;
+    let count = firstCount;
+    for (;;) {
+      if (count < 1) count = 1;
+      if (from + count >= n) {
+        take(span(block, from, n, notes));
+        return;
+      }
+      newPage({ beforeBlockId: block.blockId, beforeLine: from + count, beforeRow: 0 });
+      from += count;
+      const rest = span(block, from, n, false);
+      if (rest.height <= textHeightPx) {
+        take(rest);
+        return;
+      }
+      // Still taller than a page: keep MIN_LINES on each side when possible, else split at the page height.
+      const fit = countFit(block, from, textHeightPx, false);
+      const kept = Math.min(fit, n - from - MIN_LINES);
+      count = kept >= MIN_LINES ? kept : fit;
+    }
+  };
+
+  const headerCount = (block: Measured): number => (block.headerRows < block.rowHeights.length ? block.headerRows : 0);
+
+  // A table may start on this page when its header rows and first body row fit (a table never breaks between
+  // them), or when the page is empty (then they are placed even if they overflow).
+  const tableCanStart = (block: Measured, room: number, emptyPage: boolean): boolean => {
+    const header = headerCount(block);
+    if (block.rowHeights.length - header < 1) return emptyPage;
+    if (emptyPage) return true;
+    return countFit(block, 0, room, notes) >= header + 1;
+  };
+
+  // Places a table that starts on the current page, splitting it between body rows as often as needed. After each
+  // break the header rows repeat, so their height is charged to the new page (their footnotes are not repeated).
+  // A row taller than what a page holds under the header gets that page to itself; the next row starts the next.
+  const placeTable = (block: Measured, room: number): void => {
+    const rows = block.rowHeights;
+    const header = headerCount(block);
+    const headerHeight = sum(rows.slice(0, header));
+    let from = 0;
+    const fit = countFit(block, 0, room, notes);
+    let count = fit > header ? fit : header + 1;
+    for (;;) {
+      if (from + count >= rows.length) {
+        take(span(block, from, rows.length, notes));
+        return;
+      }
+      newPage({ beforeBlockId: block.blockId, beforeLine: 0, beforeRow: from + count });
+      from += count;
+      used = headerHeight;
+      const rest = span(block, from, rows.length, false);
+      if (used + rest.height <= textHeightPx) {
+        take(rest);
+        return;
+      }
+      const more = countFit(block, from, textHeightPx - headerHeight, false);
+      count = more > 0 ? more : 1;
+    }
   };
 
   let i = 0;
@@ -104,17 +203,17 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
     }
     startedHere.set(i, used);
     const room = textHeightPx - used;
-    const height = heightOf(block);
-    if (height <= room) {
-      used += height;
+    const n = unitsOf(block).length;
+    const whole = span(block, 0, n, notes);
+    if (whole.height <= room) {
+      take(whole);
       i += 1;
       continue;
     }
     // It does not fit what is left of the page.
     if (block.kind === "text") {
-      const lines = block.lineHeights;
-      const fit = countFit(lines, 0, room);
-      const onThisPage = Math.min(fit, lines.length - MIN_LINES);
+      const fit = countFit(block, 0, room, notes);
+      const onThisPage = Math.min(fit, n - MIN_LINES);
       if (onThisPage >= MIN_LINES) {
         placeSplitting(block, onThisPage);
         i += 1;
@@ -133,7 +232,7 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
     } else if (used === 0) {
       // An image (or anything unsplittable) taller than the page gets the page to itself; the content after it
       // starts the next page, because nothing fits after a full page.
-      used += height;
+      take(whole);
       i += 1;
       continue;
     }
@@ -147,69 +246,6 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
     i = target;
   }
   return breaks;
-
-  // A table may start on this page when its header rows and first body row fit (a table never breaks between
-  // them), or when the page is empty (then they are placed even if they overflow).
-  function tableCanStart(block: Measured, room: number, emptyPage: boolean): boolean {
-    const rows = block.rowHeights;
-    const header = block.headerRows < rows.length ? block.headerRows : 0;
-    if (rows.length - header < 1) return emptyPage;
-    if (emptyPage) return true;
-    return countFit(rows, 0, room) >= header + 1;
-  }
-
-  // Places a table that starts on the current page, splitting it between body rows as often as needed. After each
-  // break the header rows repeat, so their height is charged to the new page. A row taller than what a page holds
-  // under the header gets that page to itself, and the next row starts the next page.
-  function placeTable(block: Measured, room: number): void {
-    const rows = block.rowHeights;
-    const header = block.headerRows < rows.length ? block.headerRows : 0;
-    const headerHeight = sum(rows.slice(0, header));
-    let from = 0;
-    let fit = countFit(rows, 0, room);
-    let count = fit > header ? fit : header + 1;
-    for (;;) {
-      if (from + count >= rows.length) {
-        used += sumFrom(rows, from);
-        return;
-      }
-      newPage({ beforeBlockId: block.blockId, beforeLine: 0, beforeRow: from + count });
-      from += count;
-      used = headerHeight;
-      const rest = sumFrom(rows, from);
-      if (used + rest <= textHeightPx) {
-        used += rest;
-        return;
-      }
-      fit = countFit(rows, from, textHeightPx - headerHeight);
-      count = fit > 0 ? fit : 1;
-    }
-  }
-
-  // Places a text block that starts on the current page, splitting it as often as needed. `firstCount` is how many
-  // of its lines stay on the current page (at least 1; at least MIN_LINES unless the page was empty).
-  function placeSplitting(block: Measured, firstCount: number): void {
-    const lines = block.lineHeights;
-    let from = 0;
-    let count = firstCount;
-    for (;;) {
-      if (count < 1) count = 1;
-      if (from + count >= lines.length) {
-        used += sumFrom(lines, from);
-        return;
-      }
-      newPage({ beforeBlockId: block.blockId, beforeLine: from + count, beforeRow: 0 });
-      from += count;
-      if (sumFrom(lines, from) <= textHeightPx) {
-        used = sumFrom(lines, from);
-        return;
-      }
-      // Still taller than a page: keep MIN_LINES on each side when possible, else split at the page height.
-      const fit = countFit(lines, from, textHeightPx);
-      const kept = Math.min(fit, lines.length - from - MIN_LINES);
-      count = kept >= MIN_LINES ? kept : fit;
-    }
-  }
 }
 
 function positionIn(b: PageBreak): number {

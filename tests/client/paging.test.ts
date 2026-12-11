@@ -58,7 +58,7 @@ describe("paginate", () => {
     });
   }
 
-  it("ignores footnote heights for now and is deterministic", () => {
+  it("a footnote key that names no block line is ignored", () => {
     const blocks = [text("a", [40, 40]), text("b", [40]), text("c", [40, 40])];
     const first = paginate(blocks, 100, { n1: 50 });
     expect(first).toEqual([before("b"), before("c")]);
@@ -212,6 +212,71 @@ describe("paginate tables, images and oversized blocks", () => {
       expect(paginate(c.blocks, c.height, {})).toEqual(c.breaks);
     });
   }
+});
+
+describe("paginate footnotes", () => {
+  const cases: { name: string; blocks: Measured[]; height: number; notes: Record<string, number>; breaks: PageBreak[] }[] = [
+    {
+      // Without the note b would keep 4 lines (40 px left); the 15 px note and 5 px rule leave room for 2.
+      name: "a footnote's height shortens its page",
+      blocks: [text("a", lines(6)), text("b", lines(6))],
+      height: 100,
+      notes: { "a:0": 15, rule: 5 },
+      breaks: [at("b", 2)],
+    },
+    {
+      // Two 5 px notes and one 10 px rule: 20 px reserved, so 80 px of lines fit on page 1.
+      name: "the separator is charged once per page",
+      blocks: [text("a", lines(12))],
+      height: 100,
+      notes: { "a:0": 5, "a:1": 5, rule: 10 },
+      breaks: [at("a", 8)],
+    },
+    {
+      // Lines 0-4 of b fit (90 px); line 5 with its 30 px note and the rule would need 135 px, so it starts page 2.
+      name: "a line whose footnote does not fit moves with it",
+      blocks: [text("a", lines(4)), text("b", lines(8))],
+      height: 100,
+      notes: { "b:5": 30, rule: 5 },
+      breaks: [at("b", 5)],
+    },
+    {
+      name: "two footnotes on one page both reserve room",
+      blocks: [text("a", lines(10))],
+      height: 100,
+      notes: { "a:1": 10, "a:2": 10, rule: 0 },
+      breaks: [at("a", 8)],
+    },
+    {
+      // b's note is on page 2: page 1 keeps its full 100 px.
+      name: "a footnote on the second page does not shorten the first",
+      blocks: [text("a", lines(10)), text("b", lines(3))],
+      height: 100,
+      notes: { "b:0": 40, rule: 5 },
+      breaks: [before("b")],
+    },
+    {
+      // 50 px left: header + 4 rows would fit, but row 2's 15 px note and 5 px rule leave room for header + 2 rows.
+      name: "a table row with a footnote reserves room",
+      blocks: [text("a", lines(5)), table("t", lines(8), 1)],
+      height: 100,
+      notes: { "t:2": 15, rule: 5 },
+      breaks: [row("t", 3)],
+    },
+  ];
+  for (const c of cases) {
+    it(c.name, () => {
+      expect(paginate(c.blocks, c.height, c.notes)).toEqual(c.breaks);
+    });
+  }
+
+  it("paginate is deterministic for the same input", () => {
+    const blocks = [text("h", [20], true), text("a", lines(14)), table("t", lines(9), 1), image("i", 60), text("b", lines(7))];
+    const notes = { "a:3": 12, "t:4": 8, "b:6": 25, rule: 4 };
+    const first = paginate(blocks, 100, notes);
+    expect(first.length).toBeGreaterThan(2);
+    for (let k = 0; k < 3; k++) expect(paginate(blocks, 100, { rule: 4, "b:6": 25, "t:4": 8, "a:3": 12 })).toEqual(first);
+  });
 });
 
 describe("pageOf", () => {
