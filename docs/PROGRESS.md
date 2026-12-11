@@ -196,7 +196,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-09 Shared pieces: the paper motif and the frame
 - [x] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
 - [x] P10-11 Chapter 1: cold open
-- [ ] P10-12 Chapter 2: the page
+- [x] P10-12 Chapter 2: the page
 - [ ] P10-13 Chapter 3: a real document
 - [ ] P10-14 Chapter 4: it keeps your work
 - [ ] P10-15 Chapter 5: share with the people you choose
@@ -1701,3 +1701,14 @@ Lint gotcha: a position or scale tween with a computed duration must use window.
 The hf lint warning "subcomposition_blanks_before_host" on the first host is expected while later scenes are missing.
 Snapshots: `cd video && node tools/hf.mjs snapshot --at t1,t2,...` writes to video/.hyperframes/artifacts/snapshots/<uuid>/contact-sheet.jpg.
 Interpretation: the question is set at 68 px (not 84) to fit the sheet.
+
+### P10-12 — df84cf2
+
+Seven scenes in video/compositions/ch02/: c2-new, c2-ruler, c2-type, c2-styles, c2-list-table, c2-more, c2-zoom.
+New shared lib video/lib/shot.js (NDShot, loaded in index.html) works in image px inside the camera layer:
+- box(shot, target, padCss), union, wide(img, top), glide(tl, cam, img, from, cues[{at, state|box,zoom}], to|null, end), reveal(tl, el, at, region|null, img), ring(tl, el, at, until, box, scale), mid, point(tl, el, from, to, changeAt, scale, secs, again), away, type(tl, stills, caret, from, until, scale, dsf), stillsOf(shot, root).
+look.css adds .nd-over, .nd-caret, .nd-pointer, .nd-turn/.nd-face/.nd-face-back, .nd-frame-turn/.nd-frame-face (a frame that turns over at a chapter end).
+Conventions: every scene starts and ends on the wide view, so there is no jump at a seam. Each <img> carries data-file="assets/captures/..." because mounting inlines the src as a data URI.
+Chapter seams: ch1 to ch2, the sheets leave as the frame slides on. ch2 to ch3, c2-zoom turns its frame over onto ch3-plan.png, so c3-plan must start with ch3-plan at the wide view in a plain .nd-frame (the turned page's back slides away).
+Debug a scene error with `cd video && node tools/hf.mjs check --json`: runtime.findings lists composition script errors, and a scene that throws freezes at its untransformed state.
+Capture defect: the doubled heading "Where we areWhere we are" is visible in ch2 and later Film shots (see P10-06).
