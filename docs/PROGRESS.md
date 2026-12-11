@@ -212,7 +212,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [-] P10-25 Render and verify
 - [-] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
-- [ ] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
+- [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
 - [ ] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
 - [ ] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
 - [ ] R1-04 Links test: control characters are refused
@@ -1562,3 +1562,10 @@ Measurement on the harness, three runs: median 93/91/94 ms, p95 105/105/107 ms, 
 paging.budgetMs 150 -> 150; paging.debounceMs 60 -> 60 (no code or value change; p95 ~45 ms under budget).
 docs/tuning.md: two P4-20 rows appended (the P4-22 live rows kept).
 sp/lib/config.ts untouched.
+
+### R1-01 — 71315f4
+
+sp/lib/policy.ts: export grantCanEdit(role: GrantRole) (plain if, true only for "editor").
+sp/data/threads.ts namedEditors: doc and folder grants use grantCanEdit; the typed "editor" constant and roleRank import are gone.
+tests/lib/policy.test.ts: "grantCanEdit is true only for an editor grant".
+docs/kukulu.json policy-literals-in-policy: new alternative for `const x: GrantRole|Access|OrgRole|MemberStatus|DocRole = "<rule 7 literal>"`; shouldMatch adds the original line, shouldNotMatch adds the let default and the GRANT_ROLES list. Whole tree: no hits. compiler-mem 264 MB.
