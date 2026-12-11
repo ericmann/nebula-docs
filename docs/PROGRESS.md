@@ -20,7 +20,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-13 Spike S8: paged editing
 - [x] P0-14 Spike digest
 - [x] P0-15 Gate
-- [ ] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
+- [x] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
 - [ ] P0-17 Phase 0 end: push and manual check
 - [ ] P1-01 Schema: every table, deny-all
 - [ ] P1-02 Policy: effective role and helpers
@@ -327,3 +327,8 @@ Sextant's "Space refuses every schema" marked replaced (this Space accepted v1..
 ### P0-15 — 5fdf8cc
 
 Verdict: GO. Transport (b) static bundle + abilities endpoint with X-WP-Nonce; save protocol single.
+
+### P0-16 — 8a20586
+
+Measurement: body.maxBytes before 2000000 / measured >=16 MB intact (S2 single) / after 2000000. image.maxBytes before 5000000 / measured recipe storage (S3) / after 5000000.
+Values unchanged; config.ts comments note the tuning; docs/tuning.md created (table key, before, measured, after, why).
