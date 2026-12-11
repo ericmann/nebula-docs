@@ -25,6 +25,7 @@ import { mountLibraryFilter } from "./ui/libraryFilter";
 import { showDraftNotice } from "./ui/draftNotice";
 import { offerDraft } from "./ui/draftPrompt";
 import { buildFindPanel } from "./ui/findPanel";
+import { ERROR_TITLE, NOT_FOUND_TITLE, showErrorNotice } from "./ui/errorNotice";
 import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
 import { buildOutlineRail } from "./ui/outlineRail";
@@ -257,8 +258,11 @@ function mountEditor(root: HTMLElement): Editor {
         loaded("1");
       });
     })
-    .catch(() => {
-      showStatusLine(frame, "This document could not be loaded. Reload the page to try again.");
+    .catch((err: unknown) => {
+      // Missing and forbidden read the same (docs/SPEC.md 6.3); anything else is the error message.
+      const notFound = typeof err === "object" && err !== null && (err as ServerError).code === "not_found";
+      showErrorNotice(root, notFound ? "not_found" : "error");
+      showStatusLine(frame, notFound ? NOT_FOUND_TITLE : ERROR_TITLE);
       loaded("error");
     });
   return editor;

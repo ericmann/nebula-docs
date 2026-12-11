@@ -153,3 +153,45 @@ test("without caps.edit the editor is read-only", async ({ page }) => {
   await page.keyboard.type("more");
   expect(await page.evaluate(() => window.nebulaHarness!.editor!.getText())).toBe("Fixed");
 });
+
+// Document 1 whose first readHead fails with `code`.
+async function openFailing(page: import("@playwright/test").Page, code: string) {
+  await page.addInitScript((c: string) => {
+    let stored: unknown;
+    Object.defineProperty(window, "nebulaHarness", {
+      configurable: true,
+      get: () => stored,
+      set: (v: { emptyHead: (t: string) => unknown; setHead: (id: number, h: unknown) => void; failNext: (m: string, c: string) => void }) => {
+        stored = v;
+        v.setHead(1, v.emptyHead("Failing"));
+        v.failNext("readHead", c);
+        const root = document.getElementById("nebula-root")!;
+        root.dataset.docId = "1";
+      },
+    });
+  }, code);
+  await page.goto("harness/index.html");
+  await page.waitForFunction(() => document.getElementById("nebula-root")?.dataset.nebulaLoaded === "error");
+}
+
+test("a not_found head shows the page-not-found message", async ({ page }) => {
+  await openFailing(page, "not_found");
+  const notice = page.getByRole("alert").filter({ hasText: "Page not found" });
+  await expect(notice.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(notice).toContainText("The page does not exist, or you do not have access to it.");
+  await expect(notice.getByRole("link", { name: "Go to your documents" })).toHaveAttribute("href", "/home/");
+  await expect(notice.getByRole("button", { name: "Reload" })).toBeVisible();
+});
+
+test("a failed head shows the error message with Reload", async ({ page }) => {
+  await openFailing(page, "network");
+  const notice = page.getByRole("alert").filter({ hasText: "Something went wrong" });
+  await expect(notice.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
+  await expect(notice).toContainText("Your documents are safe. Try again in a moment.");
+  await expect(notice).not.toContainText("network");
+  const reload = notice.getByRole("button", { name: "Reload" });
+  await expect(reload).toBeVisible();
+  // Reload asks the page again; the second read succeeds and the document opens.
+  await Promise.all([page.waitForEvent("load"), reload.click()]);
+  await page.waitForFunction(() => document.getElementById("nebula-root")?.dataset.nebulaLoaded !== undefined);
+});
