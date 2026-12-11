@@ -128,14 +128,14 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [x] P6-08 Maintenance tick and the cron route {stream: server}
 - [x] P6-09 Data: admin counts and document lists {stream: server}
-- [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
+- [~] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [ ] P6-11 Pages: share, and folder sharing {stream: server}
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
 - [x] P6-16 Comment highlights {stream: client}
-- [~] P6-17 Starting a thread {stream: client}
+- [x] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
 - [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
@@ -1075,3 +1075,13 @@ org.adminCounts(actor, nowMs) -> AdminCounts { people {total, members, guests, p
 documents.adminListDocuments(actor, nowMs) -> AdminDocLists { orphaned, trashed } of AdminDocRow { id, title, ownerName, sizeBytes, updatedAt, trashedAt, daysLeft }; doc.list_meta checked with a neutral DocFacts; audit "admin.list_documents".
 Interpretation: pending by status, others by orgRole (deactivated included); gone (purge-due) docs excluded; text bytes = documents.sizeBytes + snapshots.sizeBytes; orphaned = untrashed docs of deactivated owners (updatedAt desc, id desc); trashed = all trashed not gone (trashedAt asc, id asc).
 Codebase note: sf check does NOT type-check an export nobody calls, even in a reachable module (adminListDocuments had a type error that surfaced only once a probe called it). Probe new data functions with a temporary uncommitted mutation.
+
+### P6-17 — d062af1
+
+client/ui/commentComposer.ts: buildCommentComposer({editor, sheet, docId, canCommentCap, threads, toolbarButton?, onThreads?}) -> {canComment, open, setThreads, threads}; exports commentMargin(sheet) (div.nebula-comment-margin, abs. in sheet at left calc(100%+20px), 252px; reuse for P6-18 cards) and selectionAnchor(editor).
+setThreads calls editor.commands.setCommentThreads and toggles the openThreadsMax warning (p.nebula-comment-warning role=status, prepended in the margin).
+main.ts: builds the composer after readHead with head.threads (wires P6-16 highlights to the head); toolbar.comment = {element, setEnabled, setAction} (toolbar.ts, "Comment on selection" after Link per mock).
+UI: float button .nebula-comment-float "Comment" in the sheet; form aria-label "New comment" (textarea "Comment", buttons Comment/Cancel, Escape cancels, role=alert error). Mod+Alt+M via e.code KeyM.
+Interpretation: refusals "Write a comment before sending it." / "A comment can be at most N characters."; server message shown otherwise. No static nebula-print-hide (print.ts owns that class; print.spec counts it) - margin is clipped by print overflow, float hidden on beforeprint.
+P6-18 note: the composer is a card in the margin positioned at the anchor top; cards should avoid it or include it in stackCards. A stale Reload in main.ts does not refresh threads.
+Tests: tests/editor/comment-create.spec.ts (7). test:editor 200 green.
