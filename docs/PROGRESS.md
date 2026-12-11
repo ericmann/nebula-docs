@@ -67,7 +67,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-11 Data: bodies.save {stream: server}
 - [x] P3-12 Data: locks {stream: server}
 - [x] P3-13 Data and route: images {stream: server}
-- [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
+- [x] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
@@ -630,3 +630,12 @@ sp/data/images.ts: type ImageFileMeta {id, mime, size, ownerId, url}; put(actor,
 sp/app/api/img/[id]/route.ts: access "authenticated", GET: requireActor -> images.get -> ctx.files.imageFiles.get(Number(storageRef)) -> 302 to meta.url, cache-control private, no-store; any failure 404.
 Footgun: sf check refuses passing ctx.files.imageFiles as a function argument (F4001 "expects { get: a function }"), so bucket calls live in the handler (route / action), and the data layer gets metadata.
 For P3-29: the imagePut action must read file = await ctx.files.imageFiles.get(fileId) and uploaderUserId = (await visitor(ctx)).userId, then call images.put.
+
+### P3-14 — 61271ec
+
+Transport is the abilities endpoint (digest), so no sp/app/api/doc/.
+sp/actions/bodies.ts: docHead (query, {id: string}) -> bodies.readHead; docSave (rate.save, {id, body, baseRev, wordCount, anchors[{threadId,start,end}]}) -> bodies.save; docLockAcquire/docLockHeartbeat/docLockRelease/docLockBreak ({id}) -> documents.*Lock/heartbeat; docRename ({id, title}); docCreate ({title, folderId|null}). All mutations rate.write except docSave.
+sp/actions/images.ts: imgPut ({documentId, fileId}) reads ctx.files.imageFiles.get(fileId) in the handler, maps it into ImageFileMeta, passes visitor(ctx).userId, calls images.put -> {imageId}.
+Ability URLs (kebab): doc-head, doc-save, doc-lock-acquire, doc-lock-heartbeat, doc-lock-release, doc-lock-break, doc-rename, doc-create, img-put.
+Footguns (sf check F4001): an optional array input must be read with `?? []` first; a type from a namespace import (images.ImageFileMeta) is "unknown type", so import the type by name.
+For P3-30: the client's putImage(docId, mime, bytes) must upload to /wp-json/spacepress/v1/files/imageFiles first (multipart field "file"), then call img-put with the returned id. Errors: Invalid codes comma-joined in message; stale detail JSON {text, headRev, editorName} in message.
