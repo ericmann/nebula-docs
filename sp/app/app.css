@@ -698,3 +698,42 @@ details.inline {
 .notification-time {
   flex: none;
 }
+
+/* Admin counts and document recovery (docs/mock/Admin.dc.html for content; the library shell look). */
+.admin-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.count-block {
+  flex: 1 1 160px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+.count-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+.recovery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+.recovery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
