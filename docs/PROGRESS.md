@@ -168,7 +168,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-10 Demo generator: Markdown to bodies
 - [x] P8-11 Demo loader: folders, documents, access
 - [x] P8-12 Demo loader: threads, versions, stars and notifications
-- [ ] P8-13 Demo plan page-count test
+- [x] P8-13 Demo plan page-count test
 - [ ] P8-14 Tune lock.heartbeatMs and lock.ttlMs
 - [ ] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
 - [ ] P8-16 Tune limits.commentMax and limits.quoteMax
@@ -1329,3 +1329,8 @@ compiler-mem 257 MB; sf check ok. Not run live yet (P9-05 seeds).
 
 sp/data/demo.ts load() adds loadThreads (match by doc+blockId+quote+author; comments by count; resolved by doc owner at +1h), loadVersions (snapshots per fixture version below head rev; own chunks bodyKeyFor(id, rev) from demoBody(c, v.blocks); kind mapped by snapshotKind), loadMarks (opens for every demo member on RECENT = plan, supplier-policy, checkout-review, lease-letter, staffing-memo; star plan for Maya; 3 unread notifications for Maya via dedupeKey: comment dev/plan, comment ines/plan, shared renee/staffing-memo). momentOf(nowSec, daysAgo, "HH:MM") UTC, clamped to now-60s. loadDocuments now returns {ids, created}.
 compiler-mem 263 MB. Not run live yet (P9-05).
+
+### P8-13 — ea11ab6
+
+tests/editor/demo-plan.spec.ts (4): 9 pages; outline headings 1,1,1,2,2,2,2,4,6,7; page-1 footnote via .nebula-page-overlay > .nebula-page-notes (top / pitch); header on page 2 not page 1 ("Tidewater Supply Co. · Draft" from front matter).
+Plan was 8 pages; added appendix "### Measurements to keep" (3 paras + table) -> 9 pages; regenerated bodies.json + demoContent.ts. Pagination rules untouched. test:editor 320 green.
