@@ -149,7 +149,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-03 Document to HTML for export
 - [x] P7-04 Reference document and Word export
 - [x] P7-05 Data and endpoint: import a body
-- [ ] P7-06 Word import
+- [x] P7-06 Word import
 - [ ] P7-07 Import and export controls
 - [ ] P7-08 Round-trip fixtures
 - [ ] P7-09 Round-trip test
@@ -1208,3 +1208,11 @@ Tests: export-docx.spec.ts (5). test:editor 240 green.
 sp/data/bodies.ts importBody(actor, id, body, wordCount, fileName, nowMs) -> {rev}: loadFor doc.edit; owner else Forbidden("doc.import"); Invalid codes from validateBody/bad_word_count/validateTitle; rev !== 1 -> Conflict("not_new"). Writes bodyKeyFor(id,2) and copy "<key>i"; snapshots row kind import, rev 2, label "Imported from <fileName>" (cut to config.limits.titleMax); deletes rev-1 chunks; documents row last (rev 2, lastSnapshotAt now); audit "doc.import".
 sp/actions/bodies.ts docImportBody mutation (rateLimit config.rate.save), input {id, body, wordCount, fileName}. No sp/app/api/doc/ (abilities transport, save protocol single).
 compiler-mem 250 MB.
+
+### P7-06 — 88aa93c
+
+client/convert/importDocx.ts: importDocx(file, folderId, ui = {message(text, link|null), go(href)}) -> {ok, id, message}; exports UNREADABLE_TEXT, UNFINISHED_TEXT ("The import did not finish." + link "Open the partial document" to /d/<id>/), UNAVAILABLE_TEXT, IMAGE_TOO_LARGE_TEXT, IMAGE_UNSUPPORTED_TEXT, titleFromFileName. Default ui: p#nebula-import-message[role=alert] + location.assign.
+client/editor/parseHtml.ts: parseHtml(html) -> {doc, imageSources}; documentSchema(); withFreshIds(doc). Rewrites pandoc footnotes/task lists/images in the detached DOM; unsafe links unwrapped.
+Footgun: in the editor schema, Superscript's plain "sup" parse rule beats sup[data-type=footnote-ref] (mark rules precede node rules at equal priority); parseHtml uses its own parser with the ref rule first. Pasting a footnote ref in the editor may have the same problem.
+harness.ts: nebulaHarness.importDocx(bytes[], name, folderId) -> {result, messages, went}.
+Tests: import-docx.spec.ts (8). test:editor 248 green.
