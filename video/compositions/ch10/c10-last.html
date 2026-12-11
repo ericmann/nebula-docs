@@ -1,0 +1,66 @@
+<!-- Chapter 10, scene 1 (SPEC 6.9 row 10): back on the first page, the plan's last line is typed. Chapter 9's
+     ink has lifted off this page (chapter 2's document). The camera goes to the line and its captured stills run
+     with the caret, one per word. -->
+<template>
+  <style>
+    #c10-last {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c10-last-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c10-last-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c10-last" data-composition-id="c10-last" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c10-last-frame" class="nd-frame">
+        <div id="c10-last-cam" class="nd-cam">
+          <img id="c10-last-img" src="assets/captures/ch2-zoom-back.png" data-file="assets/captures/ch2-zoom-back.png" alt="" />
+          <img id="c10-last-s01" class="nd-over" src="assets/captures/ch2-last-line-01.png" data-file="assets/captures/ch2-last-line-01.png" alt="" />
+          <img id="c10-last-s02" class="nd-over" src="assets/captures/ch2-last-line-02.png" data-file="assets/captures/ch2-last-line-02.png" alt="" />
+          <img id="c10-last-s03" class="nd-over" src="assets/captures/ch2-last-line-03.png" data-file="assets/captures/ch2-last-line-03.png" alt="" />
+          <img id="c10-last-s04" class="nd-over" src="assets/captures/ch2-last-line-04.png" data-file="assets/captures/ch2-last-line-04.png" alt="" />
+          <img id="c10-last-s05" class="nd-over" src="assets/captures/ch2-last-line-05.png" data-file="assets/captures/ch2-last-line-05.png" alt="" />
+          <img id="c10-last-s06" class="nd-over" src="assets/captures/ch2-last-line-06.png" data-file="assets/captures/ch2-last-line-06.png" alt="" />
+          <img id="c10-last-s07" class="nd-over" src="assets/captures/ch2-last-line-07.png" data-file="assets/captures/ch2-last-line-07.png" alt="" />
+          <img id="c10-last-s08" class="nd-over" src="assets/captures/ch2-last-line-08.png" data-file="assets/captures/ch2-last-line-08.png" alt="" />
+          <div id="c10-last-ring" class="nd-ring"></div>
+          <div id="c10-last-caret" class="nd-caret"></div>
+          <svg id="c10-last-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c10-last-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c10-last";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-zoom-back");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const line = H.box("ch2-last-line", "line", 6);
+      const onLine = P.view(image, line, 1.5);
+      H.glide(tl, "#c10-last-cam", image, WIDE, [{ at: S.cue(ID, "type"), state: onLine }], WIDE, end);
+      const caret = "#c10-last-caret";
+      const typedTo = H.type(tl, H.stillsOf("ch2-last-line", root), caret, S.cue(ID, "type") + 0.2, S.cue(ID, "share") - 0.2, onLine.scale, 2);
+      window.NDCaret.blink(tl, caret, typedTo, end - 1.2);
+      H.label(tl, "#c10-last-label", ID, "ready to share and to print", S.cue(ID, "ready"), end - 0.3, "ink");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

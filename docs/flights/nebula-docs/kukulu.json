@@ -1,0 +1,1022 @@
+{
+  "verify": [
+    "npm run typecheck",
+    "npm run lint",
+    "npm test -- --run",
+    "npm run check"
+  ],
+  "extraVerify": {
+    "sp/": [
+      {
+        "cmd": "node tools/compiler-mem.mjs",
+        "timeoutMs": 900000,
+        "from": "P1-01"
+      }
+    ],
+    "client/": [
+      {
+        "cmd": "npm run test:editor",
+        "timeoutMs": 1800000,
+        "from": "P3-01"
+      }
+    ],
+    "tests/editor/": [
+      {
+        "cmd": "npm run test:editor",
+        "timeoutMs": 1800000,
+        "from": "P3-01"
+      }
+    ],
+    "tools/harness/": [
+      {
+        "cmd": "npm run test:editor",
+        "timeoutMs": 1800000,
+        "from": "P3-01"
+      }
+    ],
+    "package.json": [
+      {
+        "cmd": "node tools/licenses.mjs",
+        "from": "P3-01"
+      }
+    ],
+    "video/": [
+      {
+        "cmd": "npm run video:check",
+        "from": "P10-02"
+      },
+      {
+        "cmd": "npm run video:render",
+        "timeoutMs": 14400000,
+        "from": "P10-25"
+      },
+      {
+        "cmd": "npm run video:verify",
+        "timeoutMs": 14400000,
+        "from": "P10-25"
+      }
+    ]
+  },
+  "build": [
+    "npm run build:client"
+  ],
+  "baseBranch": "main",
+  "branchPrefix": "build/",
+  "maxRounds": 3,
+  "maxRoundsHard": 6,
+  "parallel": {
+    "maxStreams": 3,
+    "setup": [
+      "npm ci",
+      "npm run check"
+    ]
+  },
+  "flight": "nebula-docs",
+  "roles": {
+    "implementer": {
+      "model": "claude-opus-5-5"
+    }
+  },
+  "mutation": {
+    "targeted": {
+      "vitest": {
+        "cmd": "npx vitest run {filter}"
+      }
+    }
+  },
+  "constraints": [
+    {
+      "id": "core-relative-imports",
+      "description": "Rule 1: every import specifier in sp/lib/ starts with ./",
+      "paths": [
+        "sp/lib/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'](?!\\.\\/)",
+      "shouldMatch": [
+        "import { table } from \"spacepress\";",
+        "import { nowMs } from '../platform/clock';",
+        "import \"node:fs\";",
+        "const m = await import(\"spacepress\");"
+      ],
+      "shouldNotMatch": [
+        "import { config } from \"./config\";",
+        "export { Forbidden } from './errors';",
+        "// never import from \"spacepress\" here",
+        "import type { Actor } from \"./types\";"
+      ]
+    },
+    {
+      "id": "client-core-imports",
+      "description": "SPEC 4 and rule 17: client/lib/ imports ./ files and the three sp/lib files only",
+      "paths": [
+        "client/lib/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'](?!\\.\\/|\\.\\.\\/\\.\\.\\/sp\\/lib\\/(?:types|config|pagesetup)(?:\\.js|\\.ts)?[\"'])",
+      "shouldMatch": [
+        "import { Editor } from \"@tiptap/core\";",
+        "import { can } from \"../../sp/lib/policy\";",
+        "import { nowMs } from \"../platform/clock\";"
+      ],
+      "shouldNotMatch": [
+        "import { pageBox } from \"../../sp/lib/pagesetup\";",
+        "import type { Caps } from \"../../sp/lib/types.js\";",
+        "import { countWords } from \"./words\";"
+      ]
+    },
+    {
+      "id": "core-no-clock-or-random",
+      "description": "Rule 2: no Date, Math.random or performance.now in sp/lib/ and client/lib/; time arrives as nowMs",
+      "paths": [
+        "sp/lib/",
+        "client/lib/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bDate\\b|Math\\.random|performance\\.now)",
+      "shouldMatch": [
+        "const t = Date.now();",
+        "const d = new Date(nowMs);",
+        "const r = Math.random();",
+        "const t0 = performance.now();"
+      ],
+      "shouldNotMatch": [
+        "export function purgeDue(nowMs: number, trashedAt: number, keepDays: number): boolean {",
+        "const updatedAt = row.updatedAt;",
+        "// time arrives as nowMs, never from Date"
+      ]
+    },
+    {
+      "id": "server-one-clock",
+      "description": "Rule 3: under sp/, Date appears only in sp/platform/clock.ts (generated demo text is exempt)",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/platform/clock.ts",
+        "sp/data/demoContent.ts",
+        "sp/data/demoContent/",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\bDate\\b",
+      "shouldMatch": [
+        "const now = Date.now();",
+        "createdAt: Math.floor(new Date().getTime() / 1000),"
+      ],
+      "shouldNotMatch": [
+        "const t = nowMs();",
+        "const updatedAt = doc.updatedAt;",
+        "// Date lives in sp/platform/clock.ts"
+      ]
+    },
+    {
+      "id": "client-one-clock",
+      "description": "Rule 3: under client/, Date appears only in client/platform/clock.ts",
+      "paths": [
+        "client/"
+      ],
+      "exclude": [
+        "client/platform/clock.ts",
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\bDate\\b",
+      "shouldMatch": [
+        "const started = Date.now();",
+        "label.textContent = new Date(ms).toLocaleTimeString();"
+      ],
+      "shouldNotMatch": [
+        "const started = nowMs();",
+        "const createdAt = thread.createdAt;"
+      ]
+    },
+    {
+      "id": "one-database-door",
+      "description": "Rule 4: db.system and .system. appear only under sp/data/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/data/",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bdb\\.system\\b|\\.system\\.)",
+      "shouldMatch": [
+        "const rows = await db.system.list(\"documents\", {});",
+        "await ctx.db.system.create(\"audit\", row);",
+        "const s = db.system;"
+      ],
+      "shouldNotMatch": [
+        "const rows = await documents.listHome(actor, 1, t);",
+        "// only sp/data may touch db.system",
+        "font-family: Geist, system-ui, sans-serif;"
+      ]
+    },
+    {
+      "id": "one-identity-door",
+      "description": "Rule 5: .user and a destructured user appear under sp/ only in sp/platform/actor.ts",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/platform/actor.ts",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\.user\\b|\\{[^{}]*\\buser\\b[^{}]*\\})",
+      "shouldMatch": [
+        "const u = ctx.user;",
+        "export default async function Page({ params, user, db }) {",
+        "const { user } = ctx;",
+        "if (ctx.user?.id) {"
+      ],
+      "shouldNotMatch": [
+        "const actor = await requireActor(ctx);",
+        "const account = await findByUserId(userId);",
+        "where: { userId: id },"
+      ]
+    },
+    {
+      "id": "policy-literals-in-policy",
+      "description": "Rule 7: comparisons against role, status and access literals appear only in sp/lib/policy.ts",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/lib/policy.ts",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:[=!]==?\\s*[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']|[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']\\s*[=!]==?|\\bcase\\s+[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']|\\bconst\\s+\\w+\\s*:\\s*(?:GrantRole|Access|OrgRole|MemberStatus|DocRole)\\s*=\\s*[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"'])",
+      "shouldMatch": [
+        "  const editor: GrantRole = \"editor\";",
+        "if (actor.orgRole === \"admin\") {",
+        "if (\"guest\" !== m.orgRole) return;",
+        "case \"pending\":",
+        "return role == 'owner';",
+        "if (doc.generalAccess != \"none\") {"
+      ],
+      "shouldNotMatch": [
+        "if (can(actor, \"doc.read\", subject)) {",
+        "let access: Access = \"none\";",
+        "const GRANT_ROLES: GrantRole[] = [\"viewer\", \"commenter\", \"editor\"];",
+        "orgRole: \"member\",",
+        "f.select([\"admin\", \"member\", \"guest\"]),",
+        "if (isAdmin(actor)) {",
+        "<option value=\"viewer\">Can view</option>"
+      ]
+    },
+    {
+      "id": "public-surface-two-files",
+      "description": "Rule 8: the string \"anyone\" appears under sp/ only in sp/app/page.tsx and under sp/app/api/cron/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/app/page.tsx",
+        "sp/app/api/cron/",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*[\"'`]anyone[\"'`]",
+      "shouldMatch": [
+        "export const access = \"anyone\";",
+        "access: 'anyone',"
+      ],
+      "shouldNotMatch": [
+        "export const access = \"authenticated\";",
+        "// anyone signed in can read this comment"
+      ]
+    },
+    {
+      "id": "tunable-keys-in-config",
+      "description": "Rule 9: a tunable is never given a number outside sp/lib/config.ts, in any of the shapes an assignment takes",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/"
+      ],
+      "exclude": [
+        "sp/lib/config.ts",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\b(?:maxBytes|chunkChars|idleMs|minIntervalMs|retryMs|heartbeatMs|ttlMs|keepAuto|keepDays|titleMax|commentMax|quoteMax|headerMax|openThreadsMax|pageSize|maxDepth|dpi|marginMinMil|textMinMil|gapPx|debounceMs|budgetMs|codeMinLength|countDays|sizesPt)[\"']?\\s*(?:=|:|=>)\\s*\\[?\\s*[\"']?[0-9]",
+      "shouldMatch": [
+        "const maxBytes = 2000000;",
+        "chunkChars: 48000,",
+        "\"keepDays\": 30,",
+        "retryMs: [2000, 5000, 15000],",
+        "const ttlMs=120000;",
+        "dpi: 96,"
+      ],
+      "shouldNotMatch": [
+        "const maxBytes = config.body.maxBytes;",
+        "validateBody(body, maxBytes, schemaVersion)",
+        "keepDays: config.trash.keepDays,",
+        "export function purgeDue(nowMs: number, trashedAt: number, keepDays: number): boolean {",
+        "const box = pageBox(setup, config.page.dpi);"
+      ]
+    },
+    {
+      "id": "tunable-values-in-config",
+      "description": "Rule 9: the distinctive tunable numbers are written only in sp/lib/config.ts (test timeouts must avoid them too)",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/"
+      ],
+      "exclude": [
+        "sp/lib/config.ts",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?<![\\w.])(?:2_?000_?000|48_?000|5_?000_?000|600_?000|120_?000)(?![\\w.])",
+      "shouldMatch": [
+        "if (body.length > 2000000) {",
+        "const chunks = splitBody(body, 48000);",
+        "await page.waitForTimeout(120_000);",
+        "const every = 600000;"
+      ],
+      "shouldNotMatch": [
+        "const chunks = splitBody(body, config.body.chunkChars);",
+        "const n = 148000;",
+        "test.setTimeout(90_000);"
+      ]
+    },
+    {
+      "id": "rate-limit-from-config",
+      "description": "Rules 9 and 12: a rate limit string is written only in sp/lib/config.ts",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/"
+      ],
+      "exclude": [
+        "sp/lib/config.ts",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*[\"'`]\\d+\\s*\\/\\s*(?:min|sec|hour|s|m|h)[\"'`]",
+      "shouldMatch": [
+        "rateLimit: \"30/min\",",
+        "{ rateLimit: '60/min' }"
+      ],
+      "shouldNotMatch": [
+        "rateLimit: config.rate.write,",
+        "// the limit is 30/min by default",
+        "expect(config.rate.save).toMatch(/^\\d+\\/min$/);"
+      ]
+    },
+    {
+      "id": "server-no-promise-all",
+      "description": "Rule 10: no Promise.all family under sp/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*Promise\\.(?:all|allSettled|race|any)\\b",
+      "shouldMatch": [
+        "const [a, b] = await Promise.all([x(), y()]);",
+        "await Promise.allSettled(jobs);",
+        "return Promise.race(tries);"
+      ],
+      "shouldNotMatch": [
+        "const a = await x();",
+        "return Promise.resolve(row);"
+      ]
+    },
+    {
+      "id": "server-no-async-callbacks",
+      "description": "Rule 10: no async callback passed to map, forEach, filter or reduce under sp/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\.(?:map|forEach|filter|reduce|flatMap|some|every|find)\\(\\s*async\\b",
+      "shouldMatch": [
+        "rows.map(async (r) => load(r));",
+        "ids.forEach(async function (id) {",
+        "const kept = rows.filter( async (r) => ok(r));"
+      ],
+      "shouldNotMatch": [
+        "rows.map((r) => r.id);",
+        "for (const r of rows) { await load(r); }"
+      ]
+    },
+    {
+      "id": "server-no-spread-arguments",
+      "description": "Rule 10: no spread call arguments (and no rest parameters) under sp/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\(\\s*\\.\\.\\.|,\\s*\\.\\.\\.[A-Za-z_$][\\w$.]*\\s*\\))",
+      "shouldMatch": [
+        "out.push(...rows);",
+        "return fn(a, ...rest);",
+        "const top = Math.max(...sizes);"
+      ],
+      "shouldNotMatch": [
+        "const copy = [...rows];",
+        "const next = { ...row, title };",
+        "out.push(row);",
+        "const all = [first, ...others];"
+      ]
+    },
+    {
+      "id": "server-no-untyped-empty-array",
+      "description": "Rule 10: no untyped empty array literal under sp/",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\b(?:const|let|var)\\s+[A-Za-z_$][\\w$]*\\s*=\\s*\\[\\s*\\]\\s*;?\\s*$",
+      "shouldMatch": [
+        "const out = [];",
+        "let rows = []",
+        "  var ids = [ ];"
+      ],
+      "shouldNotMatch": [
+        "const out: number[] = [];",
+        "const out = [] as number[];",
+        "const ids: number[] = [];"
+      ]
+    },
+    {
+      "id": "text-stays-text",
+      "description": "Rule 11: no dangerouslySetInnerHTML, innerHTML, outerHTML, insertAdjacentHTML or document.write under sp/ or client/",
+      "paths": [
+        "sp/",
+        "client/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/",
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:dangerouslySetInnerHTML|\\binnerHTML\\b|\\bouterHTML\\b|insertAdjacentHTML|document\\.write(?:ln)?\\b)",
+      "shouldMatch": [
+        "el.innerHTML = html;",
+        "<div dangerouslySetInnerHTML={{ __html: body }} />",
+        "const s = node.outerHTML;",
+        "el.insertAdjacentHTML(\"beforeend\", row);",
+        "document.write(text);"
+      ],
+      "shouldNotMatch": [
+        "el.textContent = title;",
+        "const el = document.createElement(\"div\");",
+        "const html = new XMLSerializer().serializeToString(node);"
+      ]
+    },
+    {
+      "id": "mutations-throttled",
+      "description": "Rule 12: every mutation( call has its options on the same line, containing rateLimit: config.rate.",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\bmutation\\((?!.*rateLimit:\\s*config\\.rate\\.)",
+      "shouldMatch": [
+        "export const renameDoc = mutation(async (ctx, input) => {",
+        "export const save = mutation({ rateLimit: \"30/min\" }, handler);",
+        "export const trash = mutation("
+      ],
+      "shouldNotMatch": [
+        "export const renameDoc = mutation({ rateLimit: config.rate.write }, async (ctx, input) => {",
+        "import { mutation, query } from \"spacepress\";",
+        "export const saveDoc = mutation(handler, { rateLimit: config.rate.save });"
+      ]
+    },
+    {
+      "id": "core-compiler-safe",
+      "description": "SPEC 9 (known from Sextant): sp/lib/ uses no localeCompare, no Object.keys, no generic function and no throw e",
+      "paths": [
+        "sp/lib/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\blocaleCompare\\b|\\bObject\\.(?:keys|entries|values)\\b|\\bthrow\\s+[a-z_$][\\w$]*\\s*;|\\bfunction\\s+[\\w$]+\\s*<|=\\s*<[A-Za-z][\\w$]*(?:\\s+extends\\b[^>]*)?>\\s*\\()",
+      "shouldMatch": [
+        "rows.sort((a, b) => a.title.localeCompare(b.title));",
+        "for (const k of Object.keys(input)) {",
+        "throw e;",
+        "export function first<T>(xs: T[]): T {",
+        "const id = <T>(x: T) => x;"
+      ],
+      "shouldNotMatch": [
+        "throw new Invalid([\"bad_range\"]);",
+        "if (a.title < b.title) return -1;",
+        "export function ancestors(folders: Folder[], id: number): number[] {",
+        "const xs: Array<number> = [];"
+      ]
+    },
+    {
+      "id": "policy-plain-returns",
+      "description": "Rule 16: in sp/lib/policy.ts no return carries &&, || or ?: (can is plain if statements)",
+      "paths": [
+        "sp/lib/policy.ts"
+      ],
+      "pattern": "^\\s*return\\b.*(?:&&|\\|\\||\\?[^.:?]*:)",
+      "shouldMatch": [
+        "  return isActive(actor) && facts.ownerId === actor.memberId;",
+        "  return a || b;",
+        "  return role === null ? false : true;"
+      ],
+      "shouldNotMatch": [
+        "  return true;",
+        "  return roleRank(role) >= roleRank(needed);",
+        "  if (role === null) return false;",
+        "  if (isActive(actor) && owner) return true;"
+      ]
+    },
+    {
+      "id": "server-never-imports-client",
+      "description": "Rule 17: nothing under sp/ imports from client/ except the mount point sp/app/editor-mount.tsx",
+      "paths": [
+        "sp/"
+      ],
+      "exclude": [
+        "sp/app/editor-mount.tsx",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\bclient\\/",
+      "shouldMatch": [
+        "import { mount } from \"../../client/main\";",
+        "import \"../client/main.ts\";"
+      ],
+      "shouldNotMatch": [
+        "import { useMutation } from \"spacepress/client\";",
+        "import { config } from \"../lib/config\";"
+      ]
+    },
+    {
+      "id": "client-imports-three-core-files",
+      "description": "Rule 17: client/ imports from sp/ only sp/lib/types.ts, sp/lib/config.ts and sp/lib/pagesetup.ts",
+      "paths": [
+        "client/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\bsp\\/(?!lib\\/(?:types|config|pagesetup)(?:\\.js|\\.ts)?[\"'])",
+      "shouldMatch": [
+        "import { can } from \"../../sp/lib/policy\";",
+        "import { listHome } from \"../../sp/data/documents\";",
+        "import x from \"../../sp/lib/typesExtra\";"
+      ],
+      "shouldNotMatch": [
+        "import type { Caps } from \"../../sp/lib/types\";",
+        "import { config } from \"../../sp/lib/config.js\";",
+        "import { Editor } from \"@tiptap/core\";"
+      ]
+    },
+    {
+      "id": "indexeddb-one-file",
+      "description": "Rule 18: indexedDB appears only in client/platform/draftBuffer.ts",
+      "paths": [
+        "client/",
+        "sp/"
+      ],
+      "exclude": [
+        "client/platform/draftBuffer.ts",
+        "client/convert/reference.docx",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\bindexedDB\\b",
+      "shouldMatch": [
+        "const req = indexedDB.open(\"nebula\", 1);",
+        "if (window.indexedDB) {"
+      ],
+      "shouldNotMatch": [
+        "const draft = await getDraft(docId);",
+        "// drafts are kept by the draft buffer"
+      ]
+    },
+    {
+      "id": "no-web-storage",
+      "description": "Rule 18: localStorage, sessionStorage and document.cookie appear nowhere",
+      "paths": [
+        "client/",
+        "sp/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\blocalStorage\\b|\\bsessionStorage\\b|document\\.cookie)",
+      "shouldMatch": [
+        "localStorage.setItem(\"draft\", body);",
+        "const v = window.sessionStorage.getItem(\"k\");",
+        "const c = document.cookie;"
+      ],
+      "shouldNotMatch": [
+        "await putDraft(docId, draft);",
+        "const stored = await getDraft(docId);"
+      ]
+    },
+    {
+      "id": "same-origin-only",
+      "description": "Rule 19: no absolute http(s) URL in client/ or sp/app/ outside comments (XML namespace identifiers are allowed)",
+      "paths": [
+        "client/",
+        "sp/app/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*https?:\\/\\/(?!www\\.w3\\.org\\/)[A-Za-z0-9]",
+      "shouldMatch": [
+        "const res = await fetch(\"https://api.example.org/v1\");",
+        "@import url(http://fonts.example.org/css);",
+        "script.src = 'https://cdn.example.org/x.js';"
+      ],
+      "shouldNotMatch": [
+        "const ALLOWED = [\"http:\", \"https:\", \"mailto:\"];",
+        "const SVG_NS = \"http://www.w3.org/2000/svg\";",
+        "// see https://prosemirror.net/docs/ref/",
+        "<a href=\"/__spacefast/sign-in?return=/\">Sign in</a>",
+        "input.placeholder = \"https://\";"
+      ]
+    },
+    {
+      "id": "no-page-node",
+      "description": "Rule 21: the schema has no page node; pageBreak is the only pagination-related node",
+      "paths": [
+        "client/editor/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*\\bname:\\s*[\"'`](?:page|pages|pageNode|page_node)[\"'`]",
+      "shouldMatch": [
+        "  name: \"page\",",
+        "name: 'pageNode',"
+      ],
+      "shouldNotMatch": [
+        "  name: \"pageBreak\",",
+        "  name: \"paragraph\","
+      ]
+    },
+    {
+      "id": "zoom-is-a-transform",
+      "description": "Rule 22: the CSS property zoom is never set under client/ (name state zoomPct or scale; a key spelled zoom: is refused)",
+      "paths": [
+        "client/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bzoom\\s*:|\\.style\\.zoom\\b|setProperty\\(\\s*[\"']zoom[\"'])",
+      "shouldMatch": [
+        "  zoom: 1.5;",
+        "el.style.zoom = \"2\";",
+        "el.style.setProperty(\"zoom\", \"2\");",
+        "const state = { zoom: 100 };"
+      ],
+      "shouldNotMatch": [
+        "stack.style.transform = \"scale(\" + scale + \")\";",
+        "const state = { zoomPct: 100 };",
+        "for (const step of config.zoom.steps) {",
+        "label.textContent = \"Zoom\";"
+      ]
+    },
+    {
+      "id": "no-window-size",
+      "description": "Rule 22: nothing under client/ reads the window or screen size (measure the desk element; matchMedia chooses the narrow mode)",
+      "paths": [
+        "client/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bwindow\\.(?:inner|outer)(?:Width|Height)\\b|\\bscreen\\.(?:width|height|availWidth|availHeight)\\b|\\bvisualViewport\\b)",
+      "shouldMatch": [
+        "const w = window.innerWidth;",
+        "if (screen.width < 900) {",
+        "const h = window.visualViewport.height;"
+      ],
+      "shouldNotMatch": [
+        "const w = desk.clientWidth;",
+        "new ResizeObserver(onResize).observe(desk);",
+        "const narrow = matchMedia(\"(max-width: 899px)\");"
+      ]
+    },
+    {
+      "id": "no-page-size-literals",
+      "description": "Rule 22: page geometry comes only from pageBox; the Letter pixel sizes are never written under client/",
+      "paths": [
+        "client/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?<![\\w.#-])(?:816|1056)(?:px\\b|(?![\\w.]))",
+      "shouldMatch": [
+        "page.style.width = \"816px\";",
+        "const PAGE_H = 1056;",
+        "  width: 816px;"
+      ],
+      "shouldNotMatch": [
+        "const box = pageBox(setup, config.page.dpi);",
+        "page.style.width = box.widthPx + \"px\";",
+        "const n = 18160;"
+      ]
+    },
+    {
+      "id": "no-paid-editor-code",
+      "description": "Rule 23: the paid Tiptap scope appears nowhere in code or manifests",
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "sp/",
+        "client/",
+        "tools/",
+        "tests/",
+        "video/"
+      ],
+      "pattern": "@tiptap-pro",
+      "shouldMatch": [
+        "\"@tiptap-pro/extension-pages\": \"^3.0.0\",",
+        "import { Pages } from \"@tiptap-pro/extension-pages\";"
+      ],
+      "shouldNotMatch": [
+        "\"@tiptap/core\": \"^3.0.0\",",
+        "import { Editor } from \"@tiptap/core\";"
+      ]
+    },
+    {
+      "id": "app-never-imports-video",
+      "description": "Rule 25: nothing under sp/, client/ or tests/ imports from video/",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/"
+      ],
+      "exclude": [
+        "client/convert/reference.docx",
+        "sp/_generated/",
+        "sp/dist/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\bvideo\\/",
+      "shouldMatch": [
+        "import script from \"../../video/script.json\";",
+        "const cfg = require(\"../video/film.config.json\");"
+      ],
+      "shouldNotMatch": [
+        "import { config } from \"../lib/config\";",
+        "const mime = \"video/mp4\";"
+      ]
+    },
+    {
+      "id": "video-imports-only-config",
+      "description": "Rule 25: video/ imports from the application only sp/lib/config.ts (fixtures under docs/fixtures/ are allowed)",
+      "paths": [
+        "video/"
+      ],
+      "exclude": [
+        "video/vendor/",
+        "video/README.md",
+        "video/SPEC.md",
+        "video/STORYLINES.md",
+        "video/REVIEW.md"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*(?:\\bclient\\/|\\btests\\/|\\bsp\\/(?!lib\\/config(?:\\.js|\\.ts)?[\"']))",
+      "shouldMatch": [
+        "import { can } from \"../../sp/lib/policy.ts\";",
+        "import { mount } from \"../client/main.ts\";",
+        "import \"../../tests/lib/policy.test.ts\";"
+      ],
+      "shouldNotMatch": [
+        "import { config } from \"../../sp/lib/config.ts\";",
+        "import org from \"../../docs/fixtures/demo-org.json\" with { type: \"json\" };",
+        "import { readFile } from \"node:fs/promises\";"
+      ]
+    },
+    {
+      "id": "no-platform-tokens",
+      "description": "Rule 26: no Spacefast token in a tracked file",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/",
+        "tools/",
+        "video/",
+        "docs/",
+        "package.json",
+        "README.md",
+        "CLAUDE.md",
+        ".gitignore",
+        "spacefast.config.ts",
+        "spacepress.config.ts"
+      ],
+      "exclude": [
+        "docs/kukulu.json"
+      ],
+      "pattern": "(?:sfa|sfm)_[A-Za-z0-9]{16,}",
+      "shouldMatch": [
+        "SF_TOKEN=sfa_0123456789abcdefABCD",
+        "authorization: Bearer sfm_ABCDEFGHIJKLMNOP1234"
+      ],
+      "shouldNotMatch": [
+        "const token = process.env.SF_TOKEN;",
+        "sfa_short",
+        "the pattern is (sfa|sfm)_ followed by sixteen or more letters or digits"
+      ]
+    },
+    {
+      "id": "no-elevenlabs-key",
+      "description": "Rule 26: no ElevenLabs key in a tracked file",
+      "paths": [
+        "sp/",
+        "client/",
+        "tests/",
+        "tools/",
+        "video/",
+        "docs/",
+        "package.json",
+        "README.md",
+        "CLAUDE.md",
+        ".gitignore",
+        "spacefast.config.ts",
+        "spacepress.config.ts"
+      ],
+      "exclude": [
+        "docs/kukulu.json"
+      ],
+      "pattern": "xi-api-key[\"']?\\]?\\s*[:=]\\s*[\"'][A-Za-z0-9_]{16,}",
+      "shouldMatch": [
+        "\"xi-api-key\": \"abcdef0123456789abcdef\",",
+        "headers[\"xi-api-key\"] = \"0123456789abcdef0123\";",
+        "xi-api-key: 'sk_0123456789abcdef0123'"
+      ],
+      "shouldNotMatch": [
+        "\"xi-api-key\": process.env.ELEVENLABS_API_KEY,",
+        "headers[\"xi-api-key\"] = key;"
+      ]
+    },
+    {
+      "id": "film-deterministic",
+      "description": "Rule 27: under video/ outside video/tools/ no Date, Math.random, fetch(, setTimeout, setInterval or repeat: -1",
+      "paths": [
+        "video/"
+      ],
+      "exclude": [
+        "video/tools/",
+        "video/vendor/",
+        "video/README.md",
+        "video/SPEC.md",
+        "video/STORYLINES.md",
+        "video/REVIEW.md"
+      ],
+      "from": "P10-02",
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bDate\\b|Math\\.random|\\bfetch\\(|\\bsetTimeout\\b|\\bsetInterval\\b|repeat:\\s*-1)",
+      "shouldMatch": [
+        "const t = Date.now();",
+        "x: Math.random() * 40,",
+        "const res = await fetch(\"./facts.json\");",
+        "setTimeout(show, 500);",
+        "setInterval(tick, 16);",
+        "tl.to(el, { y: 4, repeat: -1 });"
+      ],
+      "shouldNotMatch": [
+        "tl.to(page, { rotateY: -180, duration: 0.8, ease: \"power2.inOut\" });",
+        "const start = timeline.scenes[id].start;",
+        "tl.to(el, { y: 4, repeat: 2, ease: \"sine.inOut\" });"
+      ]
+    },
+    {
+      "id": "no-forbidden-space-commands",
+      "description": "SPEC 6.8 and 6.9: tools never run sf access, share, delete, login, open or env set, never publish with --team, --slug or --access, never upload with --public",
+      "paths": [
+        "tools/",
+        "video/"
+      ],
+      "exclude": [
+        "tools/sf.mjs",
+        "tools/session.mjs",
+        "tools/compiler-mem.mjs",
+        "tools/lib/browser.mjs",
+        "tools/walk.mjs",
+        "video/vendor/",
+        "video/README.md",
+        "video/SPEC.md",
+        "video/STORYLINES.md",
+        "video/REVIEW.md"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bsf(?:\\.mjs)?[\"',\\s]+(?:access|share|delete|login|open)\\b|\\benv[\"',\\s]+set\\b|--(?:team|slug|access)\\b|--public\\b)",
+      "shouldMatch": [
+        "await run(\"node\", [\"tools/sf.mjs\", \"env\", \"set\", \"CRON_KEY\", v]);",
+        "execSync(\"sf login\");",
+        "spawnSync(\"node\", [\"tools/sf.mjs\", \"open\"]);",
+        "sf([\"publish\", \"--slug\", \"nebula\"]);",
+        "sf([\"storage\", \"put\", file, \"--public\"]);",
+        "execSync(\"node tools/sf.mjs share \" + id);"
+      ],
+      "shouldNotMatch": [
+        "await run(\"node\", [\"tools/sf.mjs\", \"publish\", \"--message\", id]);",
+        "sf([\"storage\", \"put\", file, \"--content-type\", \"video/mp4\", \"--json\"]);",
+        "sf([\"versions\", \"logs\", version]);",
+        "sf([\"crons\", \"run\", name]);",
+        "const { env, setup } = options;"
+      ]
+    },
+    {
+      "id": "no-forbidden-film-commands",
+      "description": "SPEC 6.9: never run hyperframes preview, publish, cloud, feedback, open or auth login",
+      "paths": [
+        "tools/",
+        "video/",
+        "package.json"
+      ],
+      "exclude": [
+        "tools/sf.mjs",
+        "tools/session.mjs",
+        "tools/compiler-mem.mjs",
+        "tools/lib/browser.mjs",
+        "tools/walk.mjs",
+        "video/vendor/",
+        "video/README.md",
+        "video/SPEC.md",
+        "video/STORYLINES.md",
+        "video/REVIEW.md"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bhyperframes[\"',\\s]+(?:preview|publish|cloud|feedback|open)\\b|\\bauth[\"',\\s]+login\\b)",
+      "shouldMatch": [
+        "\"video:preview\": \"hyperframes preview\",",
+        "spawnSync(\"npx\", [\"hyperframes\", \"publish\"]);",
+        "execSync(\"npx hyperframes auth login\");"
+      ],
+      "shouldNotMatch": [
+        "\"video:render\": \"node video/tools/render.mjs\",",
+        "spawnSync(\"npx\", [\"hyperframes\", \"render\", \"--fps\", fps]);",
+        "execSync(\"npx hyperframes auth status\");",
+        "spawnSync(\"npx\", [\"hyperframes\", \"snapshot\"]);"
+      ]
+    },
+    {
+      "id": "data-layer-imports",
+      "description": "SPEC 4: sp/data/ never imports sp/actions/, sp/app/, sp/platform/, sp/ui/ or sp/components/",
+      "paths": [
+        "sp/data/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:actions|app|platform|ui|components)\\/",
+      "shouldMatch": [
+        "import { requireActor } from \"../platform/actor\";",
+        "import { guard } from \"../actions/guard\";",
+        "import Page from \"../app/page\";",
+        "import { DocRow } from \"../components/docRow\";"
+      ],
+      "shouldNotMatch": [
+        "import { can } from \"../lib/policy\";",
+        "import { documents } from \"../schema\";",
+        "import { db } from \"spacepress\";"
+      ]
+    },
+    {
+      "id": "actions-never-import-app",
+      "description": "SPEC 4: sp/actions/ never imports sp/app/, sp/ui/ or sp/components/",
+      "paths": [
+        "sp/actions/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:app|ui|components)\\/",
+      "shouldMatch": [
+        "import Page from \"../app/home/page\";",
+        "import { Rail } from \"../ui/rail\";",
+        "import { DocRow } from \"../components/docRow\";"
+      ],
+      "shouldNotMatch": [
+        "import { requireActor } from \"../platform/actor\";",
+        "import * as documents from \"../data/documents\";"
+      ]
+    },
+    {
+      "id": "ui-imports-core-only",
+      "description": "SPEC 4: the server-rendered fragments (sp/components/, F1003) import sp/lib/ only",
+      "paths": [
+        "sp/components/"
+      ],
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:\\bfrom\\s+|\\bimport\\s+|\\bimport\\s*\\(\\s*|\\brequire\\s*\\(\\s*)[\"'][^\"']*\\b(?:data|actions|app|platform)\\/",
+      "shouldMatch": [
+        "import * as documents from \"../data/documents\";",
+        "import { requireActor } from \"../platform/actor\";",
+        "import { createFolder } from \"../actions/folders\";"
+      ],
+      "shouldNotMatch": [
+        "import { roleLabel } from \"../lib/policy\";",
+        "import type { Caps } from \"../lib/types\";"
+      ]
+    }
+  ]
+}

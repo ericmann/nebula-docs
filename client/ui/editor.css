@@ -1,0 +1,480 @@
+/* The editor bundle's styles (docs/mock/README.md tokens). Built into /nebula/nebula-editor.css. */
+[data-nebula-mount][data-nebula-ready="1"] {
+  --nebula-ready: 1;
+}
+
+/* Footnote numbers are derived from order, never stored (docs/SPEC.md 6.4). */
+.nebula-editor {
+  counter-reset: footnote;
+}
+.nebula-editor sup.footnote-ref::after {
+  counter-increment: footnote;
+  content: counter(footnote);
+}
+.nebula-editor ol.footnotes {
+  border-top: 1px solid #e4e6ea;
+  padding-top: 6px;
+  font-size: 0.85em;
+}
+
+/* The frame (docs/mock/Editor.dc.html): toolbar 40 px, outline 200 px beside the desk, status bar 26 px. */
+.nebula-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #ffffff;
+  color: #16181d;
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+}
+.nebula-toolbar {
+  flex: 0 0 40px;
+  height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e4e6ea;
+}
+.nebula-row {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+.nebula-outline {
+  flex: 0 0 200px;
+  width: 200px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-right: 1px solid #e4e6ea;
+}
+.nebula-desk {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  background: #eef0f2;
+  padding: 24px 0;
+}
+.nebula-desk:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: -2px;
+}
+.nebula-status {
+  flex: 0 0 26px;
+  height: 26px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid #e4e6ea;
+  color: #5f646d;
+  font-size: 12px;
+}
+
+/* The continuous sheet: width and padding are set from pageBox by client/ui/frame.ts, never here. */
+.nebula-sheet {
+  box-sizing: border-box;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1, 0 6px 20px rgba(22, 24, 29, 0.08);
+  border-radius: 0;
+}
+
+/* Document type: the sheet carries --nebula-doc-font, --nebula-doc-size and --nebula-doc-line. */
+.nebula-sheet .nebula-editor {
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: var(--nebula-doc-size, 11pt);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+  outline: none;
+  min-height: 100%;
+}
+.nebula-sheet .nebula-editor p {
+  margin: 0 0 0.5em;
+}
+.nebula-sheet .nebula-editor .doc-title {
+  font-size: 26pt;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0 0 0.4em;
+}
+.nebula-sheet .nebula-editor [data-level] {
+  font-weight: 600;
+  margin: 1em 0 0.4em;
+}
+.nebula-sheet .nebula-editor [data-level="1"] {
+  font-size: 16pt;
+  line-height: 1.3;
+}
+.nebula-sheet .nebula-editor [data-level="2"] {
+  font-size: 13pt;
+  line-height: 1.35;
+}
+.nebula-sheet .nebula-editor [data-level="3"] {
+  font-size: var(--nebula-doc-size, 11pt);
+}
+.nebula-sheet .nebula-editor [data-level="4"] {
+  font-size: var(--nebula-doc-size, 11pt);
+  font-style: italic;
+}
+.nebula-sheet .nebula-editor[contenteditable="false"] {
+  cursor: default;
+}
+
+/* Toolbar controls: 28 px high, 6 px radius (docs/mock/README.md "Controls"). */
+.nebula-toolbar[hidden] {
+  display: none;
+}
+.nebula-toolbar {
+  gap: 2px;
+  overflow-x: auto;
+}
+.nebula-control {
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-button {
+  min-width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nebula-button:hover {
+  background: #eef0f2;
+}
+.nebula-button[aria-pressed="true"] {
+  background: #eef0ff;
+  color: #3d4ee8;
+}
+.nebula-button[aria-disabled="true"] {
+  color: #5f646d;
+  opacity: 0.5;
+  cursor: default;
+}
+.nebula-control:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+.nebula-select {
+  padding: 0 6px;
+  border: 1px solid #e4e6ea;
+  background: #ffffff;
+}
+.nebula-separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: #e4e6ea;
+}
+.nebula-zoom-slot:empty {
+  display: none;
+}
+.nebula-glyph-bold {
+  font-weight: 700;
+}
+.nebula-glyph-italic {
+  font-style: italic;
+  font-family: "Source Serif 4", serif;
+}
+.nebula-glyph-underline {
+  text-decoration: underline;
+}
+.nebula-glyph-strike {
+  text-decoration: line-through;
+}
+.nebula-menu {
+  position: relative;
+  display: inline-flex;
+}
+.nebula-menu-list[hidden] {
+  display: none;
+}
+.nebula-menu-list {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  z-index: 20;
+  min-width: 160px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08);
+}
+.nebula-menu-item {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nebula-menu-item:hover,
+.nebula-menu-item:focus {
+  background: #eef0f2;
+  outline: none;
+}
+/* A checked item shows a dot; generated text would change the item's accessible name. */
+.nebula-menu-item[role="menuitemcheckbox"]::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+.nebula-menu-item[aria-checked="true"]::before {
+  background: #3d4ee8;
+}
+
+.nebula-menu[hidden] {
+  display: none;
+}
+
+/* Dialogs (client/ui/dialog.ts): controls 30 px in forms and panels. */
+.nebula-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 120px;
+  background: rgba(22, 24, 29, 0.2);
+}
+.nebula-dialog {
+  width: 360px;
+  box-sizing: border-box;
+  padding: 16px;
+  background: #ffffff;
+  color: #16181d;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08);
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+}
+.nebula-dialog-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.nebula-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nebula-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nebula-field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.nebula-input {
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  font: inherit;
+  color: #16181d;
+}
+.nebula-input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.nebula-dialog-message {
+  margin: 10px 0 0;
+  color: #b3261e;
+}
+.nebula-dialog-message[hidden] {
+  display: none;
+}
+.nebula-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.nebula-dialog-button {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font: inherit;
+  cursor: pointer;
+}
+.nebula-dialog-primary {
+  border-color: #3d4ee8;
+  background: #3d4ee8;
+  color: #ffffff;
+}
+.nebula-dialog-button:focus-visible,
+.nebula-input:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+
+/* Tables and rules in the document. */
+.nebula-sheet .nebula-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 0.5em;
+}
+.nebula-sheet .nebula-editor th,
+.nebula-sheet .nebula-editor td {
+  border: 1px solid #c9cdd3;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+.nebula-sheet .nebula-editor th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+.nebula-sheet .nebula-editor .selectedCell {
+  background: #eef0ff;
+}
+.nebula-sheet .nebula-editor hr {
+  border: 0;
+  border-top: 1px solid #c9cdd3;
+}
+.nebula-sheet .nebula-editor .page-break {
+  border-top: 1px dashed #c9cdd3;
+  margin: 1em 0;
+  height: 0;
+}
+
+/* The outline rail (docs/mock/Editor.dc.html): 12.5 px rows, 12 px of indent per level (set inline). */
+.nebula-outline {
+  padding: 12px 8px;
+  font-size: 12.5px;
+}
+.nebula-outline-heading {
+  padding: 0 8px 6px;
+  font-size: 11.5px;
+  color: #5f646d;
+}
+.nebula-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nebula-outline-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #16181d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nebula-outline-row:hover {
+  background: #eef0f2;
+}
+.nebula-outline-row[aria-current="location"] {
+  background: #eef0ff;
+  color: #3d4ee8;
+  font-weight: 600;
+}
+.nebula-outline-row:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: -2px;
+}
+.nebula-outline-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nebula-outline-page {
+  color: #5f646d;
+  font-weight: 400;
+}
+
+/* The status bar: page indicator, words, paper line, zoom, then the save state where the page has none. */
+.nebula-status {
+  gap: 16px;
+}
+.nebula-status [data-slot]:empty {
+  display: none;
+}
+
+/* Text for screen readers only (the outline row's ", page "). */
+.nebula-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The outline's sentence when the document has no headings. */
+.nebula-outline-empty {
+  padding: 4px 8px;
+  color: #5f646d;
+  font-size: 12px;
+}
+
+/* Narrow mode (client/ui/narrow.ts, below 900 px): a bar with the title, zoom and Comment; no outline, no setup
+   panel; the pages keep their size and pan inside the desk. */
+.nebula-narrow-title {
+  display: none;
+}
+.nebula-narrow .nebula-narrow-title {
+  display: inline-block;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+  color: #16181d;
+}
+.nebula-narrow .nebula-toolbar > *:not(.nebula-narrow-title):not([data-narrow-keep]) {
+  display: none !important;
+}
+.nebula-narrow .nebula-outline,
+.nebula-narrow .nebula-setup-panel {
+  display: none !important;
+}
+.nebula-narrow .nebula-desk {
+  overflow: auto;
+}
+.nebula-narrow-line {
+  margin: 0;
+  padding: 6px 12px;
+  background: #fff8db;
+  border-bottom: 1px solid #ead48a;
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+  color: #16181d;
+}
+@media print {
+  .nebula-narrow-line {
+    display: none !important;
+  }
+}

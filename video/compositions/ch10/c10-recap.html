@@ -1,0 +1,86 @@
+<!-- Chapter 10, scene 2 (SPEC 6.9 row 10): the three things, named one after another below the frame, each
+     with its own entrance, while the camera drifts over the finished page. The frame then slides off the desk,
+     uncovering the sheet that the close is written on. -->
+<template>
+  <style>
+    #c10-recap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c10-recap-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c10-recap-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c10-recap-2-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c10-recap-2-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c10-recap-3-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c10-recap-3-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c10-recap .c10-sheet {
+      left: 620px;
+      top: 100px;
+    }
+  </style>
+  <div id="c10-recap" data-composition-id="c10-recap" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div class="nd-sheet c10-sheet"></div>
+    <div id="c10-recap-frame" class="nd-frame">
+        <div id="c10-recap-cam" class="nd-cam">
+          <img id="c10-recap-img" src="assets/captures/ch2-last-line.png" data-file="assets/captures/ch2-last-line.png" alt="" />
+          <div id="c10-recap-ring" class="nd-ring"></div>
+          <div id="c10-recap-caret" class="nd-caret"></div>
+          <svg id="c10-recap-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c10-recap-label" class="nd-label"></div>
+    <div id="c10-recap-2-label" class="nd-label"></div>
+    <div id="c10-recap-3-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c10-recap";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-last-line");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const page = H.box("ch2-zoom-back", "page");
+      const onPage = P.view(image, page, 1.1);
+      H.glide(tl, "#c10-recap-cam", image, WIDE, [{ at: S.cue(ID, "real pages"), state: onPage }], WIDE, end - 0.6);
+      H.label(tl, "#c10-recap-label", ID, "write on real pages", S.cue(ID, "write"), S.cue(ID, "review") - 0.3, "words");
+      H.label(tl, "#c10-recap-2-label", ID, "review with signed-in people", S.cue(ID, "review"), S.cue(ID, "print") - 0.3, "ink");
+      H.label(tl, "#c10-recap-3-label", ID, "print exactly what you see on screen", S.cue(ID, "print"), end - 0.7, "line");
+      // The frame leaves the desk (exit: power3.in), uncovering the sheet of the close.
+      P.slideOff(tl, "#c10-recap-frame", end - 0.6, 0.5);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

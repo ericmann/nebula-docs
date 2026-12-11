@@ -1,0 +1,70 @@
+<!-- Chapter 7, scene 6 (SPEC 6.9 row 7): the file in Word. The structure the file carries (the outline of
+     headings) is ringed while the narrator lists it. The chapter ends as the frame turns over onto chapter 8's first
+     capture (the paper motif). -->
+<template>
+  <style>
+    #c7-roundtrip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c7-roundtrip-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c7-roundtrip-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c7-roundtrip" data-composition-id="c7-roundtrip" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c7-roundtrip-next" class="nd-frame">
+      <div id="c7-roundtrip-next-cam" class="nd-cam"><img id="c7-roundtrip-next-img" src="assets/captures/ch8-people.png" alt="" /></div>
+    </div>
+    <div class="nd-frame-turn">
+      <div id="c7-roundtrip-turn" class="nd-turn">
+      <div id="c7-roundtrip-frame" class="nd-face nd-frame-face">
+        <div id="c7-roundtrip-cam" class="nd-cam">
+          <img id="c7-roundtrip-img" src="assets/captures/ch7-download.png" data-file="assets/captures/ch7-download.png" alt="" />
+          <div id="c7-roundtrip-ring" class="nd-ring"></div>
+          <div id="c7-roundtrip-caret" class="nd-caret"></div>
+          <svg id="c7-roundtrip-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+      <div class="nd-face nd-face-back nd-frame-face" style="transform: rotateY(180deg)"></div>
+      </div>
+    </div>
+    <div id="c7-roundtrip-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c7-roundtrip";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch7-download");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const outline = H.box("ch7-imported", "outline");
+      const onOutline = P.view(image, outline, 1.4);
+      H.glide(tl, "#c7-roundtrip-cam", image, WIDE, [{ at: S.cue(ID, "headings"), state: onOutline }], WIDE, end - 0.9);
+      H.ring(tl, "#c7-roundtrip-ring", S.cue(ID, "headings"), end - 1.6, outline, onOutline.scale);
+      H.label(tl, "#c7-roundtrip-label", ID, "where you left them", S.cue(ID, "where"), end - 1.0, "words");
+
+      // The chapter change: the frame turns over onto chapter 8's first capture, the top of the admin page.
+      const next = H.img("ch8-people");
+      document.getElementById("c7-roundtrip-next-img").style.width = next.width + "px";
+      P.place(tl, "#c7-roundtrip-next-cam", 0, H.wide(next, true));
+      P.turn(tl, "#c7-roundtrip-turn", end - 0.9, 0.8);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

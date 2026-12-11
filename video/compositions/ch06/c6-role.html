@@ -1,0 +1,57 @@
+<!-- Chapter 6, scene 2 (SPEC 6.9 row 6): Dev holds the commenter role. His card is ringed while discussing is
+     named, then the highlighted text he cannot edit. -->
+<template>
+  <style>
+    #c6-role {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c6-role-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c6-role-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c6-role" data-composition-id="c6-role" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c6-role-frame" class="nd-frame">
+        <div id="c6-role-cam" class="nd-cam">
+          <img id="c6-role-img" src="assets/captures/ch6-dev-comment.png" data-file="assets/captures/ch6-dev-comment.png" alt="" />
+          <div id="c6-role-ring" class="nd-ring"></div>
+          <div id="c6-role-caret" class="nd-caret"></div>
+          <svg id="c6-role-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c6-role-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c6-role";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch6-dev-comment");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const card = H.box("ch6-dev-comment", "card", 4);
+      const highlight = H.box("ch6-dev-comment", "highlight", 4);
+      const onBoth = P.view(image, H.union([card, highlight]), 1.3);
+      H.glide(tl, "#c6-role-cam", image, WIDE, [{ at: S.cue(ID, "commenter"), state: onBoth }], WIDE, end);
+      H.ring(tl, "#c6-role-ring", S.cue(ID, "discuss"), S.cue(ID, "but") - 0.2, card, onBoth.scale);
+      H.ring(tl, "#c6-role-ring", S.cue(ID, "cannot"), end - 1.3, highlight, onBoth.scale);
+      H.label(tl, "#c6-role-label", ID, "cannot edit the text", S.cue(ID, "cannot"), end - 1.3, "ink");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

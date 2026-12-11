@@ -1,0 +1,66 @@
+<!-- Chapter 7, scene 1 (SPEC 6.9 row 7): import a .docx. Chapter 6 ended with this folder sliding onto the
+     desk. The pointer presses "Import .docx"; as the conversion is named, the imported document wipes in. -->
+<template>
+  <style>
+    #c7-import {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c7-import-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c7-import-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c7-import" data-composition-id="c7-import" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c7-import-frame" class="nd-frame">
+        <div id="c7-import-cam" class="nd-cam">
+          <img id="c7-import-img" src="assets/captures/ch7-import.png" data-file="assets/captures/ch7-import.png" alt="" />
+          <img id="c7-import-doc" class="nd-over" src="assets/captures/ch7-imported.png" data-file="assets/captures/ch7-imported.png" alt="" />
+          <div id="c7-import-ring" class="nd-ring"></div>
+          <div id="c7-import-caret" class="nd-caret"></div>
+          <svg id="c7-import-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c7-import-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c7-import";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch7-import");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const TOP = H.wide(image, true);
+      const doc = H.img("ch7-imported");
+      const button = H.box("ch7-import", "button", 4);
+      const onButton = P.view(image, button, 1.8);
+      const pressed = S.cue(ID, "import") + 0.4;
+      const converted = S.cue(ID, "conversion");
+      H.glide(tl, "#c7-import-cam", image, TOP, [
+        { at: S.cue(ID, "import"), state: onButton },
+        { at: converted + 0.6, state: H.wide(doc) },
+      ], H.wide(doc), end);
+      H.point(tl, "#c7-import-pointer", { x: button.x - 400, y: button.y + 300 }, H.mid(button), pressed, onButton.scale, 0.6);
+      H.away(tl, "#c7-import-pointer", pressed + 0.4);
+      H.ring(tl, "#c7-import-ring", pressed + 0.2, converted - 0.3, button, onButton.scale);
+      H.reveal(tl, "#c7-import-doc", converted, null, doc);
+      H.label(tl, "#c7-import-label", ID, "right here in your browser", S.cue(ID, "right here"), end - 0.6, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

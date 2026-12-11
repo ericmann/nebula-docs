@@ -1,0 +1,796 @@
+/* Tokens and shells of docs/mock/README.md. Interface type is Geist, served by the Space itself from /nebula/fonts/
+   (copied there by tools/build-client.mjs; rule 19: same origin, no absolute URL). */
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("/nebula/fonts/geist-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --chrome: #ffffff;
+  --desk: #eef0f2;
+  --hairline: #e4e6ea;
+  --ink: #16181d;
+  --muted: #5f646d;
+  --accent: #3d4ee8;
+  --accent-strong: #2a39b8;
+  --accent-tint: #eef0ff;
+  --highlight: #ffe58a;
+  --para-tint: #fff6d6;
+  --notice: #fff8db;
+  --notice-line: #ead48a;
+  --page-edge: #d9dce1;
+  --radius: 6px;
+  --control-toolbar: 28px;
+  --control-form: 30px;
+  --rail-width: 208px;
+  --bar-height: 48px;
+  --ui-font: Geist, system-ui, sans-serif;
+  --doc-font: "Source Serif 4", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  background: var(--chrome);
+  color: var(--ink);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-strong);
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* The main region takes focus from "Skip to content" without drawing a ring round the page. */
+.main:focus {
+  outline: none;
+}
+
+/* "Skip to content": the first stop on every page, shown when it has focus. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 100;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--chrome);
+  color: var(--accent);
+  border: 1px solid var(--hairline);
+}
+.skip-link:focus {
+  top: 8px;
+}
+
+.shell {
+  min-height: 100vh;
+}
+.main {
+  margin: 0;
+  padding: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+.nowrap {
+  white-space: nowrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Controls: 28 px in toolbars, 30 px in forms and panels, 6 px radius. */
+.button,
+button,
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select {
+  box-sizing: border-box;
+  height: var(--control-form);
+  border-radius: var(--radius);
+  font: inherit;
+}
+.button,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  background: var(--chrome);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary,
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+.button.ghost,
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+.button.danger,
+button.danger {
+  color: #a3261c;
+}
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  background: var(--chrome);
+  color: var(--ink);
+}
+textarea {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  font: inherit;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field-error,
+[role="alert"] {
+  color: #a3261c;
+}
+
+/* Library shell. */
+.library {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+}
+.rail {
+  flex: 1 1 var(--rail-width);
+  max-width: var(--rail-width);
+  box-sizing: border-box;
+  padding: 12px;
+  border-right: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 12px;
+}
+.rail-product {
+  font-weight: 600;
+}
+.rail-org {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rail-new {
+  margin-bottom: 10px;
+}
+.rail-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--control-toolbar);
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.rail-link.current {
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail-badge {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rail-heading {
+  padding: 14px 8px 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rail-spacer {
+  flex: 1;
+  min-height: 16px;
+}
+.library-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 16px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.library-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Document shell. */
+.document {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: var(--bar-height);
+  flex: none;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.topbar-right {
+  gap: 8px;
+}
+.topbar-home {
+  display: inline-flex;
+}
+.topbar-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.document-body {
+  flex: 1;
+  min-height: 0;
+}
+.topbar-save {
+  min-width: 0;
+}
+/* The editor's host: the desk the bundle mounts the sheet onto (docs/mock/Editor.dc.html). */
+.editor-host {
+  min-height: 100%;
+  background: var(--desk);
+}
+.editor-root {
+  min-height: calc(100vh - var(--bar-height));
+}
+.document-column {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Notice and "View as". */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--notice-line);
+  border-radius: var(--radius);
+  background: var(--notice);
+}
+.notice-actions {
+  display: flex;
+  gap: 14px;
+}
+.acting-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: var(--accent-tint);
+  border-bottom: 1px solid var(--hairline);
+}
+.acting-form {
+  margin: 0;
+}
+.acting-form .button {
+  height: var(--control-toolbar);
+}
+
+/* Text for roles and status (never color alone). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+/* Tables (36 px rows). */
+table.dense {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.dense th {
+  padding: 6px 12px 6px 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
+table.dense td {
+  height: 36px;
+  padding: 0 12px 0 0;
+  border-bottom: 1px solid var(--desk);
+}
+
+/* Single-column pages: landing, setup, join, waiting, not found. */
+.landing,
+.narrow,
+.not-found {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+form.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.row-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.row-form select,
+.row-form button {
+  height: var(--control-toolbar);
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 420px;
+}
+.narrow-form {
+  max-width: 420px;
+}
+.admin {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+label.inline {
+  display: inline-flex;
+}
+
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.demo-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 520px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--desk);
+}
+
+/* Library lists (docs/mock/Main.dc.html). */
+.small {
+  font-size: 12px;
+}
+.filter {
+  width: 240px;
+}
+.library-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 155px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.thumb-sheet {
+  width: 155px;
+  height: 201px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--page-edge), 0 3px 10px rgba(22, 24, 29, 0.07);
+}
+.thumb-page {
+  padding: 18px 16px;
+  font-family: var(--doc-font);
+}
+.thumb-title {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.thumb-name {
+  font-weight: 600;
+}
+table.docs {
+  min-width: 760px;
+}
+.doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.icon {
+  display: inline-flex;
+}
+.row-more {
+  width: 1%;
+  text-align: right;
+}
+.row-more details,
+.new-folder {
+  position: relative;
+}
+.row-more summary,
+.new-folder summary {
+  list-style: none;
+  cursor: pointer;
+}
+.row-more summary {
+  color: var(--muted);
+  padding: 0 6px;
+}
+.more-panel {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  min-width: 240px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--chrome);
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.empty-state {
+  padding: 24px 0;
+}
+.folder-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: center;
+  height: 36px;
+}
+details.inline {
+  display: inline-block;
+}
+
+/* Version history (docs/mock/History.dc.html for content; the document shell and a 760 px column for look). */
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0 40px;
+}
+.version-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.version-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.version-row[aria-current="page"] {
+  background: var(--accent-tint);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.version-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.history-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.history-actions {
+  display: flex;
+  gap: 8px;
+}
+.history-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.history-name label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.history-preview {
+  overflow-x: auto;
+}
+.error-text {
+  color: #b42318;
+}
+
+/* Sharing (docs/mock/Share.dc.html for content; the document shell and a 760 px column for look, no gray cards). */
+.share-section {
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.form-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.share-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.share-field select {
+  min-width: 240px;
+}
+.share-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.access-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Notifications (docs/SPEC.md 6.6): unread rows say "New" in words; the weight is extra, never the only sign. */
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+.notification {
+  border-bottom: 1px solid var(--hairline);
+}
+.notification-link {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 4px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.notification-link:hover {
+  background: var(--accent-tint);
+}
+.notification.unread .notification-sentence {
+  font-weight: 600;
+}
+.notification-new {
+  flex: none;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.notification-sentence {
+  flex: 1;
+  min-width: 0;
+}
+.notification-time {
+  flex: none;
+}
+
+/* Admin counts and document recovery (docs/mock/Admin.dc.html for content; the library shell look). */
+.admin-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.count-block {
+  flex: 1 1 160px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+.count-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+.recovery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+.recovery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Narrow windows (docs/SPEC.md 2: below 900 px the app reads and comments). The rail becomes a top bar with a
+   "Menu" disclosure; tables scroll sideways in their own container; forms stack. */
+.narrow-menu {
+  display: none;
+}
+@media screen and (max-width: 899px) {
+  .library {
+    flex-direction: column;
+  }
+  .library > .rail {
+    display: none;
+  }
+  .narrow-menu {
+    display: block;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .narrow-menu > .rail {
+    max-width: none;
+    border-right: none;
+    padding: 8px 0 0;
+  }
+  .library-main {
+    padding: 12px 16px 20px;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .form-line,
+  .library-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,68 @@
+<!-- The camera on a captured screen (SPEC 6.9 "Motion"): it drifts, glides to each measured box as it is named,
+     rings the box with the rest dimmed, and shows a change of state as a second still whose changed region wipes
+     in over the first, aligned on the page frame. A label appears on its cue and then holds still. Chapter scenes
+     build the same pieces through window.NDCamera and window.NDHighlight. -->
+<html
+  data-composition-variables='[
+    {"id":"src","type":"string","label":"Capture","default":"assets/captures/setup-before.png"},
+    {"id":"next","type":"string","label":"Next still","default":"assets/captures/setup-after.png"},
+    {"id":"imgW","type":"number","label":"Capture width (px)","default":3200},
+    {"id":"imgH","type":"number","label":"Capture height (px)","default":2000},
+    {"id":"box","type":"string","label":"Named box (x,y,w,h in image px)","default":"1200,560,800,420"},
+    {"id":"changed","type":"string","label":"Changed region (x,y,w,h)","default":"1100,400,1000,900"},
+    {"id":"label","type":"string","label":"Label","default":"Name the organization"},
+    {"id":"maxFreeze","type":"number","label":"Longest still stretch (s)","default":2.5}
+  ]'
+>
+  <template>
+    <style>
+      #camera {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #camera-next {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+      }
+      #camera-label {
+        left: 240px;
+        top: 1006px;
+        font-size: 40px;
+      }
+      #camera-label span {
+        display: inline-block;
+        margin-right: 0.25em;
+        opacity: 0;
+      }
+    </style>
+    <div id="camera" data-composition-id="camera" data-width="1920" data-height="1080">
+      <div class="nd-desk"></div>
+      <div class="nd-frame">
+        <div id="camera-cam" class="nd-cam">
+          <img id="camera-img" data-var-src="src" src="assets/captures/setup-before.png" alt="" />
+          <img id="camera-next" data-var-src="next" src="assets/captures/setup-after.png" alt="" />
+        </div>
+        <div id="camera-ring" class="nd-ring"></div>
+      </div>
+      <div id="camera-label" class="nd-label"></div>
+    </div>
+    <script>
+      const v = window.__hyperframes.getVariables();
+      const img = { width: Number(v.imgW), height: Number(v.imgH) };
+      const box4 = (s) => { const [x, y, w, h] = String(s).split(",").map(Number); return { x, y, width: w, height: h }; };
+      for (const id of ["camera-img", "camera-next"]) document.getElementById(id).style.width = img.width + "px";
+      const labelEl = document.getElementById("camera-label");
+      const words = String(v.label).split(" ").map((w) => { const s = document.createElement("span"); s.textContent = w; labelEl.appendChild(s); return s; });
+      const tl = gsap.timeline({ paused: true });
+      const box = box4(v.box);
+      const end = window.NDCamera.follow(tl, "#camera-cam", img, [{ at: 2.2, box, zoom: 1.8 }], 0, 6, Number(v.maxFreeze));
+      window.NDHighlight.ring(tl, "#camera-ring", 2.4, 4.2, box, window.NDPaper.view(img, box, 1.8));
+      window.NDHighlight.label(tl, words, 2.4, "words");
+      window.NDCamera.reveal(tl, "#camera-next", 4.6, box4(v.changed), img);
+      window.__timelines["camera"] = tl;
+    </script>
+  </template>
+</html>

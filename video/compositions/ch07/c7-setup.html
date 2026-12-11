@@ -1,0 +1,72 @@
+<!-- Chapter 7, scene 3 (SPEC 6.9 row 7): page setup. The pointer presses Page setup and its panel wipes in;
+     the left margin is ringed as margins are named; the pointer widens it and the repaginated pages wipe in, with the
+     outline's new page numbers ringed. -->
+<template>
+  <style>
+    #c7-setup {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c7-setup-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c7-setup-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c7-setup" data-composition-id="c7-setup" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c7-setup-frame" class="nd-frame">
+        <div id="c7-setup-cam" class="nd-cam">
+          <img id="c7-setup-img" src="assets/captures/ch7-imported.png" data-file="assets/captures/ch7-imported.png" alt="" />
+          <img id="c7-setup-panel" class="nd-over" src="assets/captures/ch7-setup.png" data-file="assets/captures/ch7-setup.png" alt="" />
+          <img id="c7-setup-wider" class="nd-over" src="assets/captures/ch7-repaginated.png" data-file="assets/captures/ch7-repaginated.png" alt="" />
+          <div id="c7-setup-ring" class="nd-ring"></div>
+          <div id="c7-setup-caret" class="nd-caret"></div>
+          <svg id="c7-setup-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c7-setup-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c7-setup";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch7-setup");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const button = H.box("ch7-setup", "panel", 4);
+      const left = H.box("ch7-setup", "left", 6);
+      const outline = H.box("ch7-imported", "outline");
+      const onPanel = P.view(image, H.union([button, left]), 1.4);
+      const onAll = P.view(image, H.union([outline, left]), 1.0);
+      const opened = 0.9;
+      const widened = S.cue(ID, "margin,") + 0.3;
+      H.glide(tl, "#c7-setup-cam", image, WIDE, [
+        { at: S.cue(ID, "paper"), state: onPanel },
+        { at: S.cue(ID, "pages"), state: onAll },
+      ], WIDE, end);
+      H.point(tl, "#c7-setup-pointer", { x: button.x - 200, y: button.y + 400 }, H.mid(button), opened, WIDE.scale, 0.6);
+      H.reveal(tl, "#c7-setup-panel", opened, null, image);
+      H.ring(tl, "#c7-setup-ring", S.cue(ID, "margins"), widened - 0.1, left, onPanel.scale);
+      H.point(tl, "#c7-setup-pointer", H.mid(button), H.mid(left), widened, onPanel.scale, 0.8, true);
+      H.away(tl, "#c7-setup-pointer", widened + 0.5);
+      H.reveal(tl, "#c7-setup-wider", widened, null, image);
+      H.ring(tl, "#c7-setup-ring", S.cue(ID, "repaginate"), end - 1.3, outline, onAll.scale);
+      H.label(tl, "#c7-setup-label", ID, "the pages repaginate", S.cue(ID, "the pages"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,90 @@
+<!-- Chapter 3, scene 5 (SPEC 6.9 row 3): replace everywhere. The pointer presses Replace all, the replaced
+     text and the outline follow (wipes between aligned stills), and the outline is ringed as it is named. The chapter
+     ends as a sheet slides onto the desk over the frame, carrying chapter 4's first capture (the paper motif). -->
+<template>
+  <style>
+    #c3-replace {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c3-replace-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c3-replace-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c3-replace-sheet {
+      position: absolute;
+      left: 240px;
+      top: 90px;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--nd-sheet);
+      box-shadow: var(--nd-shadow);
+    }
+  </style>
+  <div id="c3-replace" data-composition-id="c3-replace" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c3-replace-frame" class="nd-frame">
+        <div id="c3-replace-cam" class="nd-cam">
+          <img id="c3-replace-img" src="assets/captures/ch3-find.png" data-file="assets/captures/ch3-find.png" alt="" />
+          <img id="c3-replace-act" class="nd-over" src="assets/captures/ch3-replace-01.png" data-file="assets/captures/ch3-replace-01.png" alt="" />
+          <img id="c3-replace-done" class="nd-over" src="assets/captures/ch3-replace.png" data-file="assets/captures/ch3-replace.png" alt="" />
+          <div id="c3-replace-ring" class="nd-ring"></div>
+          <div id="c3-replace-caret" class="nd-caret"></div>
+          <svg id="c3-replace-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c3-replace-label" class="nd-label"></div>
+    <div id="c3-replace-sheet">
+      <div id="c3-replace-sheet-cam" class="nd-cam"><img id="c3-replace-sheet-img" src="assets/captures/ch4-saved-a.png" data-file="assets/captures/ch4-saved-a.png" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c3-replace";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch3-replace");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const panel = H.box("ch3-replace", "panel", 6);
+      const outline = H.box("ch3-replace", "outline");
+      const onPanel = P.view(image, panel, 1.6);
+      const onOutline = P.view(image, outline, 1.5);
+      const press = S.cue(ID, "everywhere");
+      // Replace all sits at the right of the replace field, under the find field.
+      const button = { x: panel.x + panel.width - 110, y: panel.y + panel.height + 28, width: 100, height: 40 };
+      H.glide(tl, "#c3-replace-cam", image, WIDE, [
+        { at: S.cue(ID, "Replace"), state: onPanel },
+        { at: S.cue(ID, "outline"), state: onOutline },
+      ], WIDE, end - 0.9);
+      H.point(tl, "#c3-replace-pointer", H.mid(panel), H.mid(button), press, onPanel.scale, 0.6);
+      H.away(tl, "#c3-replace-pointer", press + 0.4);
+      H.reveal(tl, "#c3-replace-act", press, null, image);
+      H.reveal(tl, "#c3-replace-done", S.cue(ID, "once"), null, image);
+      H.ring(tl, "#c3-replace-ring", S.cue(ID, "outline"), end - 1.4, outline, onOutline.scale);
+      H.label(tl, "#c3-replace-label", ID, "Replace a phrase everywhere", S.cue(ID, "Replace") + 0.2, S.cue(ID, "outline") - 0.3, "ink");
+
+      // The chapter change: chapter 4's first capture arrives on a sheet sliding onto the desk (0.9 s, expo.out).
+      const next = H.img("ch4-saved-a");
+      document.getElementById("c3-replace-sheet-img").style.width = next.width + "px";
+      P.place(tl, "#c3-replace-sheet-cam", 0, H.wide(next));
+      P.slideOn(tl, "#c3-replace-sheet", end - 0.95, 0.9);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

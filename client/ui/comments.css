@@ -1,0 +1,220 @@
+/* Comment highlights (client/editor/commentDecorations.ts; docs/SPEC.md 6.6 "Comments"; docs/mock/README.md
+   tokens: comment highlight #FFE58A, paragraph tint #FFF6D6, accent #3D4EE8). Decorations only: none of this
+   enters the document. */
+.nebula-editor .nebula-comment-highlight {
+  background-color: #ffe58a;
+}
+.nebula-editor .nebula-comment-block {
+  background-color: #fff6d6;
+}
+.nebula-editor .nebula-comment-highlight.nebula-comment-selected,
+.nebula-editor .nebula-comment-block.nebula-comment-selected {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+
+@media print {
+  html.nebula-printing .nebula-comment-highlight,
+  html.nebula-printing .nebula-comment-block {
+    background: none !important;
+    outline: none !important;
+  }
+}
+
+/* The comment margin and its cards (client/ui/commentsMargin.ts, commentCard.ts; docs/mock/Editor.dc.html). */
+.nebula-comment-counts {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 12px;
+  color: #5f646d;
+}
+.nebula-comment-counts strong {
+  color: #16181d;
+}
+.nebula-comment-count-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5f646d;
+  font: inherit;
+  cursor: pointer;
+}
+.nebula-comment-count-button:hover,
+.nebula-comment-count-button:focus-visible {
+  color: #3d4ee8;
+}
+.nebula-comment-cards {
+  position: relative;
+}
+.nebula-comment-card {
+  position: absolute;
+  left: 0;
+  width: 252px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #e4e6ea;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 12.5px;
+  line-height: 17px;
+  cursor: pointer;
+}
+.nebula-comment-card-selected {
+  border-color: #3d4ee8;
+  box-shadow: 0 4px 14px rgba(61, 78, 232, 0.14);
+  cursor: default;
+}
+.nebula-comment-card:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+.nebula-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.nebula-card-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 600;
+}
+.nebula-card-time,
+.nebula-card-count,
+.nebula-card-attached {
+  color: #5f646d;
+}
+.nebula-card-attached,
+.nebula-card-count {
+  margin-top: 4px;
+}
+.nebula-card-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* A long comment scrolls inside its card (docs/tuning.md "limits.commentMax"), so the card stays usable. */
+  max-height: 240px;
+  overflow-y: auto;
+}
+.nebula-card-deleted {
+  color: #5f646d;
+  font-style: italic;
+}
+.nebula-card-reply {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e4e6ea;
+}
+.nebula-card-reply-box {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.nebula-card-reply-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* The lists and the narrow layout (client/ui/commentsPanel.ts; docs/SPEC.md 6.6 "Comments"). */
+.nebula-comment-counts[hidden],
+.nebula-comment-cards[hidden],
+.nebula-comments-count[hidden] {
+  display: none;
+}
+.nebula-comments-host {
+  position: relative;
+}
+.nebula-comments-count {
+  position: absolute;
+  top: 32px;
+  right: 20px;
+  z-index: 5;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font-family: "Geist", sans-serif;
+  font-size: 12.5px;
+  box-shadow: 0 2px 6px rgba(22, 24, 29, 0.08);
+}
+.nebula-comments-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 320px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 12px;
+  border-left: 1px solid #e4e6ea;
+  background: #f7f8f9;
+  box-shadow: -6px 0 20px rgba(22, 24, 29, 0.08);
+  font-family: "Geist", sans-serif;
+  font-size: 12.5px;
+  color: #16181d;
+}
+.nebula-comments-panel:focus {
+  outline: none;
+}
+.nebula-comments-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.nebula-comments-panel-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nebula-comments-panel-close {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font: inherit;
+  cursor: pointer;
+}
+.nebula-comments-panel-extra {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.nebula-comments-panel-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nebula-comments-panel-item {
+  margin-bottom: 12px;
+}
+.nebula-comments-panel-quote {
+  margin: 0 0 4px;
+  color: #5f646d;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.nebula-comments-panel-empty {
+  color: #5f646d;
+}
+.nebula-comments-panel .nebula-comment-card {
+  position: static;
+  width: auto;
+}

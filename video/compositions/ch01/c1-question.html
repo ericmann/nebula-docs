@@ -1,0 +1,123 @@
+<!-- Chapter 1, scene 1 (SPEC 6.9 row 1): drawn. A blank sheet slides onto the desk and settles; the question appears
+     word by word as it is said; three drawn things draw in as the narrator names them: a page, the people, a safe
+     place. The whole desk is under a slow push so the picture never holds still. Copy and timing come from
+     window.NDFilm (the script through video/timeline.json). -->
+<template>
+  <style>
+    #c1-question {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .c1-cam {
+      position: absolute;
+      inset: 0;
+    }
+    .c1-sheet {
+      left: 620px;
+      top: 100px;
+    }
+    .c1-under {
+      position: absolute;
+      inset: 0;
+      background: var(--nd-sheet);
+    }
+    .c1-page {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .c1-front {
+      background: var(--nd-sheet);
+    }
+    .c1-line {
+      position: absolute;
+      left: 64px;
+      top: 88px;
+      width: 560px;
+      font-size: 68px;
+      line-height: 1.08;
+    }
+    .c1-line span {
+      display: inline-block;
+    }
+    .c1-icons {
+      position: absolute;
+      left: 64px;
+      top: 560px;
+      width: 552px;
+      height: 200px;
+      overflow: visible;
+    }
+    .c1-icons path,
+    .c1-icons rect,
+    .c1-icons circle {
+      fill: none;
+      stroke: var(--nd-ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+  <div id="c1-question" data-composition-id="c1-question" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c1-question-cam" class="c1-cam">
+      <div id="c1-question-sheet" class="nd-sheet c1-sheet">
+        <div class="c1-under"></div>
+        <div class="c1-page">
+          <div class="nd-sheet-front c1-front">
+            <div id="c1-question-line" class="c1-line nd-display"></div>
+            <svg id="c1-question-icons" class="c1-icons" viewBox="0 0 552 200">
+              <g id="c1-question-paper">
+                <path pathLength="1" d="M48 30 H124 L152 58 V170 H48 Z M124 30 V58 H152" />
+                <path pathLength="1" d="M68 88 H132 M68 110 H132 M68 132 H112" />
+              </g>
+              <g id="c1-question-people">
+                <circle pathLength="1" cx="252" cy="70" r="22" />
+                <path pathLength="1" d="M212 160 C212 118 292 118 292 160" />
+                <circle pathLength="1" cx="306" cy="82" r="18" />
+                <path pathLength="1" d="M300 118 C324 112 344 128 344 160" />
+              </g>
+              <g id="c1-question-place">
+                <path pathLength="1" d="M410 96 L466 46 L522 96 V170 H410 Z" />
+                <rect pathLength="1" x="450" y="120" width="32" height="50" />
+              </g>
+            </svg>
+          </div>
+          <div class="nd-sheet-back" style="transform: rotateY(180deg)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c1-question";
+      const S = window.NDScene;
+      const scene = S.scene(ID);
+      const tl = gsap.timeline({ paused: true });
+
+      // The slow push over the whole drawn desk (camera: power2.inOut), continued by the next two scenes.
+      tl.set("#c1-question-cam", { transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#c1-question-cam", { scale: 1 }, { scale: 1.01, duration: window.NDPaper.dur(scene.duration), ease: "power2.inOut" }, 0);
+
+      // The sheet slides onto the desk and settles (arrive: expo.out, 0.9 s). It is already rising at frame 0, so
+      // the first frame shows the sheet on the desk, never an empty or black frame.
+      tl.fromTo("#c1-question-sheet", { y: 360, rotation: -2 }, { y: 0, rotation: 0, duration: 0.9, ease: "expo.out" }, 0);
+
+      // The question, one word as each is said (per-word blur-in), from the script's first sentence.
+      const spans = S.spans(document.getElementById("c1-question-line"), S.firstSentence(ID));
+      spans.forEach(function (el, i) {
+        const at = Math.max(0.5, scene.voiceStart + scene.words[i].start);
+        tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out" }, at);
+      });
+
+      // Each drawn thing draws in as the narrator names it.
+      [["#c1-question-paper", "page"], ["#c1-question-people", "people"], ["#c1-question-place", "safe place"]].forEach(function (pair) {
+        const at = S.cue(ID, pair[1]);
+        tl.fromTo(pair[0] + " > *", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.out", stagger: 0.12 }, at);
+      });
+
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

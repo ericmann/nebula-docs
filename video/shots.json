@@ -1,0 +1,1273 @@
+{
+  "note": "Every shot of the film, in story order (SPEC 6.9 'Capture'). persona: a demo person through View as, or null for the home account. Placeholders: {plan} from .flight/seed.json; {filmFolder}, {filmDoc}, {importDoc} and {sentRev} are found or made by the capture. writes: the shot changes the live Space, so it is never taken twice.",
+  "shots": [
+    {
+      "id": "ch2-new-doc",
+      "persona": "Maya Lindqvist",
+      "path": "/home/",
+      "steps": [
+        {
+          "do": "filmFolder",
+          "name": "Film"
+        },
+        {
+          "do": "filmDoc",
+          "name": "Quarter operating plan draft"
+        },
+        {
+          "do": "goto",
+          "path": "/d/{filmDoc}/"
+        },
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "page": ".nebula-page >> nth=0",
+        "sheet": "#nebula-root .ProseMirror",
+        "toolbar": "[role=toolbar] >> nth=0"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "creates the Film folder and the draft as Maya (find-or-create)"
+    },
+    {
+      "id": "ch2-ruler",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "ruler": ".nebula-ruler",
+        "page": ".nebula-page >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-type-title",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "type",
+          "text": "Operating plan",
+          "stills": true
+        },
+        {
+          "do": "style",
+          "label": "Title"
+        },
+        {
+          "do": "still"
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "title": "#nebula-root .ProseMirror [data-type=title]",
+        "style": "select[aria-label='Paragraph style']"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-type-heading",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "type",
+          "text": "Where we are",
+          "stills": true
+        },
+        {
+          "do": "style",
+          "label": "Heading 1"
+        },
+        {
+          "do": "still"
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "heading": "#nebula-root .ProseMirror h2 >> nth=-1"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-type-paragraph",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "style",
+          "label": "Body text"
+        },
+        {
+          "do": "type",
+          "text": "Peak season closed with fewer checkout errors than any quarter before it.",
+          "stills": true
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "paragraph": "#nebula-root .ProseMirror p >> nth=-1"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-style-menu",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretIn",
+          "text": "Where we are"
+        }
+      ],
+      "targets": {
+        "style": "select[aria-label='Paragraph style']",
+        "heading": "#nebula-root .ProseMirror h2 >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false,
+      "closeUp": "select[aria-label='Paragraph style']",
+      "note": "a native select cannot be pictured open; the control and the heading it set are the targets"
+    },
+    {
+      "id": "ch2-list",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Bulleted list"
+        },
+        {
+          "do": "still"
+        },
+        {
+          "do": "type",
+          "text": "Keep checkout steady during the sale",
+          "stills": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "type",
+          "text": "Cut supplier onboarding to days",
+          "stills": true
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "list": "#nebula-root .ProseMirror ul >> nth=-1",
+        "button": "[role=toolbar] button[aria-label='Bulleted list']"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-table",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "press",
+          "key": "ArrowUp"
+        },
+        {
+          "do": "menu",
+          "menu": "Insert",
+          "item": "Table"
+        },
+        {
+          "do": "tableDialog",
+          "rows": 2,
+          "cols": 2
+        },
+        {
+          "do": "still"
+        },
+        {
+          "do": "clickCell",
+          "index": 0
+        },
+        {
+          "do": "type",
+          "text": "Team",
+          "stills": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "type",
+          "text": "Budget change",
+          "stills": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "type",
+          "text": "Supplier operations",
+          "stills": true
+        },
+        {
+          "do": "press",
+          "key": "Tab"
+        },
+        {
+          "do": "type",
+          "text": "Up a quarter",
+          "stills": true
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "table": "#nebula-root .ProseMirror table >> nth=-1"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "an empty paragraph is kept after the table, so the last line can follow it"
+    },
+    {
+      "id": "ch2-insert-menu",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "openMenu",
+          "menu": "Insert"
+        }
+      ],
+      "targets": {
+        "menu": "[role=menu][aria-label='Insert']"
+      },
+      "writes": false,
+      "fullPage": false,
+      "note": "the Insert menu open: table, image, footnote, page break, rule"
+    },
+    {
+      "id": "ch2-zoom-two",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "zoom",
+          "value": "two"
+        }
+      ],
+      "targets": {
+        "zoom": "select[aria-label='Zoom']",
+        "pages": ".nebula-sheet"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-zoom-back",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "zoom",
+          "value": "100"
+        }
+      ],
+      "targets": {
+        "zoom": "select[aria-label='Zoom']",
+        "page": ".nebula-page >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch2-last-line",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "type",
+          "text": "Questions go to Maya before the Monday review.",
+          "stills": true
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "line": "#nebula-root .ProseMirror > p >> nth=-1"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "chapter 10 shows this run of stills"
+    },
+    {
+      "id": "ch3-plan",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "page": ".nebula-page >> nth=0",
+        "pages": ".nebula-status-page"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch3-outline",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "outline": "nav[aria-label=Outline]",
+        "pageNumbers": "nav[aria-label=Outline] .nebula-outline-page >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch3-page4",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "outlineToPage",
+          "page": 4
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        }
+      ],
+      "targets": {
+        "row": "nav[aria-label=Outline] .nebula-outline-row[aria-current], nav[aria-label=Outline] .nebula-outline-row:focus",
+        "status": ".nebula-status-page"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch3-footnote",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "scrollTo",
+          "selector": ".nebula-page-notes-block >> nth=0",
+          "block": "end"
+        }
+      ],
+      "targets": {
+        "note": ".nebula-page-notes-block >> nth=0",
+        "ref": "#nebula-root .ProseMirror sup.footnote-ref >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false,
+      "closeUp": ".nebula-page-notes-block >> nth=0"
+    },
+    {
+      "id": "ch3-header",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "scrollTo",
+          "selector": ".nebula-page >> nth=1",
+          "block": "start"
+        }
+      ],
+      "targets": {
+        "header": ".nebula-page >> nth=1 >> .nebula-page-header",
+        "footer": ".nebula-page >> nth=0 >> .nebula-page-footer"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch3-wordcount",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "words": ".nebula-status-words",
+        "pages": ".nebula-status-page"
+      },
+      "writes": false,
+      "fullPage": false,
+      "closeUp": ".nebula-status"
+    },
+    {
+      "id": "ch3-find",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "focusSheet"
+        },
+        {
+          "do": "press",
+          "key": "Control+f"
+        },
+        {
+          "do": "fill",
+          "selector": "[aria-label='Find and replace'] input[aria-label=Find]",
+          "value": "supplier"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "wait",
+          "ms": 500
+        }
+      ],
+      "targets": {
+        "panel": "[aria-label='Find and replace']",
+        "count": ".nebula-find-count"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch3-replace",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "focusSheet"
+        },
+        {
+          "do": "press",
+          "key": "Control+Shift+h"
+        },
+        {
+          "do": "fill",
+          "selector": "[aria-label='Find and replace'] input[aria-label=Find]",
+          "value": "Calendar"
+        },
+        {
+          "do": "fill",
+          "selector": "[aria-label='Find and replace'] input[aria-label='Replace with']",
+          "value": "Schedule"
+        },
+        {
+          "do": "still"
+        },
+        {
+          "do": "click",
+          "role": "button",
+          "name": "Replace all",
+          "skipIfNone": "[aria-label='Find and replace'] .nebula-find-count:text-matches('of')"
+        },
+        {
+          "do": "wait",
+          "ms": 800
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "panel": "[aria-label='Find and replace']",
+        "outline": "nav[aria-label=Outline]"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "edits the plan: the heading Calendar becomes Schedule, and the outline follows"
+    },
+    {
+      "id": "ch4-saved-a",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "press",
+          "key": "Enter"
+        },
+        {
+          "do": "type",
+          "text": "The draft goes to Dev on Friday."
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "status": "[data-nebula-save-state]"
+      },
+      "writes": true,
+      "fullPage": false,
+      "closeUp": "[data-nebula-save-state]"
+    },
+    {
+      "id": "ch4-saved-b",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{filmDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretEnd"
+        },
+        {
+          "do": "type",
+          "text": " Ines reviews the budget."
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "status": "[data-nebula-save-state]"
+      },
+      "writes": true,
+      "fullPage": false,
+      "closeUp": "[data-nebula-save-state]"
+    },
+    {
+      "id": "ch4-editing-line",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "holdLockAs",
+          "persona": "Ines Halloran",
+          "path": "/d/{plan}/"
+        },
+        {
+          "do": "become",
+          "persona": "Maya Lindqvist"
+        },
+        {
+          "do": "goto",
+          "path": "/d/{plan}/"
+        },
+        {
+          "do": "waitEditor",
+          "editable": false
+        },
+        {
+          "do": "waitFor",
+          "selector": ".nebula-lock-line"
+        }
+      ],
+      "after": [
+        {
+          "do": "releaseLockAs",
+          "persona": "Ines Halloran",
+          "path": "/d/{plan}/"
+        }
+      ],
+      "targets": {
+        "line": ".nebula-lock-line"
+      },
+      "writes": false,
+      "fullPage": false,
+      "closeUp": ".nebula-lock-line",
+      "note": "Ines's editing lock is held by a page that closes without releasing it; afterwards she opens and leaves the plan, which releases it",
+      "navigate": false
+    },
+    {
+      "id": "ch4-recovered",
+      "persona": "Maya Lindqvist",
+      "path": "/home/",
+      "steps": [
+        {
+          "do": "leaveUnsaved",
+          "path": "/d/{filmDoc}/",
+          "text": " Send the board summary by Thursday."
+        },
+        {
+          "do": "goto",
+          "path": "/home/"
+        },
+        {
+          "do": "waitFor",
+          "selector": ".nebula-draft-notice"
+        }
+      ],
+      "targets": {
+        "notice": ".nebula-draft-notice"
+      },
+      "writes": false,
+      "fullPage": false,
+      "note": "text typed in a page closed before its save stays in the browser's draft buffer; nothing reaches the server",
+      "after": [
+        {
+          "do": "click",
+          "selector": ".nebula-draft-notice button:text-is('Discard')",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "ch4-history",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/history/",
+      "steps": [],
+      "targets": {
+        "versions": "section[aria-label=Versions]",
+        "sent": "section[aria-label=Versions] a:has-text('Sent to leadership')"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch4-preview",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/history/{sentRev}/",
+      "steps": [],
+      "targets": {
+        "preview": ".history-preview",
+        "copy": ".history-actions button:text-is('Make a copy')"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch4-restore",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/history/{sentRev}/",
+      "steps": [
+        {
+          "do": "waitFor",
+          "selector": ".history-actions button:text-is('Restore this version')",
+          "timeoutMs": 150000
+        }
+      ],
+      "targets": {
+        "restore": ".history-actions button:text-is('Restore this version')",
+        "sentence": "section[aria-label='Selected version'] p:has-text('Restoring keeps everything')"
+      },
+      "writes": false,
+      "fullPage": false,
+      "note": "pictures the button and its sentence; nothing is restored"
+    },
+    {
+      "id": "ch5-share",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/share/",
+      "steps": [],
+      "targets": {
+        "people": "section[aria-label='People with access']",
+        "general": "section[aria-label='General access']"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch5-org",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/share/",
+      "steps": [],
+      "targets": {
+        "general": "section[aria-label='General access']"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch5-aiko-add",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/share/",
+      "steps": [
+        {
+          "do": "choosePerson",
+          "name": "Aiko Tanabe",
+          "role": "commenter",
+          "skipIfRow": "Aiko Tanabe"
+        }
+      ],
+      "targets": {
+        "form": "section[aria-label='People with access'] .share-add"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch5-aiko-added",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/share/",
+      "steps": [
+        {
+          "do": "addPerson",
+          "name": "Aiko Tanabe",
+          "role": "commenter"
+        }
+      ],
+      "targets": {
+        "row": "table.access-table tr:has(strong:text-is('Aiko Tanabe'))"
+      },
+      "writes": true,
+      "fullPage": true
+    },
+    {
+      "id": "ch5-priya",
+      "persona": "Priya Raman",
+      "path": "/shared/",
+      "steps": [],
+      "targets": {
+        "list": "main table, main ul >> nth=0",
+        "plan": "main a:has-text('Q1 2027 operating plan') >> nth=0"
+      },
+      "writes": false,
+      "fullPage": true,
+      "note": "as Priya, a guest: the one document shared with her"
+    },
+    {
+      "id": "ch5-renee",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/share/",
+      "steps": [],
+      "targets": {
+        "row": "table.access-table tr:has(strong:text-is('Renee Marsh'))"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch6-dev-select",
+      "persona": "Dev Okafor",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": false
+        },
+        {
+          "do": "scrollTo",
+          "selector": "#nebula-root .ProseMirror p:has-text('the detail by team follows')",
+          "block": "center"
+        },
+        {
+          "do": "selectPhrase",
+          "phrase": "the detail by team follows"
+        },
+        {
+          "do": "waitFor",
+          "selector": ".nebula-comment-float"
+        }
+      ],
+      "targets": {
+        "phrase": "#nebula-root .ProseMirror p:has-text('the detail by team follows')",
+        "float": ".nebula-comment-float"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch6-dev-comment",
+      "persona": "Dev Okafor",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": false
+        },
+        {
+          "do": "comment",
+          "phrase": "the detail by team follows",
+          "text": "Can we see last quarter's actual spend next to each team?"
+        }
+      ],
+      "targets": {
+        "card": ".nebula-comment-card:has-text(\"Can we see last quarter's actual spend next to each team?\")",
+        "highlight": "#nebula-root .ProseMirror .nebula-comment-highlight:has-text('the detail by team follows')"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch6-maya-card",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "openCard",
+          "text": "Can we see last quarter's actual spend next to each team?"
+        }
+      ],
+      "targets": {
+        "card": ".nebula-comment-card:has-text(\"Can we see last quarter's actual spend next to each team?\")",
+        "highlight": "#nebula-root .ProseMirror .nebula-comment-highlight:has-text('the detail by team follows')"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch6-reply",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "openCard",
+          "text": "Can we see last quarter's actual spend next to each team?"
+        },
+        {
+          "do": "reply",
+          "to": "Dev Okafor",
+          "card": "Can we see last quarter's actual spend next to each team?",
+          "text": "Yes. I'll add the actuals as a column."
+        }
+      ],
+      "targets": {
+        "reply": ".nebula-comment-card .nebula-card-reply:has-text(\"Yes. I'll add the actuals as a column.\")"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch6-rewrite",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "caretBefore",
+          "phrase": "the detail by team follows"
+        },
+        {
+          "do": "type",
+          "text": "as agreed with Dev, ",
+          "stills": true
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "highlight": "#nebula-root .ProseMirror .nebula-comment-highlight:has-text('the detail by team follows')",
+        "paragraph": "#nebula-root .ProseMirror p:has-text('the detail by team follows')"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "typing before the phrase: the highlight moves with it"
+    },
+    {
+      "id": "ch6-detached",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "selectPhrase",
+          "phrase": "the detail by team follows"
+        },
+        {
+          "do": "type",
+          "text": "actual spend sits beside each team"
+        },
+        {
+          "do": "waitFor",
+          "selector": ".nebula-comment-card .nebula-card-attached"
+        },
+        {
+          "do": "save"
+        }
+      ],
+      "targets": {
+        "paragraph": "#nebula-root .ProseMirror p.nebula-comment-block",
+        "line": ".nebula-comment-card .nebula-card-attached"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "the quoted words are gone, so the thread attaches to its paragraph"
+    },
+    {
+      "id": "ch6-resolve",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{plan}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "resolve",
+          "text": "Can we see last quarter's actual spend next to each team?"
+        }
+      ],
+      "targets": {
+        "resolved": ".nebula-comment-resolved-count"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch6-notifications",
+      "persona": "Maya Lindqvist",
+      "path": "/notifications/",
+      "steps": [],
+      "targets": {
+        "list": "main ul >> nth=0",
+        "dev": "li.notification:has-text('Dev Okafor commented') >> nth=0"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch7-import",
+      "persona": "Maya Lindqvist",
+      "path": "/folder/{filmFolder}/",
+      "steps": [
+        {
+          "do": "waitFor",
+          "selector": "button[data-import-docx]:not([disabled])"
+        }
+      ],
+      "targets": {
+        "button": "button[data-import-docx]"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch7-imported",
+      "persona": "Maya Lindqvist",
+      "path": "/folder/{filmFolder}/",
+      "steps": [
+        {
+          "do": "importDocx",
+          "file": "docs/fixtures/docx/report-30.docx"
+        },
+        {
+          "do": "waitEditor",
+          "editable": true
+        }
+      ],
+      "targets": {
+        "outline": "nav[aria-label=Outline]",
+        "heading": "#nebula-root .ProseMirror h2 >> nth=0",
+        "table": "#nebula-root .ProseMirror table >> nth=0",
+        "footnote": "#nebula-root .ProseMirror sup.footnote-ref >> nth=0"
+      },
+      "writes": true,
+      "fullPage": false,
+      "note": "report-30.docx: headings, lists, tables and 12 footnotes"
+    },
+    {
+      "id": "ch7-setup",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{importDoc}/setup/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "waitFor",
+          "selector": "aside[aria-label='Page setup'], [role=complementary][aria-label='Page setup']"
+        }
+      ],
+      "targets": {
+        "panel": "[aria-label='Page setup']",
+        "left": "[aria-label='Page setup'] input[aria-label=Left], [aria-label='Page setup'] label:has-text('Left')",
+        "pages": ".nebula-status-page"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch7-repaginated",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{importDoc}/setup/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "setMargin",
+          "label": "Left",
+          "value": "1.5 in"
+        }
+      ],
+      "targets": {
+        "left": "[aria-label='Page setup'] label:has-text('Left')",
+        "pages": ".nebula-status-page"
+      },
+      "writes": true,
+      "fullPage": false
+    },
+    {
+      "id": "ch7-pdf",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{importDoc}/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "printPdf"
+        }
+      ],
+      "targets": {
+        "page": ".nebula-page >> nth=0"
+      },
+      "writes": false,
+      "fullPage": false,
+      "note": "also writes ch7-pdf.pdfpage.png: page 1 of the printed PDF at the capture scale"
+    },
+    {
+      "id": "ch7-download",
+      "persona": "Maya Lindqvist",
+      "path": "/d/{importDoc}/setup/",
+      "steps": [
+        {
+          "do": "waitEditor",
+          "editable": true
+        },
+        {
+          "do": "download",
+          "button": "Download Word file (.docx)"
+        }
+      ],
+      "targets": {
+        "button": "[aria-label='Page setup'] button:has-text('Download Word file')"
+      },
+      "writes": false,
+      "fullPage": false
+    },
+    {
+      "id": "ch8-people",
+      "persona": null,
+      "path": "/admin/",
+      "steps": [],
+      "targets": {
+        "people": "section[aria-label=People]"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch8-wren-pending",
+      "persona": null,
+      "path": "/admin/",
+      "steps": [
+        {
+          "do": "select",
+          "selector": "select[aria-label='Approve Wren Tolliver as']",
+          "value": "guest",
+          "optional": true
+        }
+      ],
+      "targets": {
+        "row": "section[aria-label=People] tr:has-text('Wren Tolliver')"
+      },
+      "writes": false,
+      "fullPage": true
+    },
+    {
+      "id": "ch8-wren-approved",
+      "persona": null,
+      "path": "/admin/",
+      "steps": [
+        {
+          "do": "approve",
+          "name": "Wren Tolliver",
+          "as": "guest"
+        }
+      ],
+      "targets": {
+        "row": "section[aria-label=People] tr:has-text('Wren Tolliver')"
+      },
+      "writes": true,
+      "fullPage": true
+    },
+    {
+      "id": "ch8-transfer",
+      "persona": null,
+      "path": "/admin/",
+      "steps": [
+        {
+          "do": "transfer",
+          "title": "Returns carrier contract notes",
+          "to": "Ines Halloran"
+        }
+      ],
+      "targets": {
+        "recovery": "section[aria-label='Document recovery']",
+        "status": "section[aria-label='Document recovery'] [role=status]"
+      },
+      "writes": true,
+      "fullPage": true
+    },
+    {
+      "id": "ch8-audit",
+      "persona": null,
+      "path": "/admin/",
+      "steps": [],
+      "targets": {
+        "note": "section[aria-label='Document recovery'] p.muted >> nth=0"
+      },
+      "writes": false,
+      "fullPage": true
+    }
+  ]
+}

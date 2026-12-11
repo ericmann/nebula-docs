@@ -1,0 +1,370 @@
+/* Pages on the desk (docs/SPEC.md 6.5 "Geometry"; docs/mock/Editor.dc.html): white boxes with a 1 px edge and a
+   soft shadow, stacked with config.page.gapPx between them. The boxes are drawn behind the text by the pagination
+   plugin; the sheet itself is transparent, so the desk shows through the gaps. Sizes are set from pageBox in code. */
+.nebula-sheet {
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+}
+.nebula-pages {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.nebula-page {
+  position: absolute;
+  left: 0;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1, 0 6px 20px rgba(22, 24, 29, 0.08);
+}
+.nebula-sheet > .nebula-editor {
+  position: relative;
+  z-index: 1;
+  /* A block formatting context: holds the paging floats and keeps the first block's margin inside the page. */
+  display: flow-root;
+}
+
+/* The paging widget: zero-width spacers carry each page's used height, full-width breakers carry the rest of the
+   page, the gap and the next page's top margin; lines that meet a breaker move below it. */
+.nebula-paging {
+  height: 0;
+}
+.nebula-paging-spacer {
+  float: left;
+  clear: both;
+  width: 0;
+  height: 0;
+}
+.nebula-paging-breaker {
+  float: left;
+  clear: both;
+  width: 100%;
+}
+
+/* A table row that starts a new page is pushed down by its cells' top padding. */
+.nebula-sheet .nebula-editor tr.nebula-page-row > td,
+.nebula-sheet .nebula-editor tr.nebula-page-row > th {
+  padding-top: calc(5px + var(--nebula-push, 0px) - var(--nebula-print-gap, 0px));
+}
+.nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > td,
+.nebula-sheet .nebula-editor.nebula-measuring tr.nebula-page-row > th {
+  padding-top: 5px;
+}
+
+/* Page furniture (docs/mock/Editor.dc.html): Geist 11 px on 16 px lines, muted, in the margins. Offsets from
+   pageBox are set in code. */
+.nebula-page-header,
+.nebula-page-footer {
+  position: absolute;
+  font-family: "Geist";
+  font-size: 11px;
+  line-height: 16px;
+  color: #5f646d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The footnotes container is out of the paged flow: placed below the last page and shown, labeled "Footnotes",
+   only while a note is being edited. Its notes are drawn at the foot of their pages in the overlay below. */
+.nebula-sheet .nebula-editor ol.footnotes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nebula-notes-top, 100%);
+  margin: 0;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-hidden {
+  visibility: hidden;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-editing {
+  visibility: visible;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-editing::before {
+  content: "Footnotes";
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-family: "Geist";
+  font-size: 11px;
+  line-height: 16px;
+  color: #5f646d;
+}
+
+/* The overlay above the text: drawn footnotes and repeated table headers. Not part of the document. */
+.nebula-page-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.nebula-page-notes {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.nebula-page-notes-block {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: calc(var(--nebula-doc-size, 11pt) * 0.85);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+}
+.nebula-page-notes-block::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160px;
+  border-top: 1px solid #c9cdd3;
+}
+.nebula-page-notes-list {
+  margin: 0;
+}
+.nebula-page-notes-list p {
+  margin: 0 0 0.5em;
+}
+.nebula-repeat-header {
+  position: absolute;
+  margin: 0;
+  border-collapse: collapse;
+  pointer-events: none;
+  user-select: none;
+  background: #ffffff;
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: var(--nebula-doc-size, 11pt);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+}
+.nebula-repeat-header th,
+.nebula-repeat-header td {
+  border: 1px solid #c9cdd3;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+.nebula-repeat-header th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+.nebula-repeat-header p {
+  margin: 0 0 0.5em;
+}
+.nebula-row-mask {
+  position: absolute;
+  background: #ffffff;
+}
+.nebula-row-mask-gap {
+  background: #eef0f2;
+}
+
+/* The ruler (docs/mock/Editor.dc.html): sticky at the top of the desk, 20 px, the page's width, margins shaded. */
+.nebula-desk {
+  padding-top: 0;
+}
+.nebula-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-bottom: 20px;
+  background: #eef0f2;
+  border-bottom: 1px solid #e4e6ea;
+}
+.nebula-ruler-bar {
+  display: flex;
+  height: 20px;
+  margin: 0 auto;
+  font-family: "Geist";
+  font-size: 9px;
+  line-height: 20px;
+  color: #5f646d;
+  transform: scale(var(--nebula-scale, 1));
+  transform-origin: top center;
+}
+.nebula-ruler-bar > span {
+  flex: none;
+}
+.nebula-ruler-margin {
+  background: #dde0e5;
+}
+.nebula-ruler-text {
+  display: flex;
+  overflow: hidden;
+  background: #ffffff;
+}
+.nebula-ruler-tick {
+  flex: none;
+  box-sizing: border-box;
+  border-right: 1px solid #c9cdd3;
+  padding-right: 3px;
+  text-align: right;
+}
+
+/* The Page setup panel (docs/mock/Print.dc.html): 320 px on the right of the desk. */
+.nebula-setup-panel {
+  flex: none;
+  width: 320px;
+  box-sizing: border-box;
+  padding: 16px;
+  border-left: 1px solid #e4e6ea;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: #16181d;
+}
+.nebula-setup-panel[hidden] {
+  display: none;
+}
+.nebula-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nebula-setup-panel h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nebula-setup-done {
+  border: 0;
+  background: transparent;
+  color: #3d4ee8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nebula-setup-field label,
+.nebula-setup-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #5f646d;
+}
+.nebula-setup-control {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-setup-segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #eef0f2;
+}
+.nebula-setup-segments button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-setup-segments button[aria-pressed="true"] {
+  background: #ffffff;
+  font-weight: 600;
+}
+.nebula-setup-margins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nebula-setup-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nebula-setup-note {
+  margin: 0;
+  color: #5f646d;
+  font-size: 12px;
+}
+.nebula-setup-error {
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: 12px;
+}
+.nebula-setup-error[hidden] {
+  display: none;
+}
+.nebula-setup-export {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e6ea;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nebula-setup-primary,
+.nebula-setup-secondary {
+  height: 32px;
+  border-radius: 6px;
+  font: inherit;
+}
+.nebula-setup-primary {
+  border: 0;
+  background: #3d4ee8;
+  color: #ffffff;
+  font-weight: 600;
+}
+.nebula-setup-secondary {
+  border: 1px solid #e4e6ea;
+  background: #ffffff;
+  color: #16181d;
+}
+.nebula-paper-line {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Dashed margin guides on every page while the panel is open; they never print. */
+.nebula-sheet.nebula-guides .nebula-page::after {
+  content: "";
+  position: absolute;
+  top: var(--nebula-guide-top);
+  right: var(--nebula-guide-right);
+  bottom: var(--nebula-guide-bottom);
+  left: var(--nebula-guide-left);
+  border: 1px dashed #c9cdd3;
+  pointer-events: none;
+}
+@media print {
+  .nebula-page::after {
+    display: none !important;
+  }
+}
+
+/* Thumbnails on /home/ (client/ui/thumbs.ts): the work area lays a document out unseen, at full size; the copy in
+   the 155 x 201 px frame is scaled from its top left corner and inert. */
+.nebula-thumb-work {
+  position: fixed;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.thumb-sheet > .nebula-thumb-sheet {
+  margin: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+}

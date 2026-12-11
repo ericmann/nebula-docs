@@ -1,0 +1,82 @@
+<!-- Chapter 3, scene 1 (SPEC 6.9 row 3): the nine-page plan. Chapter 2's last frame has turned over onto this
+     capture; its back slides off the desk. The camera rings the page on "nine pages", then the outline as it is
+     named, then the outline's column of page numbers on "page it starts on", with a label as each is named. -->
+<template>
+  <style>
+    #c3-plan {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c3-plan-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c3-plan-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c3-plan-back {
+      position: absolute;
+      left: -1200px;
+      top: 90px;
+      width: 1440px;
+      height: 900px;
+      border-radius: 16px;
+      background: var(--nd-sheet-back);
+      box-shadow: var(--nd-shadow);
+    }
+  </style>
+  <div id="c3-plan" data-composition-id="c3-plan" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c3-plan-back"></div>
+    <div id="c3-plan-frame" class="nd-frame">
+        <div id="c3-plan-cam" class="nd-cam">
+          <img id="c3-plan-img" src="assets/captures/ch3-plan.png" data-file="assets/captures/ch3-plan.png" alt="" />
+          <div id="c3-plan-ring" class="nd-ring"></div>
+          <div id="c3-plan-caret" class="nd-caret"></div>
+          <svg id="c3-plan-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c3-plan-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c3-plan";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch3-plan");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      // The turned page from chapter 2 lies to the left of the frame; it leaves (exit: power3.in).
+      tl.fromTo("#c3-plan-back", { x: 0 }, { x: -800, duration: 0.5, ease: "power3.in" }, 0.2);
+
+      const page = H.box("ch3-plan", "page");
+      const outline = H.box("ch3-outline", "outline");
+      const num = S.shot("ch3-outline").targets.pageNumbers;
+      const out = S.shot("ch3-outline").targets.outline;
+      const dsf = S.shot("ch3-outline").dsf;
+      // The column of page numbers: the measured number's x, down the measured outline.
+      const numbers = { x: (num.x - 8) * dsf, y: num.y * dsf, width: (num.width + 16) * dsf, height: (out.y + out.height - num.y) * dsf };
+      const onPage = P.view(image, page, 1.0);
+      const onOutline = P.view(image, outline, 1.5);
+      H.glide(tl, "#c3-plan-cam", image, WIDE, [
+        { at: S.cue(ID, "nine pages"), state: onPage },
+        { at: S.cue(ID, "outline"), state: onOutline },
+      ], WIDE, end);
+      H.ring(tl, "#c3-plan-ring", S.cue(ID, "nine pages"), S.cue(ID, "outline") - 0.6, page, onPage.scale);
+      H.ring(tl, "#c3-plan-ring", S.cue(ID, "lists"), S.cue(ID, "page it starts") - 0.1, outline, onOutline.scale);
+      H.ring(tl, "#c3-plan-ring", S.cue(ID, "page it starts"), end - 1.3, numbers, onOutline.scale);
+      H.label(tl, "#c3-plan-label", ID, "The outline", S.cue(ID, "outline"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,59 @@
+<!-- Chapter 4, scene 4 (SPEC 6.9 row 4): version history. The history page wipes in over Home; the camera
+     goes to the list of versions and rings it, then rings "Sent to leadership" as it is said. -->
+<template>
+  <style>
+    #c4-history {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c4-history-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c4-history-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c4-history" data-composition-id="c4-history" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c4-history-frame" class="nd-frame">
+        <div id="c4-history-cam" class="nd-cam">
+          <img id="c4-history-img" src="assets/captures/ch4-recovered.png" data-file="assets/captures/ch4-recovered.png" alt="" />
+          <img id="c4-history-next" class="nd-over" src="assets/captures/ch4-history.png" data-file="assets/captures/ch4-history.png" alt="" />
+          <div id="c4-history-ring" class="nd-ring"></div>
+          <div id="c4-history-caret" class="nd-caret"></div>
+          <svg id="c4-history-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c4-history-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c4-history";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch4-history");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const versions = H.box("ch4-history", "versions", 4);
+      const sent = H.box("ch4-history", "sent", 2);
+      const onList = P.view(image, versions, 1.25);
+      H.reveal(tl, "#c4-history-next", 0.3, null, image);
+      H.glide(tl, "#c4-history-cam", image, WIDE, [{ at: S.cue(ID, "history"), state: onList }], WIDE, end);
+      H.ring(tl, "#c4-history-ring", S.cue(ID, "automatic"), S.cue(ID, "Sent") - 0.4, versions, onList.scale);
+      H.ring(tl, "#c4-history-ring", S.cue(ID, "Sent"), end - 1.3, sent, onList.scale);
+      H.label(tl, "#c4-history-label", ID, "Sent to leadership", S.cue(ID, "Sent"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

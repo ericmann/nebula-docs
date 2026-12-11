@@ -1,0 +1,58 @@
+<!-- Chapter 2, scene 4 (SPEC 6.9 row 2): styles from the menu. The pointer clicks into the heading and the
+     style menu shows its style (the changed region wipes in over the last still); the camera goes to the menu,
+     rings it, then rings the heading as "heading" is said. -->
+<template>
+  <style>
+    #c2-styles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+  </style>
+  <div id="c2-styles" data-composition-id="c2-styles" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c2-styles-frame" class="nd-frame">
+        <div id="c2-styles-cam" class="nd-cam">
+          <img id="c2-styles-img" src="assets/captures/ch2-type-paragraph.png" data-file="assets/captures/ch2-type-paragraph.png" alt="" />
+          <img id="c2-styles-next" class="nd-over" src="assets/captures/ch2-style-menu.png" data-file="assets/captures/ch2-style-menu.png" alt="" />
+          <div id="c2-styles-ring" class="nd-ring"></div>
+          <div id="c2-styles-caret" class="nd-caret"></div>
+          <svg id="c2-styles-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c2-styles";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-style-menu");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const style = H.box("ch2-style-menu", "style", 4);
+      const heading = H.box("ch2-style-menu", "heading", 4);
+      const onMenu = P.view(image, style, 2.2);
+      const onHeading = P.view(image, heading, 1.6);
+      H.glide(tl, "#c2-styles-cam", image, WIDE, [
+        { at: S.cue(ID, "menu"), state: onMenu },
+        { at: S.cue(ID, "heading"), state: onHeading },
+      ], WIDE, end);
+
+      // The click into the heading, then the menu shows the heading's style.
+      const click = 0.9;
+      H.point(tl, "#c2-styles-pointer", H.mid(H.box("ch2-type-paragraph", "paragraph")), H.mid(heading), click, WIDE.scale, 0.5);
+      H.away(tl, "#c2-styles-pointer", click + 0.3);
+      H.reveal(tl, "#c2-styles-next", click, H.union([style, heading]), image);
+
+      H.ring(tl, "#c2-styles-ring", S.cue(ID, "Title"), S.cue(ID, "heading") - 0.5, style, onMenu.scale);
+      H.ring(tl, "#c2-styles-ring", S.cue(ID, "looks"), end - 1.3, heading, onHeading.scale);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,165 @@
+<!-- Chapter 9, scene 3 (SPEC 6.9 row 9): drawn on the ink ground. One diagram grows across the chapter, one
+     part as each is named: the browser where conversion happens, and no conversion service.
+     Labels are the script's own words. Strokes are 3 px sheet-white; the one door is the accent. -->
+<template>
+  <style>
+    #c9-browser {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c9-browser-ink {
+      position: absolute;
+      inset: 0;
+      background: var(--nd-ink);
+    }
+    #c9-browser-cam,
+    #c9-browser-diagram,
+    #c9-browser-flight {
+      position: absolute;
+      inset: 0;
+    }
+    #c9-browser svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    #c9-browser svg rect,
+    #c9-browser svg path,
+    #c9-browser svg circle,
+    #c9-browser svg ellipse {
+      fill: none;
+      stroke: var(--nd-sheet);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    #c9-browser svg .c9-accent {
+      stroke: var(--nd-accent);
+      stroke-width: 4;
+    }
+    #c9-browser svg .c9-dash {
+      stroke-dasharray: 10 10;
+    }
+    #c9-browser .c9-label {
+      position: absolute;
+      font-family: var(--nd-body);
+      font-weight: 500;
+      font-size: 32px;
+      line-height: 1;
+      color: var(--nd-sheet);
+      white-space: nowrap;
+    }
+    #c9-browser .c9-label.c9-accent-text {
+      color: var(--nd-sheet);
+    }
+    #c9-browser .c9-label.c9-big {
+      font-size: 36px;
+    }
+    #c9-browser .c9-count {
+      position: absolute;
+      left: 560px;
+      font-size: 84px;
+      line-height: 1;
+      color: var(--nd-sheet);
+      white-space: nowrap;
+    }
+    #c9-browser-count {
+      top: 742px;
+    }
+    #c9-browser-tests {
+      top: 842px;
+    }
+    #c9-browser .c9-count span {
+      display: inline-block;
+    }
+  </style>
+  <div id="c9-browser" data-composition-id="c9-browser" data-width="1920" data-height="1080">
+    <div id="c9-browser-ink">
+    <div id="c9-browser-cam">
+      <div id="c9-browser-diagram">
+      <svg viewBox="0 0 1920 1080" aria-hidden="true">
+        <g class="c9-part" data-scene="0" data-cue="Space"><rect x="660" y="120" width="1120" height="660" rx="22" /></g>
+        <g class="c9-part" data-scene="0" data-cue="sign-in"><rect x="720" y="200" width="280" height="110" rx="10" /><path d="M800 270 a26 26 0 0 1 52 0 M826 232 a14 14 0 1 1 0.1 0" /></g>
+        <g class="c9-part" data-scene="0" data-cue="database"><path d="M1110 610 v110 a110 26 0 0 0 220 0 v-110" /><ellipse cx="1220" cy="610" rx="110" ry="26" /><path d="M1110 665 a110 26 0 0 0 220 0" /></g>
+        <g class="c9-part" data-scene="0" data-cue="daily job"><rect x="1440" y="200" width="280" height="110" rx="10" /><circle cx="1500" cy="255" r="28" /><path d="M1500 238 v17 l12 8" /></g>
+        <g class="c9-part" data-scene="1" data-cue="table"><rect x="700" y="470" width="88" height="56" /><rect x="798" y="470" width="88" height="56" /><rect x="896" y="470" width="88" height="56" /><rect x="994" y="470" width="88" height="56" /><rect x="1358" y="470" width="88" height="56" /><rect x="1456" y="470" width="88" height="56" /><rect x="1554" y="470" width="88" height="56" /><rect x="1652" y="470" width="88" height="56" /></g>
+        <g class="c9-part" data-scene="1" data-cue="reads"><rect x="1090" y="200" width="70" height="110" rx="8" /><rect x="1185" y="200" width="70" height="110" rx="8" /><rect x="1280" y="200" width="70" height="110" rx="8" /><path d="M1220 320 V440 M1206 426 L1220 442 L1234 426" /></g>
+        <g class="c9-part" data-scene="1" data-cue="one door"><rect class="c9-accent" x="1120" y="460" width="200" height="76" rx="6" /><path class="c9-accent" d="M1220 546 V574 M1206 560 L1220 576 L1234 560" /></g>
+        <g class="c9-part" data-scene="1" data-cue="checks"><rect x="1360" y="560" width="290" height="70" rx="8" /><path d="M1330 498 H1360 V560" /></g>
+        <g class="c9-part" data-scene="2" data-cue="Word"><rect x="140" y="200" width="420" height="480" rx="14" /><path d="M140 244 H560" /><circle cx="166" cy="222" r="6" /><circle cx="186" cy="222" r="6" /><circle cx="206" cy="222" r="6" /></g>
+        <g class="c9-part" data-scene="2" data-cue="browser,"><path d="M570 440 H650 M636 426 L652 440 L636 454" /></g>
+        <g class="c9-part" data-scene="2" data-cue="conversion service"><rect class="c9-dash" x="140" y="760" width="420" height="96" rx="10" /><path d="M150 770 L550 846 M550 770 L150 846" /></g>
+        <g class="c9-part" data-scene="3" data-cue="other server"><rect class="c9-dash" x="660" y="860" width="340" height="96" rx="10" /><path d="M670 870 L990 946 M990 870 L670 946" /></g>
+        <g class="c9-part" data-scene="3" data-cue="email service"><rect class="c9-dash" x="1050" y="860" width="340" height="96" rx="10" /><path d="M1060 870 L1380 946 M1380 870 L1060 946" /></g>
+        <g class="c9-part" data-scene="3" data-cue="public interface"><rect class="c9-dash" x="1440" y="860" width="340" height="96" rx="10" /><path d="M1450 870 L1770 946 M1770 870 L1450 946" /></g>
+        <g id="c9-browser-sheet" class="c9-sheet" data-scene="2"><path d="M300 330 h100 l30 30 v150 h-130 Z" /><path d="M320 380 H410 M320 410 H410 M320 440 H390 M320 470 H410" /></g>
+      </svg>
+      <div class="c9-label " data-scene="0" data-cue="one Space" data-from="c9-space" data-phrase="one Space" style="left: 690px; top: 132px"></div>
+      <div class="c9-label " data-scene="0" data-cue="sign-in" data-from="c9-space" data-phrase="sign-in" style="left: 740px; top: 318px"></div>
+      <div class="c9-label " data-scene="0" data-cue="database" data-from="c9-space" data-phrase="a database" style="left: 1130px; top: 770px"></div>
+      <div class="c9-label " data-scene="0" data-cue="daily job" data-from="c9-space" data-phrase="a daily job" style="left: 1460px; top: 318px"></div>
+      <div class="c9-label " data-scene="1" data-cue="reads" data-from="c9-door" data-phrase="reads and writes" style="left: 1236px; top: 356px"></div>
+      <div class="c9-label c9-accent-text" data-scene="1" data-cue="one door" data-from="c9-door" data-phrase="one door" style="left: 1146px; top: 482px"></div>
+      <div class="c9-label " data-scene="1" data-cue="checks" data-from="c9-door" data-phrase="checks your role" style="left: 1378px; top: 578px"></div>
+      <div class="c9-label " data-scene="2" data-cue="browser," data-from="c9-browser" data-phrase="your browser" style="left: 160px; top: 612px"></div>
+      <div class="c9-label " data-scene="2" data-cue="conversion service" data-from="c9-browser" data-phrase="a conversion service" style="left: 160px; top: 878px"></div>
+      <div class="c9-label " data-scene="3" data-cue="other server" data-from="c9-nothing-else" data-phrase="no other server" style="left: 680px; top: 966px"></div>
+      <div class="c9-label " data-scene="3" data-cue="email service" data-from="c9-nothing-else" data-phrase="no email service" style="left: 1070px; top: 966px"></div>
+      <div class="c9-label " data-scene="3" data-cue="public interface" data-from="c9-nothing-else" data-phrase="no public interface" style="left: 1460px; top: 966px"></div>
+      </div>
+      <div id="c9-browser-flight">
+      <svg viewBox="0 0 1920 1080" aria-hidden="true">
+        <g class="c9-part" data-scene="4" data-cue="written specification"><rect x="560" y="190" width="360" height="470" rx="4" /><path d="M610 260 H870 M610 300 H870 M610 340 H830 M610 380 H870 M610 420 H800 M610 460 H870 M610 500 H850 M610 540 H780" /></g>
+        <g class="c9-part" data-scene="4" data-cue="unattended"><path d="M1010 260 h34 v34 h-34 Z M1010 340 h34 v34 h-34 Z M1010 420 h34 v34 h-34 Z M1010 500 h34 v34 h-34 Z M1010 580 h34 v34 h-34 Z M1070 277 H1360 M1070 357 H1320 M1070 437 H1360 M1070 517 H1300 M1070 597 H1340" /></g>
+        <g class="c9-part" data-scene="4" data-cue="task by"><path class="c9-tick" d="M1016 276 l10 10 l16 -20" /><path class="c9-tick" d="M1016 356 l10 10 l16 -20" /><path class="c9-tick" d="M1016 436 l10 10 l16 -20" /><path class="c9-tick" d="M1016 516 l10 10 l16 -20" /><path class="c9-tick" d="M1016 596 l10 10 l16 -20" /></g>
+      </svg>
+      <div class="c9-label c9-big" data-scene="4" data-cue="written specification" data-from="c9-built" data-phrase="a written specification" style="left: 580px; top: 676px"></div>
+      <div class="c9-label c9-big" data-scene="4" data-cue="unattended" data-from="c9-built" data-phrase="an unattended Kūkulu flight" style="left: 1010px; top: 640px"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c9-browser";
+      const N = 2;
+      const S = window.NDScene;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+
+      // The slow push over the whole drawing continues from scene to scene (camera: power2.inOut).
+      tl.set("#c9-browser-cam", { transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#c9-browser-cam", { scale: 1 + N * 0.006 }, { scale: 1 + (N + 1) * 0.006, duration: P.dur(end), ease: "power2.inOut" }, 0);
+
+      // Parts drawn in an earlier scene are on the page already; this scene's draw in on their cue; later ones wait.
+      root.querySelectorAll(".c9-part").forEach(function (g) {
+        const at = Number(g.getAttribute("data-scene"));
+        if (at > N) g.style.opacity = "0";
+        if (at !== N) return;
+        const strokes = g.querySelectorAll("rect, path, circle, ellipse");
+        strokes.forEach(function (el) { el.setAttribute("pathLength", "1"); });
+        const dashed = g.querySelector(".c9-dash");
+        tl.fromTo(strokes, { strokeDasharray: dashed ? "0.02 0.02" : 1, strokeDashoffset: 1, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.6, ease: "power2.out", stagger: 0.08 }, S.cue(ID, g.getAttribute("data-cue")));
+      });
+      // The Word sheet passes into the browser outline (arrive: expo.out) and stays there.
+      const sheet = document.getElementById(ID + "-sheet");
+      if (N < 2) sheet.style.opacity = "0";
+      if (N === 2) tl.fromTo(sheet, { x: -520, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: "expo.out" }, S.cue(ID, "happens"));
+      root.querySelectorAll(".c9-label").forEach(function (el) {
+        const at = Number(el.getAttribute("data-scene"));
+        el.textContent = S.phrase(el.getAttribute("data-from"), el.getAttribute("data-phrase"));
+        if (at > N) el.style.opacity = "0";
+        if (at === N) tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, S.cue(ID, el.getAttribute("data-cue")) + 0.2);
+      });
+
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

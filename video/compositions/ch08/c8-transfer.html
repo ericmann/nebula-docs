@@ -1,0 +1,74 @@
+<!-- Chapter 8, scene 3 (SPEC 6.9 row 8): a departed member's document transferred (a real write made by the
+     capture). The pointer chooses a member and presses Transfer ownership on the first recovery row; the page with
+     "Ownership was transferred" wipes in and is ringed; then the line that says admins see titles and owners, never
+     the text, is ringed as the narrator says no one opens or reads them. -->
+<template>
+  <style>
+    #c8-transfer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c8-transfer-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c8-transfer-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c8-transfer" data-composition-id="c8-transfer" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c8-transfer-frame" class="nd-frame">
+        <div id="c8-transfer-cam" class="nd-cam">
+          <img id="c8-transfer-img" src="assets/captures/ch8-wren-approved.png" data-file="assets/captures/ch8-wren-approved.png" alt="" />
+          <img id="c8-transfer-after" class="nd-over" src="assets/captures/ch8-transfer.png" data-file="assets/captures/ch8-transfer.png" alt="" />
+          <div id="c8-transfer-ring" class="nd-ring"></div>
+          <div id="c8-transfer-caret" class="nd-caret"></div>
+          <svg id="c8-transfer-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c8-transfer-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c8-transfer";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch8-wren-approved");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const TOP = H.wide(image, true);
+      const after = H.img("ch8-transfer");
+      const status = H.box("ch8-transfer", "status", 2);
+      const recovery = S.shot("ch8-transfer").targets.recovery;
+      const note = H.box("ch8-audit", "note", 4);
+      // The first recovery row sat where the status line now stands. Its member select and Transfer button sit at
+      // about 42% and 53% across the recovery section, on the row's middle.
+      const dsf = S.shot("ch8-transfer").dsf;
+      const rowMid = status.y + status.height / 2;
+      const choose = { x: (recovery.x + recovery.width * 0.42) * dsf, y: rowMid };
+      const transfer = { x: (recovery.x + recovery.width * 0.53) * dsf, y: rowMid };
+      const onRow = P.view(after, H.union([note, status]), 1.3);
+      const chosen = S.cue(ID, "owner") + 0.2;
+      const handed = S.cue(ID, "colleague,");
+      H.glide(tl, "#c8-transfer-cam", image, TOP, [{ at: S.cue(ID, "leaves,"), state: onRow }], H.wide(after, true), end);
+      H.point(tl, "#c8-transfer-pointer", { x: choose.x - 300, y: choose.y + 300 }, choose, chosen, onRow.scale, 0.6);
+      H.point(tl, "#c8-transfer-pointer", choose, transfer, handed, onRow.scale, 0.6, true);
+      H.away(tl, "#c8-transfer-pointer", handed + 0.4);
+      H.reveal(tl, "#c8-transfer-after", handed, null, after);
+      H.ring(tl, "#c8-transfer-ring", S.cue(ID, "without"), end - 1.3, note, onRow.scale);
+      H.label(tl, "#c8-transfer-label", ID, "without opening or reading them", S.cue(ID, "without"), end - 0.4, "ink");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

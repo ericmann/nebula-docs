@@ -1,0 +1,184 @@
+<!-- Chapter 1, scene 3 (SPEC 6.9 row 1): drawn. The question resolves into the product name: every word but the
+     last leaves, and the last blurs into "Nebula Docs" as the narrator says it. The page's margins draw in at its
+     corners on "paged", a browser draws in around the sheet on "browser", and as the line ends the page turns over,
+     leaving the blank sheet that chapter 2's editor page arrives on. -->
+<template>
+  <style>
+    #c1-name {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .c1-cam {
+      position: absolute;
+      inset: 0;
+    }
+    .c1-sheet {
+      left: 620px;
+      top: 100px;
+    }
+    .c1-under {
+      position: absolute;
+      inset: 0;
+      background: var(--nd-sheet);
+    }
+    .c1-page {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+    }
+    .c1-front {
+      background: var(--nd-sheet);
+    }
+    .c1-line {
+      position: absolute;
+      left: 64px;
+      top: 88px;
+      width: 560px;
+      font-size: 68px;
+      line-height: 1.08;
+    }
+    .c1-line span {
+      display: inline-block;
+    }
+    .c1-icons {
+      position: absolute;
+      left: 64px;
+      top: 560px;
+      width: 552px;
+      height: 200px;
+      overflow: visible;
+    }
+    .c1-icons path,
+    .c1-icons rect,
+    .c1-icons circle {
+      fill: none;
+      stroke: var(--nd-ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .c1-name {
+      position: absolute;
+      left: 64px;
+      top: 250px;
+      width: 560px;
+      font-size: 120px;
+      line-height: 1;
+    }
+    .c1-name span {
+      display: inline-block;
+    }
+    .c1-marks,
+    .c1-browser {
+      position: absolute;
+      overflow: visible;
+    }
+    .c1-marks {
+      inset: 0;
+    }
+    .c1-browser {
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .c1-marks path,
+    .c1-browser path,
+    .c1-browser rect,
+    .c1-browser circle {
+      fill: none;
+      stroke: var(--nd-ink);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+  <div id="c1-name" data-composition-id="c1-name" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c1-name-cam" class="c1-cam">
+      <svg id="c1-name-browser" class="c1-browser" viewBox="0 0 1920 1080">
+        <rect pathLength="1" x="548" y="66" width="824" height="950" rx="16" />
+        <path pathLength="1" d="M548 94 H1372" />
+        <circle pathLength="1" cx="570" cy="80" r="5" />
+        <circle pathLength="1" cx="588" cy="80" r="5" />
+        <circle pathLength="1" cx="606" cy="80" r="5" />
+      </svg>
+      <div id="c1-name-sheet" class="nd-sheet c1-sheet">
+        <div class="c1-under"></div>
+        <div class="c1-page">
+          <div class="nd-sheet-front c1-front">
+            <div id="c1-name-line" class="c1-line nd-display"></div>
+            <div id="c1-name-name" class="c1-name nd-display"></div>
+            <svg id="c1-name-marks" class="c1-marks" viewBox="0 0 680 880">
+              <path pathLength="1" d="M40 80 H80 V40" />
+              <path pathLength="1" d="M600 40 V80 H640" />
+              <path pathLength="1" d="M40 800 H80 V840" />
+              <path pathLength="1" d="M600 840 V800 H640" />
+            </svg>
+            <svg id="c1-name-icons" class="c1-icons" viewBox="0 0 552 200">
+              <g id="c1-name-paper">
+                <path pathLength="1" d="M48 30 H124 L152 58 V170 H48 Z M124 30 V58 H152" />
+                <path pathLength="1" d="M68 88 H132 M68 110 H132 M68 132 H112" />
+              </g>
+              <g id="c1-name-people">
+                <circle pathLength="1" cx="252" cy="70" r="22" />
+                <path pathLength="1" d="M212 160 C212 118 292 118 292 160" />
+                <circle pathLength="1" cx="306" cy="82" r="18" />
+                <path pathLength="1" d="M300 118 C324 112 344 128 344 160" />
+              </g>
+              <g id="c1-name-place">
+                <path pathLength="1" d="M410 96 L466 46 L522 96 V170 H410 Z" />
+                <rect pathLength="1" x="450" y="120" width="32" height="50" />
+              </g>
+            </svg>
+          </div>
+          <div class="nd-sheet-back" style="transform: rotateY(180deg)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c1-name";
+      const S = window.NDScene;
+      const scene = S.scene(ID);
+      const tl = gsap.timeline({ paused: true });
+
+      // The push continues from the last scene.
+      tl.set("#c1-name-cam", { transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#c1-name-cam", { scale: 1.02 }, { scale: 1.03, duration: window.NDPaper.dur(scene.duration), ease: "power2.inOut" }, 0);
+
+      // The question as the last scene left it: grey, with the three drawn things below.
+      const line = document.getElementById("c1-name-line");
+      line.style.color = "#9AA0A8";
+      const q = S.spans(line, S.firstSentence("c1-question"));
+      const last = q.pop();
+
+      // "This is": the question and the drawings leave (exit: power3.in), all but its last word.
+      const leave = S.cue(ID, "This is");
+      tl.fromTo(q, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(6px)", duration: 0.25, ease: "power3.in", stagger: 0.03, immediateRender: false }, leave);
+      tl.fromTo("#c1-name-icons", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, leave + 0.1);
+
+      // "Nebula Docs": the last word blurs out as the name blurs in, whole, as it is said.
+      const named = S.cue(ID, "Nebula Docs");
+      tl.fromTo(last, { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(10px)", duration: 0.3, ease: "power3.in", immediateRender: false }, named - 0.2);
+      const name = S.spans(document.getElementById("c1-name-name"), S.phrase(ID, "Nebula Docs").replace(/[^A-Za-z ]/g, ""));
+      tl.fromTo(name, { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out" }, named);
+
+      // "a paged word processor": the page's margins draw in at its corners.
+      tl.fromTo("#c1-name-marks > path", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", stagger: 0.1 }, S.cue(ID, "paged"));
+
+      // "in your browser": a browser draws in around the sheet.
+      tl.fromTo("#c1-name-browser > *", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.out", stagger: 0.08 }, S.cue(ID, "browser"));
+
+      // "inside a Space that you own": the name settles into ink-dark display; then, as the line ends, the browser
+      // and margins leave and the page turns over, leaving a blank sheet for the next chapter (0.8 s power2.inOut).
+      const end = scene.duration;
+      tl.fromTo(["#c1-name-browser", "#c1-name-marks"], { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, end - 1.25);
+      window.NDPaper.turn(tl, "#c1-name-sheet .c1-page", end - 0.9, 0.8);
+
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

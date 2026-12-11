@@ -1,0 +1,7350 @@
+{
+ "board-update": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Board update, November"
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q30001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "November was the strongest month in our history by orders shipped, and the first peak season in which checkout stayed fast for the whole of the busiest week."
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q30002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00tlm4q30003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Results"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Orders shipped rose to 48,900, up from 41,200 a year ago. On-time shipments reached 97.8%. The one incident of the month, on November 30, slowed checkout for a little over an hour and is reviewed separately."
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q30004"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00tlm4q30005",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "The quarter ahead"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The operating plan for the first quarter holds headcount flat apart from one on-call hire and moves budget from peak staffing into supplier onboarding. Nothing in it needs the board's approval."
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q30006"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00tlm4q30007",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Risks"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The largest risk for January is a carrier hub closing during the sale. We are negotiating a standby agreement with a third carrier."
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q30008"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00tlm4q30009",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Asks of the board"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "None this month. We will bring the spring plan to the March meeting."
+      }
+     ],
+     "attrs": {
+      "id": "00tlm4q3000a"
+     }
+    }
+   ]
+  },
+  "threads": []
+ },
+ "checkout-review": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Checkout incident review, Nov 30"
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "On November 30 the warehouse sync held carts open while it waited on inventory counts, and checkout slowed for a little over an hour."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0002"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "This review covers what happened, what we changed that night, and what remains open."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0003"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vpxqtc0004",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "What happened"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "At 19:42 the order rate passed its peak-season high, and carts began to wait on the warehouse sync. Each cart held its items until the sync confirmed the count, and the counts were slow because the warehouse system was busy with returns."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0005"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "At 20:05 the on-call engineer turned off the hold, so carts read the last known count instead of waiting for a new one. Checkout times began to fall within two minutes."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0006"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "At 20:51 checkout times were back to normal, and the incident was closed at 21:10 after twenty minutes without a slow request."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0007"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vpxqtc0008",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Why it happened"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The sync waited on inventory counts by design, because an oversold item costs a refund and an apology. The design was sound for normal days, but nobody had tested it at peak load, and the warehouse system slows down when returns arrive in bulk."
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc0009"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vpxqtc000a",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "What we changed that night"
+      }
+     ]
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The hold was turned off and has stayed off."
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000c"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Oversold items are now caught after the order and the customer is told within an hour."
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000f"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000e"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc000b"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vpxqtc000g",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "What remains open"
+      }
+     ]
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Run a load test of the sync before the January sale."
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000j"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000i"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Add an alert when checkout takes longer than two seconds for five minutes."
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000l"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000k"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Write the change into the operations handbook."
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000n"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000m"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc000h"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Time"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc000r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000q"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Event"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc000t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000s"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000p"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "19:42"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc000w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000v"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Order rate passes the peak-season high"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc000y"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc000x"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000u"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "20:05"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc0011"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc0010"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Hold turned off"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc0013"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc0012"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc000z"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "20:51"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc0016"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc0015"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Checkout times back to normal"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc0018"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc0017"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc0014"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "21:10"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc001b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc001a"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Incident closed"
+            }
+           ],
+           "attrs": {
+            "id": "01vpxqtc001d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vpxqtc001c"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vpxqtc0019"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01vpxqtc000o"
+     }
+    }
+   ]
+  },
+  "threads": [
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0002",
+     "start": 111,
+     "end": 132,
+     "quote": "a little over an hour"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0003",
+     "start": 66,
+     "end": 83,
+     "quote": "what remains open"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "dev",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0005",
+     "start": 9,
+     "end": 30,
+     "quote": "the order rate passed"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0005",
+     "start": 57,
+     "end": 76,
+     "quote": "carts began to wait"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "dev",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0006",
+     "start": 30,
+     "end": 49,
+     "quote": "turned off the hold"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0007",
+     "start": 29,
+     "end": 43,
+     "quote": "back to normal"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc0009",
+     "start": 145,
+     "end": 178,
+     "quote": "nobody had tested it at peak load"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "dev",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc000j",
+     "start": 28,
+     "end": 51,
+     "quote": "before the January sale"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "01vpxqtc000l",
+     "start": 45,
+     "end": 56,
+     "quote": "two seconds"
+    },
+    "expect": "exact"
+   }
+  ]
+ },
+ "holiday-cutoffs": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Holiday shipping cutoffs"
+      }
+     ],
+     "attrs": {
+      "id": "0045zvtg0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The last days to order for delivery before the holidays, by shipping method."
+      }
+     ],
+     "attrs": {
+      "id": "0045zvtg0002"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Method"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg0006"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg0005"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Order by"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg0008"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg0007"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Delivered by"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg0009"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0045zvtg0004"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Standard"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000c"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 16"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000f"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000e"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 23"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000h"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000g"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0045zvtg000b"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Express"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000k"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000j"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 20"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000m"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000l"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 23"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000o"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000n"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0045zvtg000i"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Next day"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000q"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 22"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000s"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "December 23"
+            }
+           ],
+           "attrs": {
+            "id": "0045zvtg000v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0045zvtg000u"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0045zvtg000p"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "0045zvtg0003"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Orders placed after these days ship as usual and arrive after the holidays. The banner on the site changes automatically at noon on each cutoff day."
+      }
+     ],
+     "attrs": {
+      "id": "0045zvtg000w"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "0045zvtg000x",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Customer service"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Customer service answers questions about cutoffs using this table. A customer who ordered before the cutoff and has not received the parcel by December 23 gets a refund of the shipping charge."
+      }
+     ],
+     "attrs": {
+      "id": "0045zvtg000y"
+     }
+    }
+   ]
+  },
+  "threads": []
+ },
+ "staffing-memo": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Peak season staffing memo"
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Seasonal staff finish on January 10. This memo sets out who stays through the January sale and why."
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "0102xix00003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Who stays"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Twelve seasonal pickers stay until January 24, chosen by their pick accuracy and attendance in December. Four packers stay for the same period. The returns desk keeps all six of its seasonal staff until the end of January, because returns peak two weeks after the sale."
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00004"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Team"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix00008"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix00007"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Seasonal staff now"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix00009"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Staying to"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000b"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Number staying"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix00006"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Picking"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000h"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000g"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "30"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000j"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000i"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 24"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000l"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000k"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "12"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000n"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000m"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0000f"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Packing"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000p"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "10"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000r"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 24"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000t"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "4"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000v"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0000o"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Returns"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix0000z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0000y"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "6"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix00011"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix00010"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 31"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix00013"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix00012"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "6"
+            }
+           ],
+           "attrs": {
+            "id": "0102xix00015"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "0102xix00014"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0000x"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00005"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "0102xix00016",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Why"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The January sale brings about two thirds of the order volume of the peak week. Keeping experienced staff costs less than training new ones, and the people staying already know the new pick routes."
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00017"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "0102xix00018",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Cost"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The cost of the extension is within the Q1 budget, and comes from the peak staffing line that the operating plan reduces."
+      }
+     ],
+     "attrs": {
+      "id": "0102xix00019"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "0102xix0001a",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Next steps"
+      }
+     ]
+    },
+    {
+     "type": "orderedList",
+     "attrs": {
+      "id": "0102xix0001b",
+      "start": 1
+     },
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Team leads tell the staff who are staying by December 20."
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0001d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0001c"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Contracts are extended by December 23."
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0001f"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0001e"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Everyone else finishes on January 10 as planned."
+          }
+         ],
+         "attrs": {
+          "id": "0102xix0001h"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "0102xix0001g"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "threads": [
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "0102xix00004",
+     "start": 0,
+     "end": 23,
+     "quote": "Twelve seasonal pickers"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "renee",
+    "open": true,
+    "anchor": {
+     "blockId": "0102xix00019",
+     "start": 29,
+     "end": 49,
+     "quote": "within the Q1 budget"
+    },
+    "expect": "exact"
+   }
+  ]
+ },
+ "plan": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Q1 2027 operating plan"
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Draft for leadership review · Tidewater Supply Co."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "1. Where we are"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Peak season closed with order volume up on last year and checkout errors at their lowest rate since we started measuring."
+      },
+      {
+       "type": "footnoteRef",
+       "attrs": {
+        "noteId": "01ezvxn6n1"
+       }
+      },
+      {
+       "type": "text",
+       "text": " The gains came from work that finished in October, and most of it has not yet been written down. This plan starts there, because the quarter depends on keeping what we fixed."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60004"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Two things changed in the fall. Payment retries moved off the request path, and the warehouse sync stopped holding carts open while it waited on inventory counts. Neither change was large, and both are easy to undo by accident."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60005"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60006",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Peak season results"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Measure"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60009"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Nov 2025"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000b"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Nov 2026"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60008"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Orders shipped"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000h"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000g"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "41,200"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000j"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000i"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "48,900"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000l"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000k"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6000f"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Checkout error rate"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000o"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000n"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "3.1"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000p"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "1.4"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000r"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6000m"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "On-time shipments"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000u"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "94.2%"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000w"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "97.8%"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6000z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6000y"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6000t"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60007"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60010",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "2. Priorities for the quarter"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We will hold checkout reliability where it is and spend the quarter on supplier onboarding, which is now the slowest step between a signed contract and a first shipment. Three priorities follow, in order."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60011"
+     }
+    },
+    {
+     "type": "orderedList",
+     "attrs": {
+      "id": "01ezvxn60012",
+      "start": 1
+     },
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Keep checkout boring during the January sale."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60014"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60013"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Cut supplier onboarding from weeks to days."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60016"
+         }
+        },
+        {
+         "type": "bulletList",
+         "content": [
+          {
+           "type": "listItem",
+           "content": [
+            {
+             "type": "paragraph",
+             "content": [
+              {
+               "type": "text",
+               "text": "One intake form in place of four."
+              }
+             ],
+             "attrs": {
+              "id": "01ezvxn60019"
+             }
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60018"
+           }
+          },
+          {
+           "type": "listItem",
+           "content": [
+            {
+             "type": "paragraph",
+             "content": [
+              {
+               "type": "text",
+               "text": "A named owner for every new supplier."
+              }
+             ],
+             "attrs": {
+              "id": "01ezvxn6001b"
+             }
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6001a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60017"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60015"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Write down what changed in October."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6001c"
+       }
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6001e",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Checkout reliability"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The January sale is the first real test of the fall changes under load. We will freeze the payment path a week before it starts, run the peak-season drill once more with the new retry queue, and keep one engineer on call who was not part of the original work."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001f"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Hiring stays frozen through March, with one exception: the on-call rotation needs a fourth person before the sale, and that request is already with finance."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001g"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6001h",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier onboarding"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "A new supplier fills in four forms today, each owned by a different team, and waits for each team to finish before the next one starts. Nobody owns the whole path, so nobody notices when a supplier has been waiting for two weeks. We will replace the four forms with one and give every new supplier a named owner on the first day."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001i"
+     }
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Intake form live by the end of January."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001l"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6001k"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Owners assigned for every supplier signed since November."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001n"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6001m"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Weekly review of anyone waiting longer than five working days."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001p"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6001o"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001j"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6001q",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "3. Budget"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The plan holds headcount flat apart from the on-call hire and moves $180,000 from peak staffing into the onboarding work. Nothing here needs board approval, and the detail by team follows."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001r"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Team"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6001v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001u"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Q4 2026"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6001x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001w"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Q1 2027"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6001z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6001y"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6001t"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Checkout"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60022"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60021"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$410,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60024"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60023"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$395,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60026"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60025"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60020"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Supplier operations"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60029"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60028"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$260,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002a"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$440,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002c"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60027"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Warehouse systems"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002g"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002f"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$330,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002i"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002h"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "$345,000"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002k"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002j"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6002e"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6001s"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6002l",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Owners"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Each priority has one owner and one number that tells us whether it worked."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6002m"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Priority"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002p"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Owner"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002r"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Number we watch"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002t"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6002o"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Checkout during the January sale"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002w"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Dev Okafor"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6002z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6002y"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Failed payments per thousand checkouts, below 2.0 every day of the sale"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60031"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60030"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6002v"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Supplier onboarding"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60034"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60033"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Aiko Tanabe"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60036"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60035"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Working days from signed contract to first shipment, under 8 by March"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60038"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60037"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60032"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "The October write-up"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003a"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Ines Halloran"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003c"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Published to the operations handbook by January 31"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003f"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003e"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60039"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6002n"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The owners report on their number every Monday in the operations review. A number that misses two weeks in a row comes to the leadership meeting with a plan, not an apology. The owner of a priority can ask any team for help, and the team lead decides how to give it; nobody waits for a meeting to start the work."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003g"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier onboarding has the longest list of open questions, so Aiko will keep a short running log in the shared planning folder. Anyone who touches a new supplier adds a line when the supplier moves to the next step, and the weekly review reads from that log instead of from four separate inboxes."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003h"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The October write-up is the smallest of the three and the easiest to postpone, which is why it has a date. Ines will interview the four people who made the changes, collect the configuration they touched, and write it as a page a new engineer could follow on a bad night."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003i"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "None of the owners works alone. Dev has the checkout team and the warehouse lead for the sale, Aiko has supplier operations and one engineer from the intake work, and Ines has an hour a week from each person she interviews. If an owner needs more than that, the request comes to the leadership meeting with the number it is meant to move."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003j"
+     }
+    },
+    {
+     "type": "pageBreak",
+     "attrs": {
+      "id": "01ezvxn6003k"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6003l",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "4. Risks"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The largest risk is a repeat of the November carrier delay during the January sale. Two of our three carriers share a regional hub, and when that hub closed for a day in November, a quarter of our parcels sat on the dock overnight. We have asked a third carrier for a standby agreement and expect an answer before the sale."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003m"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier onboarding depends on two people who know the current forms well. If either is out during the switch to the new intake form, suppliers already in progress could stall. We will pair each of them with someone from supplier operations for the first three weeks of January, and keep the old forms readable until every supplier signed since November has finished."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003n"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The intake form needs a security review before it collects bank details. The review team is booked through mid-January, so the form will go live in two steps: contact and catalog details first, payment details after the review."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003o"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Inventory counts drift during sales, when returns and new stock arrive faster than the cycle counts can follow. The warehouse sync no longer holds carts while it waits, but a wrong count can still sell an item we do not have. We will run an extra cycle count on the hundred busiest items the evening before the sale and again on its third day."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003p"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Risk"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003s"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Likelihood"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003u"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Effect"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003w"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "What we do"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6003z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6003y"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6003r"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Carrier hub closes during the sale"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60042"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60041"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Medium"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60044"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60043"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Late shipments for a quarter of orders"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60046"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60045"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Standby agreement with a third carrier"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60048"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60047"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60040"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "An onboarding expert is out in January"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004a"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Medium"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004c"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Suppliers in progress stall"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004f"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004e"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Pairing for three weeks; old forms stay readable"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004h"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004g"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60049"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Security review runs late"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004k"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004j"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Low"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004m"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004l"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payment details collected later"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004o"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004n"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Two-step launch of the intake form"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004p"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6004i"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Counts drift during the sale"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004s"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "High"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004u"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Oversold items, refunds"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004w"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Extra cycle counts on the busiest items"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6004z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6004y"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6004r"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6003q"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The checkout risks are smaller than they were a year ago, which is itself a risk: the work that made them small is the work most likely to be undone by a well-meant change. The freeze before the sale covers the payment path, the retry queue and the warehouse sync. Changes to anything else go ahead as usual, with the on-call engineer told about each one the day it ships."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60050"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We are not planning for a second carrier closure in the same month, a payment provider outage longer than an hour, or a week-long warehouse closure. Each would hurt, and each has a plan in the operations handbook that this quarter does not change."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60051"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Every risk in the table has an owner, and the owner checks it at the Monday review until the sale is over. A risk that grows between reviews is raised in the team channel the same day rather than saved for the meeting. When a risk is retired, the owner says so in the review notes, with the reason, so that nobody keeps planning around a problem that no longer exists."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60052"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We will also keep a short list of near misses during the sale: anything that nearly went wrong and did not. Near misses are cheaper to learn from than incidents, and the list feeds the spring plan."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60053"
+     }
+    },
+    {
+     "type": "pageBreak",
+     "attrs": {
+      "id": "01ezvxn60054"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60055",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "5. Calendar"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The quarter has three fixed points: the January sale, the intake form launch and the October write-up. Everything else moves around them."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60056"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Week of"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60059"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "What happens"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005b"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Owner"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60058"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 5"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005h"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005g"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payment path freeze begins; extra cycle count"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005j"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005i"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Dev Okafor"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005l"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005k"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6005f"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 12"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005o"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005n"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January sale, five days"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005p"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Dev Okafor"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005r"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6005m"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 19"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005u"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Sale review; freeze ends"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005w"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Dev Okafor"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6005z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6005y"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6005t"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "January 26"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60062"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60061"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Intake form, first step; October write-up due"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60064"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60063"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Aiko Tanabe, Ines Halloran"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60066"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60065"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60060"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "February 9"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60069"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60068"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Security review of the payment step"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006a"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Renee Marsh"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006c"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60067"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "February 23"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006g"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006f"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Intake form, payment step"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006i"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006h"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Aiko Tanabe"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006k"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006j"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6006e"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "March 9"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006n"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006m"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Old forms retired"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006o"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Aiko Tanabe"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006q"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6006l"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "March 23"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006t"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Quarter review"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006v"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Maya Lindqvist"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6006y"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6006x"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6006s"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60057"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The sale review is short on purpose: one page from the on-call engineer and one from the warehouse lead, read in the meeting rather than before it. If the review finds something the freeze should have covered, the freeze list grows for the spring sale."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6006z"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The old forms are retired only when the weekly review shows no supplier still using them. If that has not happened by March 9, the date moves and the reason goes in the quarter review."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60070"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Holidays are light this quarter, but two people on the onboarding work have leave booked in February. Aiko has already moved the payment step of the intake form so that neither absence falls in the week it goes live."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60071"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The quarter review on March 23 looks back at all three priorities and their numbers, and it is where the spring plan starts. Drafts of the spring plan should not begin before then, so that the review is read for what it found rather than for what it can justify."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60072"
+     }
+    },
+    {
+     "type": "pageBreak",
+     "attrs": {
+      "id": "01ezvxn60073"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60074",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Appendix: October changes"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "This appendix is the first draft of the October write-up. It records what changed, why, and how to tell whether it is still in place. The full version will live in the operations handbook."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60075"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60076",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Payment retries"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The retry queue holds a failed payment for a short time and tries it again three times before telling the customer. Before October, the retry happened while the customer waited on the checkout page, so a slow payment provider made checkout slow for everyone. Now the customer sees a confirmation page at once, and a payment that still fails after the third attempt sends an email asking them to try another card."
+      },
+      {
+       "type": "footnoteRef",
+       "attrs": {
+        "noteId": "01ezvxn6n2"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60077"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "To check that the change is still in place, look at the queue's dashboard during a busy hour: it should show retries in progress and no checkout requests waiting on the provider. If the queue is empty while checkout is slow, the retries have moved back onto the request path."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn60078"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn60079",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Warehouse sync"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Carts used to stay open while the warehouse sync checked inventory counts, which held the cart open for as long as the count took. During peak hours that could be several seconds, and a customer who gave up left a reserved item behind for twenty minutes. The sync now reads the last count it has and corrects it afterward, so a cart never waits on the warehouse."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007a"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The cost is that a cart can now accept an item the warehouse has just sold out of. That happened eleven times in November, and each time the customer was told within an hour and offered a substitute or a refund."
+      },
+      {
+       "type": "footnoteRef",
+       "attrs": {
+        "noteId": "01ezvxn6n3"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007b"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Inventory counts drift for reasons that have nothing to do with the sync: a damaged box set aside, a return shelved in the wrong bay, a count taken while a picker was still working the aisle. The sync change did not make the drift worse, but it made the drift visible to customers in a way it was not before, because an item that was counted but not on the shelf now reaches the cart instead of holding it."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007c"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The warehouse team has started marking damaged and misplaced items in the system the moment they are found, rather than at the end of the shift. That alone halved the oversold items in the last two weeks of November."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007d"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6007e",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "What did not change"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The changes were narrow on purpose. Each touched one part of the system and left the rest alone, so that if something went wrong the cause would be easy to find."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007f"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The payment provider, the checkout pages and the warehouse system itself are the same as before October. The returns desk moves to the new queue in the spring, not this quarter, and nothing here depends on it."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007g"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6007h",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "How to undo it safely"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Both changes can be turned off from the operations settings page, one at a time, without a release. Turning either off during a sale would bring back the problems they fixed, so the switch is limited to the on-call engineer and the checkout lead. If a change has to be undone, write down the time and the reason in the incident log, and tell the owners of the first two priorities the same day."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007i"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "A change to the retry count, the queue's hold time or the sync's correction schedule counts as a change to the payment path for the purposes of the freeze. Small as they are, each of those numbers was chosen by testing under load, and the tests are in the appendix of the November load report."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007j"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6007k",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Measurements to keep"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Three numbers tell us whether the October changes are still doing their job, and all three are on the operations dashboard today. Each one has a normal range, and a reading outside it for more than an hour is worth a message to the on-call engineer."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007l"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Number"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007o"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Normal range"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007q"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Where to find it"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007s"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6007n"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Failed payments per thousand checkouts"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007v"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 2.0"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007y"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007x"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payments dashboard"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60080"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007z"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6007u"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payments waiting in the retry queue"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60083"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60082"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 40 at peak"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60085"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60084"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Queue dashboard"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60087"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60086"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60081"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Oversold items per day"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60089"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 3"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008b"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Warehouse report"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60088"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007m"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The failed payment rate is the number customers feel. It rose above 2.0 only twice in November, both times during a payment provider slowdown that the retry queue absorbed. If it rises without a provider problem, the first thing to check is whether the retries have moved back onto the request path."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008f"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The retry queue's length is the early warning. A queue that grows steadily for an hour means the provider is slow or the retry timing has changed, and either needs a look before the failed payment rate moves."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008g"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Oversold items are the price of the warehouse sync change. Three a day is the level at which the customer service team can still call every customer the same day; above that, the cycle counts are falling behind and the warehouse lead should know."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008h"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "These numbers belong in the Monday review for the whole quarter, not just the January sale. They are cheap to read and they are the first place a regression will show."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008i"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6008j",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Open questions"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Two questions are still open and will be answered in the full write-up. First, whether the retry queue should send its email after the second attempt rather than the third, which would tell customers sooner at the cost of a few payments that would have gone through. Second, whether the warehouse sync should check counts more often during a sale, which would reduce oversold items but put more load on the warehouse system at its busiest."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008k"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Neither question blocks the January sale. Both need numbers we will only have after it, which is one more reason to run the sale review the week it ends."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008l"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The full write-up will also record who made each change and who reviewed it, so that the next person who touches the payment path knows whom to ask. Most of what we learned in October lives in a handful of conversations and two long threads in the team channel. Writing it down is the cheapest insurance this plan buys, and the only priority that will still be paying for itself a year from now."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008m"
+     }
+    },
+    {
+     "type": "footnotes",
+     "content": [
+      {
+       "type": "footnote",
+       "attrs": {
+        "id": "01ezvxn6008o",
+        "noteId": "01ezvxn6n1"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Failed payment attempts per thousand checkouts, from the payments dashboard, which went live in March 2025."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008p"
+         }
+        }
+       ]
+      },
+      {
+       "type": "footnote",
+       "attrs": {
+        "id": "01ezvxn6008q",
+        "noteId": "01ezvxn6n2"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Three attempts over ten minutes; the email goes out within a minute of the third failure."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008r"
+         }
+        }
+       ]
+      },
+      {
+       "type": "footnote",
+       "attrs": {
+        "id": "01ezvxn6008s",
+        "noteId": "01ezvxn6n3"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Eleven oversold items out of 48,900 orders shipped in November."
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008t"
+         }
+        }
+       ]
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008n"
+     }
+    }
+   ]
+  },
+  "threads": [
+   {
+    "authorKey": "dev",
+    "open": true,
+    "anchor": {
+     "blockId": "01ezvxn60004",
+     "start": 57,
+     "end": 120,
+     "quote": "checkout errors at their lowest rate since we started measuring"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "ines",
+    "open": true,
+    "anchor": {
+     "blockId": "01ezvxn60011",
+     "start": 0,
+     "end": 36,
+     "quote": "spend the quarter on supplier intake"
+    },
+    "expect": "block"
+   },
+   {
+    "authorKey": "renee",
+    "open": true,
+    "anchor": {
+     "blockId": "01ezvxn6001g",
+     "start": 0,
+     "end": 19,
+     "quote": "Hiring stays frozen"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "ines",
+    "open": true,
+    "anchor": {
+     "blockId": "01ezvxn6zzzz",
+     "start": 0,
+     "end": 35,
+     "quote": "returns desk moves to the new queue"
+    },
+    "expect": "detached"
+   },
+   {
+    "authorKey": "dev",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn60005",
+     "start": 32,
+     "end": 74,
+     "quote": "Payment retries moved off the request path"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "ines",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6001f",
+     "start": 80,
+     "end": 127,
+     "quote": "freeze the payment path a week before it starts"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "renee",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6001i",
+     "start": 78,
+     "end": 134,
+     "quote": "waits for each team to finish before the next one starts"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "tomas",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6001r",
+     "start": 122,
+     "end": 155,
+     "quote": "Nothing here needs board approval"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "dev",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6002m",
+     "start": 32,
+     "end": 74,
+     "quote": "one number that tells us whether it worked"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "ines",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6003m",
+     "start": 20,
+     "end": 58,
+     "quote": "a repeat of the November carrier delay"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "aiko",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6003n",
+     "start": 20,
+     "end": 41,
+     "quote": "depends on two people"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "renee",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6003o",
+     "start": 24,
+     "end": 39,
+     "quote": "security review"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "tomas",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6003p",
+     "start": 0,
+     "end": 22,
+     "quote": "Inventory counts drift"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "dev",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn60077",
+     "start": 60,
+     "end": 86,
+     "quote": "tries it again three times"
+    },
+    "expect": "exact"
+   },
+   {
+    "authorKey": "aiko",
+    "open": false,
+    "anchor": {
+     "blockId": "01ezvxn6007a",
+     "start": 81,
+     "end": 99,
+     "quote": "held the cart open"
+    },
+    "expect": "exact"
+   }
+  ]
+ },
+ "carrier-notes": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Returns carrier contract notes"
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Notes from the contract review with the returns carrier, kept for whoever renews the contract next."
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob0002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "012u4tob0003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Terms worth keeping"
+      }
+     ]
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Prepaid labels valid for fourteen days."
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0006"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob0005"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Collection from the warehouse twice a day in December and January."
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0008"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob0007"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "A flat rate per parcel up to five kilograms."
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000a"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob0009"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob0004"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "012u4tob000b",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Terms to change at renewal"
+      }
+     ]
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The surcharge for parcels over five kilograms is high compared with other carriers."
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000e"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob000d"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Lost parcel claims take up to sixty days to settle; thirty would be reasonable."
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000g"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob000f"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob000c"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "012u4tob000h",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Contacts"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The account manager changed in October. The new contact details are in the supplier operations folder."
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob000i"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Term"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000m"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000l"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Now"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000o"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000n"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Ask at renewal"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000q"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000p"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob000k"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Label validity"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000s"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "14 days"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000v"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000u"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "21 days"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob000x"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000w"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob000r"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Claims settled"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob0010"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob000z"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "60 days"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob0012"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0011"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "30 days"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob0014"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0013"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob000y"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Heavy parcel surcharge"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob0017"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0016"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "High"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob0019"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob0018"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Match the market"
+            }
+           ],
+           "attrs": {
+            "id": "012u4tob001b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "012u4tob001a"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "012u4tob0015"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "012u4tob000j"
+     }
+    }
+   ]
+  },
+  "threads": []
+ },
+ "returns-handbook": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Returns handbook, 4th edition"
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "This handbook explains how a return moves from the customer's door to a shelf, a refund or the recycling bay. It replaces the third edition."
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn0002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vptecn0003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Accepting a return"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "A customer can return most items within thirty days. The returns desk checks each parcel on the day it arrives and records its condition."
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn0004"
+     }
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Unopened items go back to stock."
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0007"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn0006"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Opened items in good condition are sold as open box."
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0009"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn0008"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Damaged items go to the supplier claims shelf or to recycling."
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000b"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn000a"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn0005"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vptecn000c",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Refunds"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Refunds are issued when the parcel is checked, not when it is shelved. A refund for an item in poor condition needs a team lead's approval."
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn000d"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vptecn000e",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Carrier labels"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Prepaid labels come from the returns carrier. A label is valid for fourteen days; after that the customer can ask for a new one."
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn000f"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01vptecn000g",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Counting returns"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Every returned item is scanned twice: once when the parcel is opened and once when the item is placed. Items scanned in but not placed by the end of the shift are counted by the team lead before leaving."
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn000h"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Condition"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000l"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000k"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Where it goes"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000n"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000m"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Who decides"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000o"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn000j"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Unopened"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000r"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Stock"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000t"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Returns desk"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000v"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn000q"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Opened, good"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn000z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn000y"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Open box"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn0011"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0010"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Returns desk"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn0013"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0012"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn000x"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Damaged"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn0016"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0015"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Claims or recycling"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn0018"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0017"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Team lead"
+            }
+           ],
+           "attrs": {
+            "id": "01vptecn001a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01vptecn0019"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01vptecn0014"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01vptecn000i"
+     }
+    }
+   ]
+  },
+  "threads": []
+ },
+ "supplier-policy": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier onboarding policy"
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "A new supplier fills in four forms today, each owned by a different team, and waits for each team to finish before the next one starts."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0002"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "This policy replaces the four forms with one and gives every new supplier a named owner on the first day."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0003"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00w2v0li0004",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Scope"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "This policy covers every supplier we sign after January 1, 2027, and every supplier signed since November 1, 2026 that has not yet shipped to us. It does not change how existing suppliers are paid or reviewed."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0005"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00w2v0li0006",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "The intake form"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The intake form collects, in one place, what the four old forms collected separately: company details, catalog and pricing, shipping terms, and payment details. A supplier can save the form and return to it. Payment details are collected only after the form's security review is complete."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0007"
+     }
+    },
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Company details and contacts."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000a"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li0009"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Catalog, pricing and minimum order quantities."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000c"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000b"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Shipping terms and the warehouse the supplier delivers to."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000e"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000d"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Payment details, once the security review is complete."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000g"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000f"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li0008"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00w2v0li000h",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Owners"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Every new supplier has one named owner, chosen from supplier operations within one working day of the contract being signed. The owner is the supplier's single contact until the first shipment arrives, answers the supplier's questions, and chases any team that is holding the supplier up."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li000i"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The owner records each step in the onboarding log. A supplier who has waited longer than five working days at any step is raised at the weekly review, with the reason and the next action."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li000j"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00w2v0li000k",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Steps"
+      }
+     ]
+    },
+    {
+     "type": "orderedList",
+     "attrs": {
+      "id": "00w2v0li000l",
+      "start": 1
+     },
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The contract is signed and the supplier receives the intake form."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000n"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000m"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The owner checks the form within two working days and asks for anything missing."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000p"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000o"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Catalog and pricing are loaded and checked by the category team."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000r"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000q"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The warehouse confirms the delivery slot."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000t"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000s"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "The first purchase order is sent."
+          }
+         ],
+         "attrs": {
+          "id": "00w2v0li000v"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "00w2v0li000u"
+       }
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "00w2v0li000w",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Review"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier operations reviews this policy at the end of each quarter. Changes are proposed in writing and agreed at the operations review."
+      }
+     ],
+     "attrs": {
+      "id": "00w2v0li000x"
+     }
+    }
+   ]
+  },
+  "threads": [
+   {
+    "authorKey": "maya",
+    "open": true,
+    "anchor": {
+     "blockId": "00w2v0li000i",
+     "start": 72,
+     "end": 94,
+     "quote": "within one working day"
+    },
+    "expect": "exact"
+   }
+  ]
+ },
+ "vendor-scorecard": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Vendor scorecard template"
+      }
+     ],
+     "attrs": {
+      "id": "01k8k74u0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Copy this template for each supplier review. Score each line from 1 to 5 and add one sentence of evidence."
+      }
+     ],
+     "attrs": {
+      "id": "01k8k74u0002"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01k8k74u0003",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Supplier"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Name, category and owner."
+      }
+     ],
+     "attrs": {
+      "id": "01k8k74u0004"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01k8k74u0005",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Scores"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Measure"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u0009"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0008"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Score (1 to 5)"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u000b"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000a"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Evidence"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u000d"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000c"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u0007"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "On-time delivery"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u000g"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000f"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000i"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000h"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000k"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000j"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u000e"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Order accuracy"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u000n"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000m"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000o"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000q"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u000l"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Damaged on arrival"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u000u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000t"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000v"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u000y"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u000x"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u000s"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Response to questions"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u0011"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0010"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u0013"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0012"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u0015"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0014"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u000z"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Price against the market"
+            }
+           ],
+           "attrs": {
+            "id": "01k8k74u0018"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0017"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u001a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u0019"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "attrs": {
+            "id": "01k8k74u001c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u001b"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u0016"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01k8k74u0006"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01k8k74u001d",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Summary"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "One paragraph: what the supplier does well, what needs to change, and whether we keep, grow or reduce the account."
+      }
+     ],
+     "attrs": {
+      "id": "01k8k74u001e"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01k8k74u001f",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Actions"
+      }
+     ]
+    },
+    {
+     "type": "orderedList",
+     "attrs": {
+      "id": "01k8k74u001g",
+      "start": 1
+     },
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Action, owner and due day."
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u001i"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u001h"
+       }
+      },
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Action, owner and due day."
+          }
+         ],
+         "attrs": {
+          "id": "01k8k74u001k"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01k8k74u001j"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "threads": []
+ },
+ "lease-letter": {
+  "body": {
+   "schemaVersion": 1,
+   "type": "doc",
+   "content": [
+    {
+     "type": "title",
+     "content": [
+      {
+       "type": "text",
+       "text": "Warehouse lease renewal letter"
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0001"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We are writing to confirm our intent to renew the lease on the present terms for a further three years."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0002"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The enclosed schedule lists the two changes we would like to discuss before signing."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0003"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Dear Ms. Calloway,"
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0004"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Thank you for your letter of November 12 and for the care your team has taken of the Harbor Road warehouse over the past three years. The building has served us well through two peak seasons, and we would like to stay."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0005"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We propose to renew on the present rent and service terms for three years from April 1, 2027. We ask to discuss two changes before we sign, both set out in the schedule: a second loading dock door on the east side, at our cost, and a break clause at the end of the second year in return for a longer notice period."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0006"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "We would be glad to meet in January at a time that suits you. Please reply to me directly, or to our operations lead, Ines Halloran, who knows the building best."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0007"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Yours sincerely,"
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0008"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Maya Lindqvist Tidewater Supply Co."
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s0009"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "003hbn6s000a",
+      "level": 1
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Schedule"
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Item"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000d"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Present terms"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000g"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000f"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Proposed"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000i"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000h"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "003hbn6s000c"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Term"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000l"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000k"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Three years"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000n"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000m"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Three years from April 1, 2027"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000o"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "003hbn6s000j"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Loading doors"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000s"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000r"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Two, west side"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000u"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000t"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "A third door, east side, at the tenant's cost"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000v"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "003hbn6s000q"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Break clause"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s000z"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s000y"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "None"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s0011"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s0010"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "End of year two, with six months' notice"
+            }
+           ],
+           "attrs": {
+            "id": "003hbn6s0013"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "003hbn6s0012"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "003hbn6s000x"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "003hbn6s000b"
+     }
+    }
+   ]
+  },
+  "threads": []
+ }
+}

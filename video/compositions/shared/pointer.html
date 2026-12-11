@@ -1,0 +1,82 @@
+<!-- The drawn pointer and caret (SPEC 6.9 "Motion"): the pointer travels on a curve and arrives before the change it
+     causes, then presses; a typing run shows its captured stills one per word with the caret on each still's
+     measured caret box. Chapter scenes build the same pieces through window.NDPointer and window.NDCaret. -->
+<html
+  data-composition-variables='[
+    {"id":"stills","type":"string","label":"Typing stills (comma list)","default":""},
+    {"id":"carets","type":"string","label":"Caret boxes x:y:h per still, image CSS px (comma list)","default":""},
+    {"id":"imgW","type":"number","label":"Still width (px)","default":3200},
+    {"id":"dsf","type":"number","label":"Capture device scale factor","default":2}
+  ]'
+>
+  <template>
+    <style>
+      #pointer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #pointer-stills img {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+      }
+      #pointer-caret {
+        position: absolute;
+        z-index: 2;
+        width: 4px;
+        background: var(--nd-ink);
+        opacity: 0;
+      }
+      #pointer-arrow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 28px;
+        height: 28px;
+        opacity: 0;
+        transform-origin: 2px 2px;
+      }
+    </style>
+    <div id="pointer" data-composition-id="pointer" data-width="1920" data-height="1080">
+      <div class="nd-desk"></div>
+      <div class="nd-frame">
+        <div id="pointer-stills" class="nd-cam"><div id="pointer-caret"></div></div>
+      </div>
+      <svg id="pointer-arrow" viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <script>
+      const v = window.__hyperframes.getVariables();
+      const P = window.NDPaper;
+      const tl = gsap.timeline({ paused: true });
+      // The pointer: in from the lower right, along a curve, to the frame's centre, pressing at 2.0 s.
+      window.NDPointer.show(tl, "#pointer-arrow", 0.3, { x: 1500, y: 860 });
+      window.NDPointer.moveTo(tl, "#pointer-arrow", { x: 1500, y: 860 }, { x: 960, y: 420 }, 2.0, 0.8);
+      window.NDPointer.press(tl, "#pointer-arrow", 2.0);
+      window.NDPointer.hide(tl, "#pointer-arrow", 2.6);
+      // The typing run, when stills are given.
+      const files = String(v.stills).split(",").filter(Boolean);
+      const carets = String(v.carets).split(",").filter(Boolean).map((c) => { const [x, y, h] = c.split(":").map(Number); return { x, y, height: h }; });
+      const host = document.getElementById("pointer-stills");
+      const stills = files.map((f, i) => {
+        const im = document.createElement("img");
+        im.src = f;
+        im.style.width = Number(v.imgW) + "px";
+        host.insertBefore(im, document.getElementById("pointer-caret"));
+        return { el: im, caret: carets[i] || null };
+      });
+      if (stills.length > 0) {
+        const state = P.view({ width: Number(v.imgW), height: Number(v.imgW) * 0.625 }, null, 1);
+        P.place(tl, "#pointer-stills", 0, state);
+        tl.set(stills[0].el, { opacity: 1 }, 0);
+        const done = window.NDCaret.run(tl, stills, "#pointer-caret", 2.2, 0.45, null, Number(v.dsf));
+        window.NDCaret.blink(tl, "#pointer-caret", done, done + 2);
+        P.drift(tl, "#pointer-stills", 0, done + 2, state, { width: Number(v.imgW), height: Number(v.imgW) * 0.625 });
+      }
+      window.__timelines["pointer"] = tl;
+    </script>
+  </template>
+</html>

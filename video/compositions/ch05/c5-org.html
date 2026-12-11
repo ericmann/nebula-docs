@@ -1,0 +1,56 @@
+<!-- Chapter 5, scene 2 (SPEC 6.9 row 5): everyone at the company can view. The camera goes to the
+     organization's access level and rings it while the reason is said. -->
+<template>
+  <style>
+    #c5-org {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c5-org-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c5-org-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c5-org" data-composition-id="c5-org" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c5-org-frame" class="nd-frame">
+        <div id="c5-org-cam" class="nd-cam">
+          <img id="c5-org-img" src="assets/captures/ch5-org.png" data-file="assets/captures/ch5-org.png" alt="" />
+          <div id="c5-org-ring" class="nd-ring"></div>
+          <div id="c5-org-caret" class="nd-caret"></div>
+          <svg id="c5-org-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c5-org-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c5-org";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch5-org");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const TOP = H.wide(image, true);
+      const general = H.box("ch5-org", "general", 4);
+      const onGeneral = P.view(image, general, 1.6);
+      H.glide(tl, "#c5-org-cam", image, TOP, [{ at: S.cue(ID, "company"), state: onGeneral }], TOP, end);
+      H.ring(tl, "#c5-org-ring", S.cue(ID, "can view"), end - 1.3, general, onGeneral.scale);
+      H.label(tl, "#c5-org-label", ID, "Everyone at the company can view it", S.cue(ID, "Everyone"), S.cue(ID, "because") + 0.6, "ink");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

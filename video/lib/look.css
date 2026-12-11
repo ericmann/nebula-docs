@@ -1,0 +1,146 @@
+/* The film's look (SPEC 6.9 "Look"; video/SPEC.md LOOK). Linked once from video/index.html, so every scene
+   mounted there shares it. Colours are the application's own (docs/mock/README.md); fonts are declared with
+   @font-face in index.html from assets/fonts/. Class names start with nd- so they never meet a scene's own ids. */
+:root {
+  --nd-desk: #eef0f2;
+  --nd-sheet: #ffffff;
+  --nd-sheet-back: #f6f7f9;
+  --nd-hair: #e4e6ea;
+  --nd-ink: #16181d;
+  --nd-accent: #3d4ee8;
+  --nd-highlight: #ffe58a;
+  --nd-display: "Source Serif 4", serif;
+  --nd-body: "Geist", sans-serif;
+  /* The sheet's shadow: 0 x, 12 px y, 36 px blur, ink at 14%. */
+  --nd-shadow: 0 12px 36px rgba(22, 24, 29, 0.14);
+}
+
+.nd-desk {
+  position: absolute;
+  inset: 0;
+  background: var(--nd-desk);
+}
+
+/* A sheet of US Letter paper (8.5 : 11) on the desk. */
+.nd-sheet {
+  position: absolute;
+  width: 680px;
+  height: 880px;
+  background: var(--nd-sheet);
+  box-shadow: var(--nd-shadow);
+  border-radius: 2px;
+}
+.nd-sheet-back {
+  position: absolute;
+  inset: 0;
+  background: var(--nd-sheet-back);
+  backface-visibility: hidden;
+}
+.nd-sheet-front {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+/* The frame a capture is shown in: inside the 90% action-safe box, the product's page edge and shadow. */
+.nd-frame {
+  position: absolute;
+  left: 240px;
+  top: 90px;
+  width: 1440px;
+  height: 900px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--nd-sheet);
+  box-shadow: var(--nd-shadow);
+  outline: 1px solid var(--nd-hair);
+}
+/* The camera: moved and scaled by the timeline, never by CSS (contract rule 6). */
+.nd-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.nd-cam img {
+  display: block;
+}
+/* A highlight: a 2 px accent ring around a measured box; everything else dimmed to 55% brightness. */
+.nd-ring {
+  position: absolute;
+  border: 2px solid var(--nd-accent);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4000px rgba(22, 24, 29, 0.45);
+  opacity: 0;
+}
+.nd-label {
+  position: absolute;
+  font-family: var(--nd-body);
+  font-weight: 500;
+  font-size: 40px;
+  color: var(--nd-ink);
+}
+.nd-display {
+  font-family: var(--nd-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--nd-ink);
+}
+
+/* Inside the camera layer (video/lib/shot.js): a later still laid exactly over the first, the drawn caret, and the
+   drawn pointer. All are placed in image pixels and sized for the camera's scale by the timeline. */
+.nd-cam .nd-over {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.nd-caret {
+  position: absolute;
+  z-index: 2;
+  width: 4px;
+  background: var(--nd-ink);
+  opacity: 0;
+}
+.nd-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  overflow: visible;
+}
+.nd-cam .nd-ring {
+  z-index: 1;
+}
+/* A page of the frame that can turn over at a chapter change: front and back faces, like the sheet. */
+.nd-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.nd-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--nd-sheet);
+}
+.nd-face-back {
+  background: var(--nd-sheet-back);
+}
+/* The frame as a page that can turn over: the same place, edge and shadow as .nd-frame. */
+.nd-frame-turn {
+  position: absolute;
+  left: 240px;
+  top: 90px;
+  width: 1440px;
+  height: 900px;
+}
+.nd-frame-face {
+  border-radius: 16px;
+  box-shadow: var(--nd-shadow);
+  outline: 1px solid var(--nd-hair);
+}
