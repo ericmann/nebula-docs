@@ -178,7 +178,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-20 Phase 8 end: push and manual check
 - [x] P9-01 Seed tool
 - [x] P9-02 Smoke check tool
-- [ ] P9-03 Persona walk tool
+- [x] P9-03 Persona walk tool
 - [ ] P9-04 Publish the finished build
 - [ ] P9-05 Seed the live Space
 - [ ] P9-06 Smoke check the live Space
@@ -1379,3 +1379,7 @@ tools/seed.mjs (npm run space:seed): completeSetup; /admin/ Load demo data until
 ### P9-02 — cf2dc64
 
 tools/smoke.mjs (npm run space:smoke): reads .flight/seed.json {planId, letterId}; routes /, /home/, /shared/, /starred/, /trash/, /notifications/, /admin/, /setup/, /join/ -> 200 + one h1 after redirects; /d/<plan>/ and setup/ -> 200, one h1, data-page-count 9 after settling; history/ -> 200; share/ -> 404 for the home account (editor) and 200 as Maya (owner) via View as; /admin/ as Dev -> 404; /d/<letter>/ as Tomas -> 404. returnToSelf in finally. Exit 1 first failure, 4 no session. Script space:smoke added.
+
+### P9-03 — 9401799
+
+tools/walks/personas.mjs (node tools/walk.mjs personas; viewport 1800x1000; stopOnFailure false): EXPECTED table per persona (Maya, Ines, Dev, Renee, Priya, Tomas) over 18 checks (home/shared/admin/editor/setup/share/history answers; toolbar, Comment (.nebula-comment-float present), reply box + Resolve on another's card (Dev's, Renee's for Dev), History/Share links, setup Left field enabled, Download Word file, setup Print, Take over (expected nowhere), Move to trash on plan row). Reads planId from .flight/seed.json. Last step writes docs/persona-walk.md (contradictions first, table expected/observed) and fails on any contradiction.
