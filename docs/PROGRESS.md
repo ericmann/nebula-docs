@@ -28,7 +28,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-04 Validation
 - [x] P1-05 Data: audit and org
 - [x] P1-06 Data: accounts and members
-- [ ] P1-07 Data: admin people functions and acting-as
+- [x] P1-07 Data: admin people functions and acting-as
 - [ ] P1-08 The identity door: actor.ts
 - [ ] P1-09 Actions: guard, org, members
 - [ ] P1-10 Layout, tokens and shared UI fragments
@@ -375,3 +375,8 @@ db.system.<t>.list orderBy with two keys works; count({}) works.
 sp/data/accounts.ts: findByUserId(userId) -> null | {memberId, actingAsMemberId, home: MemberRow, acting: MemberRow|null}; type MemberRow {id, displayName, orgRole, status, isDemo}.
 sp/data/members.ts: createPending(userId, displayName, joinCode, nowMs) -> {memberId} (Conflict already_joined/not_set_up; Invalid name_<code>, code_wrong; pending stored as guest; audit member.join); get(actor, id) -> Person (active actor); listPeople(actor, page) -> {people, total} (org.manage, all statuses, name lc then id, pageSize); listActive(actor) (member.read_list). Person has ownedDocs (non-trashed).
 compiler-mem 9 MB.
+
+### P1-07 — 9315e94
+
+policy.ts: wouldLeaveNoAdmin(people, changedId, nextRole, nextStatus), type PersonState. 4 tests.
+members.ts: adminApprove(actor, memberId, orgRole member|guest, nowMs) (pending only), adminSetRole, adminDeactivate, adminReactivate — each org.manage + audit.record; Invalid last_admin / not_pending / bad_role / already_deactivated / not_deactivated. startActingAs(home, targetMemberId, nowMs) (can demo.act_as demoSubject(target.isDemo); sets accounts.actingAsMemberId; audit member.act_as), stopActingAs(home, nowMs) (clears; audit member.act_as_stop; no-op if not acting). accounts.memberId never written.
