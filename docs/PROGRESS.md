@@ -19,7 +19,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-12 Spike S6: compiler memory
 - [x] P0-13 Spike S8: paged editing
 - [x] P0-14 Spike digest
-- [ ] P0-15 Gate
+- [x] P0-15 Gate
 - [ ] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
 - [ ] P0-17 Phase 0 end: push and manual check
 - [ ] P1-01 Schema: every table, deny-all
@@ -323,3 +323,7 @@ Tiptap 3.35.2 MIT. package.json/lockfile unchanged.
 
 docs/spikes/README.md written: 8 spike sections (decision + confirms/extends/replaces vs Sextant), verbatim recipe sections (Transport recipe, Mount recipe, Session in tests, Save protocol, Atomicity, Image recipe, Static recipe, Converter choice, Print recipe, Policy shape, Large literals, Pagination engine), "Carried over from Sextant" (identity, pages, redirect, render writes, cron, schema builders, mutation options, forms, errors, clock, language subset, sf check scope, additive schema, emptying tables, film hosting), "Spike tables" (spike1Blobs, spike2Texts, spike2Atomic, spike3Chunks, bucket spike3Images).
 Sextant's "Space refuses every schema" marked replaced (this Space accepted v1..v13).
+
+### P0-15 — 5fdf8cc
+
+Verdict: GO. Transport (b) static bundle + abilities endpoint with X-WP-Nonce; save protocol single.
