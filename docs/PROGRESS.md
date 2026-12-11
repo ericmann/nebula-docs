@@ -172,7 +172,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-14 Tune lock.heartbeatMs and lock.ttlMs
 - [x] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
 - [x] P8-16 Tune limits.commentMax and limits.quoteMax
-- [ ] P8-17 Repository README
+- [x] P8-17 Repository README
 - [ ] P8-18 Phase 8 walk
 - [ ] P8-19 Phase 8 publish and live walk
 - [ ] P8-20 Phase 8 end: push and manual check
@@ -1350,3 +1350,7 @@ docs/tuning.md rows; config comments "tuned P8-15: kept". Tests: versions.test.t
 
 Measurement: limits.commentMax before 4000 -> accepted at 4000, refused 4001; max comment 1,955 px tall in a 252 px card -> card body now max-height 240px + overflow-y auto (client/ui/comments.css, outside Files touched), selected card 346 px; 200-thread max payload ~975 KB vs 16 MB transport -> after 4000. limits.quoteMax before 500 -> 0 of 359 demo paragraphs > 500 (max 439); longer selection cut to 500 -> after 500.
 docs/tuning.md now covers every SPEC 5 assumption except the film's (added paging.debounceMs from P4-22). Tests: comment-limits.spec.ts (3). test:editor 326 green.
+
+### P8-17 — 1ec038d
+
+README.md: what it is / is not (SPEC 2 goals and non-goals as two paragraphs, film omitted), requirements, deploying (link private Space, CRON_KEY set by the operator, npm ci, build:client, check, space:publish, status, first-run setup, Load demo data), development command table + harness, architecture (module map + request flow; sp/components as in code), how it was built (Kūkulu flight; docs/spikes/README.md, docs/tuning.md, docs/manual-checks.md), license policy (rule 24 list; pandoc-wasm GPL-2.0-or-later), spike tables to drop (spike1Blobs, spike2Texts, spike2Atomic, spike3Chunks, bucket spike3Images). No secrets, Space address or emoji.
