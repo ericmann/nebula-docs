@@ -65,7 +65,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-09 Core: versions {stream: server}
 - [x] P3-10 Data: reading the head {stream: server}
 - [x] P3-11 Data: bodies.save {stream: server}
-- [ ] P3-12 Data: locks {stream: server}
+- [x] P3-12 Data: locks {stream: server}
 - [ ] P3-13 Data and route: images {stream: server}
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
@@ -604,3 +604,11 @@ Order: loadFor(doc.edit) (NotFound for non-readers) -> Invalid(codes) from valid
 Interpretation: old chunks are kept if any snapshot row of the doc already points at that bodyKey. Wrote `reason === "interval" || reason === "author_change"` because policy-literals-in-policy treats "none" as an access literal.
 Reviewer note: per digest Atomicity a throw rolls back the mutation, so the doc.conflict audit row is lost when save runs inside a mutation; the action layer must record it after catching, if it is to persist.
 Anchors are validated only; P6-07 applies them.
+
+### P3-12 — 980cb27
+
+documents.ts: acquireLock / heartbeat / releaseLock / breakLock (actor, id, nowMs): Promise<LockView>.
+acquireLock: loadFor(doc.edit); mayAcquire(state,false) else returns current view (held + holderName), no error. heartbeat: loadFor(doc.read); refreshes lockAt only when mine and can(doc.edit). releaseLock: loadFor(doc.read); clears lockMemberId only when it is the actor (live or expired). breakLock: loadFor("lock.break") (owner), takes the lock regardless, audit "lock.break" with detail = previous holder's name.
+loadFor's action union now includes "lock.break".
+Interpretation: private lockView in documents.ts duplicates bodies.lockViewOf to avoid an import cycle (bodies imports documents).
+Tests: none (platform-only; walked by P3-31).
