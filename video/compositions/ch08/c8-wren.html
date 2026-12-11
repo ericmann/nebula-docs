@@ -1,0 +1,67 @@
+<!-- Chapter 8, scene 2 (SPEC 6.9 row 8): a pending guest approved (a real write made by the capture). Wren's
+     pending row is ringed; the pointer presses Approve at the right end of her row as approval is named, and her row
+     as an active guest wipes in. The camera then rises to the top of the page for the next scene. -->
+<template>
+  <style>
+    #c8-wren {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c8-wren-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c8-wren-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c8-wren" data-composition-id="c8-wren" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c8-wren-frame" class="nd-frame">
+        <div id="c8-wren-cam" class="nd-cam">
+          <img id="c8-wren-img" src="assets/captures/ch8-people.png" data-file="assets/captures/ch8-people.png" alt="" />
+          <img id="c8-wren-pending" class="nd-over" src="assets/captures/ch8-wren-pending.png" data-file="assets/captures/ch8-wren-pending.png" alt="" />
+          <img id="c8-wren-approved" class="nd-over" src="assets/captures/ch8-wren-approved.png" data-file="assets/captures/ch8-wren-approved.png" alt="" />
+          <div id="c8-wren-ring" class="nd-ring"></div>
+          <div id="c8-wren-caret" class="nd-caret"></div>
+          <svg id="c8-wren-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c8-wren-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c8-wren";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch8-wren-pending");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const people = H.box("ch8-people", "people", 4);
+      const onPeople = P.view(image, people, 1.0);
+      const row = H.box("ch8-wren-pending", "row", 2);
+      const onRow = P.view(image, row, 1.4);
+      // Approve is the last control of the measured row, at its right end.
+      const approve = { x: row.x + row.width - 120, y: row.y + row.height / 2 };
+      const approved = S.cue(ID, "approves") + 0.3;
+      H.reveal(tl, "#c8-wren-pending", 0.2, row, image);
+      H.glide(tl, "#c8-wren-cam", image, onPeople, [{ at: S.cue(ID, "Wren"), state: onRow }], H.wide(image, true), end);
+      H.ring(tl, "#c8-wren-ring", S.cue(ID, "Wren") + 0.4, approved - 0.3, row, onRow.scale);
+      H.point(tl, "#c8-wren-pointer", { x: approve.x - 500, y: approve.y + 200 }, approve, approved, onRow.scale, 0.7);
+      H.away(tl, "#c8-wren-pointer", approved + 0.4);
+      H.reveal(tl, "#c8-wren-approved", approved, row, image);
+      H.label(tl, "#c8-wren-label", ID, "Nobody gets in until the owner approves", S.cue(ID, "Nobody"), end - 1.3, "words");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
