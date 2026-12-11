@@ -22,6 +22,7 @@ import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
 import { buildOutlineRail } from "./ui/outlineRail";
 import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
+import { buildSetupPanel } from "./ui/setupPanel";
 import { buildStatusBar } from "./ui/statusBar";
 import { buildToolbar, type Toolbar } from "./ui/toolbar";
 
@@ -211,6 +212,9 @@ function mountEditor(root: HTMLElement): Editor {
       applyPageSetup(frame, head.setup.page);
       syncDocType(frame, editor);
       const caps = readCaps(root) ?? head.caps;
+      // The page setup panel applies the head's setup (pages and furniture) and opens on data-open-panel="setup".
+      const panel = buildSetupPanel({ frame, docId, setup: head.setup, canEdit: caps.edit === true });
+      if (root.dataset.openPanel === "setup") panel.open();
       const status = bindSaveStatus(frame.status);
       status("saved", head.rev);
       if (caps.edit !== true) {

@@ -3,6 +3,9 @@
 // (P4-16). createElement and textContent only (rule 11).
 import type { Editor } from "@tiptap/core";
 import { countWords } from "../lib/words";
+import type { PageSetup } from "../../sp/lib/pagesetup";
+import { PAGE_SETUP_EVENT } from "../editor/pageFurniture";
+import { OPEN_PANEL_EVENT, paperLine } from "./setupPanel";
 import { ZOOM_EVENT } from "./zoomControl";
 
 const GROUPED = new Intl.NumberFormat("en-US");
@@ -43,6 +46,27 @@ export function buildStatusBar(bar: HTMLElement, editor: Editor): StatusBar {
     });
   });
   count();
+  // The paper line ("Letter · 8.5 x 11 in · 1 in margins") follows the sheet's page setup and opens the panel.
+  const paperButton = document.createElement("button");
+  paperButton.type = "button";
+  paperButton.className = "nebula-paper-line";
+  paper.appendChild(paperButton);
+  paperButton.addEventListener("click", () => {
+    paperButton.dispatchEvent(new CustomEvent(OPEN_PANEL_EVENT, { bubbles: true, detail: "setup" }));
+  });
+  const sheet = (editor.view.dom as HTMLElement).closest<HTMLElement>(".nebula-sheet");
+  const showPaper = () => {
+    const raw = sheet?.dataset.pageSetup;
+    if (raw === undefined || raw === "") return;
+    try {
+      paperButton.textContent = paperLine(JSON.parse(raw) as PageSetup);
+    } catch {
+      paperButton.textContent = "";
+    }
+  };
+  sheet?.addEventListener(PAGE_SETUP_EVENT, showPaper);
+  showPaper();
+
   // The zoom the control last applied ("100%", "Two pages · 56%"), announced on the desk.
   const desk = (editor.view.dom as HTMLElement).closest<HTMLElement>(".nebula-desk");
   if (desk !== null) {

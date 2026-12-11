@@ -204,3 +204,150 @@
   padding-right: 3px;
   text-align: right;
 }
+
+/* The Page setup panel (docs/mock/Print.dc.html): 320 px on the right of the desk. */
+.nebula-setup-panel {
+  flex: none;
+  width: 320px;
+  box-sizing: border-box;
+  padding: 16px;
+  border-left: 1px solid #e4e6ea;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  color: #16181d;
+}
+.nebula-setup-panel[hidden] {
+  display: none;
+}
+.nebula-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nebula-setup-panel h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.nebula-setup-done {
+  border: 0;
+  background: transparent;
+  color: #3d4ee8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nebula-setup-field label,
+.nebula-setup-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #5f646d;
+}
+.nebula-setup-control {
+  width: 100%;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-setup-segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #eef0f2;
+}
+.nebula-setup-segments button {
+  flex: 1;
+  height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-setup-segments button[aria-pressed="true"] {
+  background: #ffffff;
+  font-weight: 600;
+}
+.nebula-setup-margins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.nebula-setup-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nebula-setup-note {
+  margin: 0;
+  color: #5f646d;
+  font-size: 12px;
+}
+.nebula-setup-error {
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: 12px;
+}
+.nebula-setup-error[hidden] {
+  display: none;
+}
+.nebula-setup-export {
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid #e4e6ea;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nebula-setup-primary,
+.nebula-setup-secondary {
+  height: 32px;
+  border-radius: 6px;
+  font: inherit;
+}
+.nebula-setup-primary {
+  border: 0;
+  background: #3d4ee8;
+  color: #ffffff;
+  font-weight: 600;
+}
+.nebula-setup-secondary {
+  border: 1px solid #e4e6ea;
+  background: #ffffff;
+  color: #16181d;
+}
+.nebula-paper-line {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Dashed margin guides on every page while the panel is open; they never print. */
+.nebula-sheet.nebula-guides .nebula-page::after {
+  content: "";
+  position: absolute;
+  top: var(--nebula-guide-top);
+  right: var(--nebula-guide-right);
+  bottom: var(--nebula-guide-bottom);
+  left: var(--nebula-guide-left);
+  border: 1px dashed #c9cdd3;
+  pointer-events: none;
+}
+@media print {
+  .nebula-page::after {
+    display: none !important;
+  }
+}

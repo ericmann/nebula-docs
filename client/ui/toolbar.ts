@@ -11,6 +11,7 @@ import { button, menu, select, separator, setChecked, setDisabled, setPressed, t
 import { chooseImage, enableImages } from "./imageInsert";
 import { openLinkDialog } from "./linkDialog";
 import { buildTableMenu, openTableDialog } from "./tableMenu";
+import { OPEN_PANEL_EVENT } from "./setupPanel";
 import { createZoomControl } from "./zoomControl";
 
 export type Toolbar = {
@@ -254,6 +255,14 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   element.appendChild(separator());
   element.appendChild(insert.root);
   element.appendChild(table.menu.root);
+  element.appendChild(separator());
+  // Opens the Page setup panel (client/ui/setupPanel.ts), which listens on the frame.
+  const pageSetup = button({
+    label: "Page setup",
+    text: "Page setup",
+    onPress: () => element.dispatchEvent(new CustomEvent(OPEN_PANEL_EVENT, { bubbles: true, detail: "setup" })),
+  });
+  element.appendChild(pageSetup);
 
   const settle = rove(element, [
     undo,
@@ -269,6 +278,7 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     ...lists.map((l) => l.el),
     insert.trigger,
     table.menu.trigger,
+    pageSetup,
   ]);
 
   function refresh(): void {
