@@ -121,7 +121,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-09 Phase 5 end: push and manual check
 - [x] P6-01 Phase 6 wiring: the thread seam
 - [x] P6-02 Core: notifications {stream: server}
-- [~] P6-03 Data: notifications {stream: server}
+- [x] P6-03 Data: notifications {stream: server}
 - [ ] P6-04 Data: grants and general access {stream: server}
 - [ ] P6-05 Data: ownership transfer and people with access {stream: server}
 - [ ] P6-06 Data: threads — create, reply, list {stream: server}
@@ -133,7 +133,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
-- [ ] P6-15 Client core: card layout {stream: client}
+- [~] P6-15 Client core: card layout {stream: client}
 - [ ] P6-16 Comment highlights {stream: client}
 - [ ] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
@@ -1007,3 +1007,10 @@ Uses Anchor and AnchorUpdate from sp/lib/types.ts.
 Tests: tests/client/anchors.test.ts (9 tests: the 8 named ones plus "an empty quote is exact only at its own offsets").
 Interpretation: an empty quote never resolves as moved (falls to block unless slice(start,end) is ""). refreshAnchors indexes blocks by id (first wins on duplicates); missing block -> detached -> not returned. Output sorted by threadId ascending.
 No config keys.
+
+### P6-03 — 796e31b
+
+sp/data/notifications.ts: notify(actor, kind: NotifyKind, target {documentId, folderId, threadId}, facts: NotifyFacts, nowMs) -> { written }; list(actor, page, nowMs) -> { rows, page, pages, total }, rows { id, kind, actorName, title|null, sentence, href, read, createdAt }, createdAt desc then id desc, config.limits.pageSize; open(actor, id, nowMs) -> { href } (writes: call from a mutation or page render, never a query - sf check F4001); unreadCount(actor) -> number.
+Exports types NotifyKind, NotifyTarget, NotificationRow, NotificationPage.
+Interpretation: list takes nowMs (factsFor needs it). Unreadable/gone target -> title null, sentence uses "a document"/"a folder". Folder shares: pass folderId (documentId 0), key is dedupeKey(kind+"_folder", folderId, ...), href /folder/<id>/. Inactive actor: notify/list Forbidden, open NotFound, unreadCount 0.
+Codebase note: tsc does not include sp/data and sf check only compiles modules reachable from an action/page/route, so an unreferenced sp/data file is unchecked; I checked it with a temporary uncommitted mutation calling all four functions (sf check ok).
