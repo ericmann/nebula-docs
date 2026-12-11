@@ -214,7 +214,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-27 Delivery and Phase 10 end
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
 - [x] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
-- [ ] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
+- [x] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
 - [ ] R1-04 Links test: control characters are refused
 - [ ] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
 - [ ] R1-06 Republish and smoke-check after the round-1 fixes
@@ -1578,3 +1578,8 @@ Also touched sp/components/adminPage.tsx (pass-through, not in the list); access
 docs/kukulu.json: ui-imports-core-only paths [sp/components/] (+ createFolder shouldMatch; old tree: 9 files hit, now 0); data-layer-imports and actions-never-import-app forbid components/ (+ DocRow shouldMatch).
 Not yet live: R1-06 must walk home, folder, shared, starred, trash, admin, share and history pages (forms post as before).
 Codebase note: SpacePress compiles server JSX to PHP; values holding functions cannot be passed or stored (F4001), only called.
+
+### R1-03 — c7c4ca6
+
+tests/client/paging.test.ts: new describe "paginate continuation pages" with the three named cases (100 px page, 10 px lines; table [20 header, 8x10] after 50 px; 21-line and 20-line paragraphs).
+Mutation check by hand on client/lib/paging.ts (restored each time): used = 0 (:180), kept = fit (:147), rest < textHeightPx (:141) each fail exactly their new case. paging.ts unchanged.
