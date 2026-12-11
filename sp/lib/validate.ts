@@ -8,9 +8,18 @@ const ORIENTATIONS: string[] = ["portrait", "landscape"];
 
 export type AnchorInput = { blockId: string; start: number; end: number; quote: string };
 
+// Characters above "~" (0x7E). charCodeAt is refused by the server compiler (F4001), and on the server both
+// text.length and text.charAt(i) cost time in proportion to the string, so a per-character loop over a body is
+// quadratic there (a 98 KB save ran past the request time limit). The body is read in slices of SLICE characters,
+// each split once, so the work stays linear.
+const SLICE = 4096;
+
 function isAscii(text: string): boolean {
-  for (let i = 0; i < text.length; i++) {
-    if (text.charAt(i) > "~") return false; // "~" is 0x7E; charCodeAt is refused by the server compiler (F4001)
+  const n = text.length;
+  for (let at = 0; at < n; at += SLICE) {
+    for (const ch of text.slice(at, at + SLICE).split("")) {
+      if (ch > "~") return false;
+    }
   }
   return true;
 }

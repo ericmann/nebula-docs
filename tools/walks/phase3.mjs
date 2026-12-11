@@ -175,7 +175,9 @@ export const steps = [
       await cursorAfter(page, text.paragraph);
       await pickFrom(page, "Insert", "Footnote");
       await page.locator(`${SHEET} sup.footnote-ref`).first().waitFor({ timeout: 10000 });
-      await page.locator(`${SHEET} li[data-type=footnote]`).first().click();
+      // The note container is out of the page flow (Phase 4); choosing the drawn note at the page foot selects it.
+      await page.locator(".nebula-page-notes-block li").first().waitFor({ timeout: 10000 });
+      await page.locator(".nebula-page-notes-block li").first().dispatchEvent("mousedown");
       await page.keyboard.type(text.note);
       await cursorAfter(page, text.paragraph);
       const png = await page.evaluate(() => {

@@ -31,6 +31,12 @@ describe("validateBody", () => {
     expect(validateBody(env(`"t":"café"`), MAX, V)).toEqual(["not_ascii"]);
     expect(validateBody(env(`"t":"\u007f"`), MAX, V)).toEqual(["not_ascii"]);
   });
+  it("validateBody finds a character above 0x7E anywhere in a long body", () => {
+    const filler = "a".repeat(10000);
+    expect(validateBody(env(`"t":"${filler}"`), MAX, V)).toEqual([]);
+    expect(validateBody(env(`"t":"${filler}\u00e9${filler}"`), MAX, V)).toEqual(["not_ascii"]);
+    expect(validateBody(env(`"t":"${filler}${filler}${filler}\u0080"`), MAX, V)).toEqual(["not_ascii"]);
+  });
   it("validateBody accepts 0x7E", () => {
     expect(validateBody(env(`"t":"~"`), MAX, V)).toEqual([]);
   });

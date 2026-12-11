@@ -155,6 +155,23 @@ export const steps = [
         document.querySelector(".ProseMirror").dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
       }, text.join("\n\n"));
       await settle(page);
+      // Fill the last page: add paragraphs until a page is added, then undo the last one, so a narrower text
+      // column (the next step) must add a page.
+      const start = await pageCount(page);
+      let added = 0;
+      for (; added < 40 && (await pageCount(page)) === start; added++) {
+        await page.keyboard.press("Control+End");
+        await page.evaluate((n) => {
+          const dt = new DataTransfer();
+          const words = [];
+          for (let i = 0; i < 60; i++) words.push(`fill${n}w${i}`);
+          dt.setData("text/plain", "\n\n" + words.join(" "));
+          document.querySelector(".ProseMirror").dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+        }, added);
+        await settle(page);
+      }
+      await page.keyboard.press("Control+z");
+      await settle(page);
       state.count = await pageCount(page);
       if (state.count < 3) throw new Error(`only ${state.count} pages`);
       await page.keyboard.press("Control+s");
