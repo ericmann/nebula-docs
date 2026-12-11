@@ -27,7 +27,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-03 Policy: can and capsFor, the whole truth table
 - [x] P1-04 Validation
 - [x] P1-05 Data: audit and org
-- [ ] P1-06 Data: accounts and members
+- [x] P1-06 Data: accounts and members
 - [ ] P1-07 Data: admin people functions and acting-as
 - [ ] P1-08 The identity door: actor.ts
 - [ ] P1-09 Actions: guard, org, members
@@ -369,3 +369,9 @@ sp/data/audit.ts: record(actorId, action, targetKind, targetId, detail, nowMs) -
 sp/data/org.ts: find() (no actor), setup(userId, orgName, displayName, joinCode, nowMs) -> {orgId, memberId} (Conflict already_set_up; Invalid codes prefixed org_/name_/code_), adminSetJoinCode, adminSetDefaultAccess (each audit.record).
 COMPILER LESSON: values read from config (e.g. config.orgDefaults.generalAccess) are typed `string` by the server compiler even with annotations; writing them to a select column needs a typed lookup (asAccess loop over a typed array).
 db.system.<t>.list orderBy with two keys works; count({}) works.
+
+### P1-06 — aad472b
+
+sp/data/accounts.ts: findByUserId(userId) -> null | {memberId, actingAsMemberId, home: MemberRow, acting: MemberRow|null}; type MemberRow {id, displayName, orgRole, status, isDemo}.
+sp/data/members.ts: createPending(userId, displayName, joinCode, nowMs) -> {memberId} (Conflict already_joined/not_set_up; Invalid name_<code>, code_wrong; pending stored as guest; audit member.join); get(actor, id) -> Person (active actor); listPeople(actor, page) -> {people, total} (org.manage, all statuses, name lc then id, pageSize); listActive(actor) (member.read_list). Person has ownedDocs (non-trashed).
+compiler-mem 9 MB.
