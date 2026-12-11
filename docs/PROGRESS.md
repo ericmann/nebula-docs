@@ -55,7 +55,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-13 Phase 2 publish and live walk
 - [x] P2-14 Phase 2 end: push and manual check
 - [x] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
-- [ ] P3-02 Core: page setup
+- [x] P3-02 Core: page setup
 - [ ] P3-03 Shared types for the editor
 - [ ] P3-04 Server seam: client/platform/server.ts and the in-memory server
 - [ ] P3-05 Document schema: text blocks and marks
@@ -528,3 +528,7 @@ tools/test-editor.mjs (npm run test:editor [playwright args]): build, ephemeral 
 tools/licenses.mjs: lockfile production packages; SPDX OR/AND handled.
 build-client: minify, no sourcemaps. client/ui/editor.css imported by main.ts (-> nebula-editor.css).
 vitest.config.ts added: excludes tests/editor/** (Playwright specs).
+
+### P3-02 — 721fcf0
+
+sp/lib/pagesetup.ts (imports nothing): types PageSetup, PageBox; pageBox(setup, dpi) (Letter 8500x11000, A4 8268x11693 mil; landscape swaps; Math.round(mil*dpi/1000); text = page - margins in px); validatePageSetup(setup, marginMinMil, textMinMil) codes margin_too_small, text_too_narrow, text_too_short. 8 tests.
