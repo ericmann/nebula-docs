@@ -61,7 +61,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-05 Document schema: text blocks and marks
 - [x] P3-06 Document schema: lists and tables
 - [x] P3-07 Document schema: images and footnotes
-- [~] P3-08 Core: chunks and locks {stream: server}
+- [x] P3-08 Core: chunks and locks {stream: server}
 - [ ] P3-09 Core: versions {stream: server}
 - [ ] P3-10 Data: reading the head {stream: server}
 - [ ] P3-11 Data: bodies.save {stream: server}
@@ -70,7 +70,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
-- [ ] P3-17 Client core: outline and find {stream: client}
+- [~] P3-17 Client core: outline and find {stream: client}
 - [ ] P3-18 Block ids {stream: client}
 - [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
@@ -569,3 +569,10 @@ client/lib/ascii.ts: toAsciiJson(value) = JSON.stringify then every UTF-16 code 
 client/lib/words.ts: countWords(text) = count of /\S+/g matches (JS whitespace incl. NBSP).
 Tests: tests/client/ascii.test.ts (7 named tests), tests/client/words.test.ts (4 named tests).
 Interpretation: hex digits lowercase, fixed and tested ("é", "😀").
+
+### P3-08 — a77b176
+
+chunks.ts: splitBody(body, chunkChars): string[], joinBody(chunks: Chunk[]): string; exports type Chunk = { seq; body }. joinBody sorts a copy ascending by seq and requires seqs 0..n-1 exactly; a gap, duplicate, or first seq != 0 throws new Invalid(["chunk_gap"]) (err.code is "invalid_input", "chunk_gap" is in err.codes).
+locks.ts: lockState(nowMs, lockMemberId|null, lockAt(sec), actorId, ttlMs): LockState ("free"|"mine"|"held"|"expired"), mayAcquire(state, canBreak). Expiry checked before ownership, so the actor's own stale lock is "expired".
+Tests: tests/lib/chunks.test.ts (5 named), tests/lib/locks.test.ts (5 named); sizes from config.body.chunkChars / config.lock.ttlMs.
+Note: tsconfig has noUncheckedIndexedAccess; use for-of rather than indexed access in core code.
