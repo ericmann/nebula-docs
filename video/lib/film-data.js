@@ -2,7 +2,7 @@
 window.NDFilm = {
  "source": "live",
  "maxFreeze": 2.5,
- "total": 417.556,
+ "total": 416.72,
  "scenes": {
   "c1-question": {
    "id": "c1-question",
@@ -5341,93 +5341,93 @@ window.NDFilm = {
    "id": "c9-facts",
    "chapter": 9,
    "start": 387.039,
-   "duration": 8.523,
+   "duration": 7.687,
    "voiceStart": 0.25,
-   "voice": 7.523,
-   "text": "The flight finished 211 of 213 planned tasks, with 960 tests passing at the end.",
+   "voice": 6.687,
+   "text": "The flight finished 213 of 213 planned tasks, with 960 tests passing at the end.",
    "shots": [],
    "words": [
     {
      "word": "The",
      "start": 0,
-     "end": 0.163
+     "end": 0.139
     },
     {
      "word": "flight",
-     "start": 0.232,
-     "end": 0.499
+     "start": 0.186,
+     "end": 0.453
     },
     {
      "word": "finished",
-     "start": 0.557,
-     "end": 0.917
+     "start": 0.499,
+     "end": 0.824
     },
     {
-     "word": "181",
-     "start": 1.033,
-     "end": 1.927
+     "word": "213",
+     "start": 0.882,
+     "end": 1.614
     },
     {
      "word": "of",
-     "start": 2.043,
-     "end": 2.183
+     "start": 1.707,
+     "end": 1.776
     },
     {
-     "word": "207",
-     "start": 2.299,
-     "end": 3.158
+     "word": "213",
+     "start": 1.869,
+     "end": 2.577
     },
     {
      "word": "planned",
-     "start": 3.274,
-     "end": 3.622
+     "start": 2.694,
+     "end": 3.03
     },
     {
      "word": "tasks,",
-     "start": 3.646,
-     "end": 4.284
+     "start": 3.088,
+     "end": 3.646
     },
     {
      "word": "with",
-     "start": 4.458,
-     "end": 4.644
+     "start": 3.855,
+     "end": 4.017
     },
     {
-     "word": "942",
-     "start": 4.725,
-     "end": 5.457
+     "word": "960",
+     "start": 4.075,
+     "end": 4.76
     },
     {
      "word": "tests",
-     "start": 5.55,
-     "end": 5.956
+     "start": 4.83,
+     "end": 5.213
     },
     {
      "word": "passing",
-     "start": 6.014,
-     "end": 6.385
+     "start": 5.271,
+     "end": 5.631
     },
     {
      "word": "at",
-     "start": 6.42,
-     "end": 6.478
+     "start": 5.666,
+     "end": 5.724
     },
     {
      "word": "the",
-     "start": 6.513,
-     "end": 6.583
+     "start": 5.759,
+     "end": 5.828
     },
     {
      "word": "end.",
-     "start": 6.653,
-     "end": 7.523
+     "start": 5.909,
+     "end": 6.687
     }
    ]
   },
   "c10-last": {
    "id": "c10-last",
    "chapter": 10,
-   "start": 395.562,
+   "start": 394.726,
    "duration": 7.13,
    "voiceStart": 0.25,
    "voice": 6.13,
@@ -5541,7 +5541,7 @@ window.NDFilm = {
   "c10-recap": {
    "id": "c10-recap",
    "chapter": 10,
-   "start": 402.692,
+   "start": 401.856,
    "duration": 8.059,
    "voiceStart": 0.25,
    "voice": 7.059,
@@ -5640,7 +5640,7 @@ window.NDFilm = {
   "c10-close": {
    "id": "c10-close",
    "chapter": 10,
-   "start": 410.751,
+   "start": 409.915,
    "duration": 6.805,
    "voiceStart": 0.25,
    "voice": 5.805,
@@ -5893,7 +5893,7 @@ window.NDFilm = {
     }
    },
    "caret": {
-    "x": 875,
+    "x": 732,
     "y": 329,
     "width": 2,
     "height": 29
@@ -5903,37 +5903,37 @@ window.NDFilm = {
      "file": "assets/captures/ch2-type-heading-01.png",
      "label": "Where",
      "caret": {
-      "x": 806,
-      "y": 329,
+      "x": 638,
+      "y": 323,
       "width": 2,
-      "height": 29
+      "height": 20
      }
     },
     {
      "file": "assets/captures/ch2-type-heading-02.png",
      "label": "we",
      "caret": {
-      "x": 841,
-      "y": 329,
+      "x": 661,
+      "y": 323,
       "width": 2,
-      "height": 29
+      "height": 20
      }
     },
     {
      "file": "assets/captures/ch2-type-heading-03.png",
      "label": "are",
      "caret": {
-      "x": 875,
-      "y": 329,
+      "x": 684,
+      "y": 323,
       "width": 2,
-      "height": 29
+      "height": 20
      }
     },
     {
      "file": "assets/captures/ch2-type-heading-04.png",
      "label": "action",
      "caret": {
-      "x": 875,
+      "x": 732,
       "y": 329,
       "width": 2,
       "height": 29
@@ -6985,7 +6985,7 @@ window.NDFilm = {
     "status": {
      "x": 298,
      "y": 56,
-     "width": 106,
+     "width": 100,
      "height": 18
     }
    },
@@ -6998,10 +6998,10 @@ window.NDFilm = {
    "frames": [],
    "closeUp": {
     "file": "assets/captures/ch4-saved-b.closeup.png",
-    "width": 106,
+    "width": 100,
     "height": 18,
     "image": {
-     "width": 212,
+     "width": 200,
      "height": 40
     }
    }
