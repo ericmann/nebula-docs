@@ -182,7 +182,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-04 Publish the finished build
 - [x] P9-05 Seed the live Space
 - [x] P9-06 Smoke check the live Space
-- [ ] P9-07 Persona walk and fixes
+- [x] P9-07 Persona walk and fixes
 - [ ] P9-08 Run the daily cron once
 - [ ] P9-09 Phase 9 end: push and manual check
 - [ ] P10-01 Read the HyperFrames references; storylines and film spec
@@ -1395,3 +1395,8 @@ npm run space:seed exit 0: setup done earlier (Phase 1); 0 presses (already "Dem
 ### P9-06 — 8bcbcb3
 
 Smoke on v25 failed at /setup/ (404 for an active member once the org exists). Fix: sp/app/setup/page.tsx redirects to / when an org exists (/ routes on). Publish v26 (1 of 3). Smoke on v26: 15 lines all ok, exit 0 (plan editor + setup 9 pages; share 404 for home editor, 200 as Maya; /admin/ 404 as Dev; letter 404 as Tomas).
+
+### P9-07 — 47c9255
+
+Persona walk v26: 6 contradictions (no reply/Resolve) - root cause: sp/data/demo.ts loadDocuments never filled its key->id map for documents (P8-12's insertion had silently not applied), so threads/versions/opens/star/notifications were never loaded. Fixed (ids.set for every document). v27 (1 of 3); space:seed again (10 people, 73 docs unchanged); plan now 4 open / 1 detached / 11 resolved. Persona walk v27: 7 passed, docs/persona-walk.md "None". Policy unchanged.
+Lesson: verify Python str.replace edits actually matched (assert) - the P8-12 edit used replace without assert.
