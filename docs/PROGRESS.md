@@ -72,7 +72,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
 - [x] P3-18 Block ids {stream: client}
-- [~] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
+- [x] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [ ] P3-22 Font and size controls {stream: client}
@@ -646,3 +646,12 @@ sp/app/d/[id]/page.tsx: metadata.scripts /nebula/nebula-editor.js (defer), links
 Interpretation: sp/ui/topbar.tsx is sp/components/topbar.tsx (sf check F1003: JSX only under sp/components/, decided in P1-10). The save-state span keeps id="save-state" and adds data-nebula-save-state="" and role="status", empty on the server.
 Read-only is decided in the bundle from caps.edit + doc.head's lock (no server-side flag on the page).
 app.css: .topbar-save, .editor-host (desk background), .editor-root (min-height 100vh minus bar).
+
+### P3-19 — f049cf7
+
+client/ui/frame.ts: buildFrame(root) -> Frame {frame,toolbar(role=toolbar "Formatting"),outline(nav 200px),desk(tabindex 0, "Document pages"),sheet,status(role=status)}; applyPageSetup(frame, setup) (width/padding/minHeight from pageBox); applyDocType(frame, font, sizePt) sets --nebula-doc-font/size/line; defaultPageSetup(); showStatusLine().
+client/editor/editor.ts: bodyToContent(body), loadBody(editor, body) (addToHistory false, doc attrs via setDocAttribute; empty -> one paragraph).
+client/main.ts mountEditor: frame + blank read-only editor sync, then readHead(data-doc-id) -> loadBody, pageBox, setEditable(caps.edit) with caps from data-caps (fallback head.caps); root.dataset.nebulaLoaded = "1" | "error". No data-doc-id (bare harness) -> blank editable sheet, no load.
+Interpretation: editor created before the head arrives so harness.ts (copies handle.editor once) keeps working.
+HARNESS: to load a specific head before mount, use an addInitScript setter on window.nebulaHarness (see openDoc in tests/editor/editor-core.spec.ts) and wait for data-nebula-loaded="1".
+Tests: tests/editor/editor-core.spec.ts (7).
