@@ -17,7 +17,9 @@ import { showDraftNotice } from "./ui/draftNotice";
 import { offerDraft } from "./ui/draftPrompt";
 import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
+import { buildOutlineRail } from "./ui/outlineRail";
 import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
+import { buildStatusBar } from "./ui/statusBar";
 import { buildToolbar, type Toolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
@@ -179,6 +181,8 @@ function mountEditor(root: HTMLElement): Editor {
   const editor = createEditor(frame.sheet, { editable: docId === null });
   const toolbar = buildToolbar(frame.toolbar, editor);
   toolbar.setVisible(editor.isEditable);
+  buildOutlineRail(frame.outline, editor);
+  buildStatusBar(frame.status, editor);
   syncDocType(frame, editor);
   editor.on("transaction", ({ transaction }) => {
     if (transaction.docChanged) syncDocType(frame, editor);

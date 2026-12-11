@@ -358,3 +358,63 @@
   margin: 1em 0;
   height: 0;
 }
+
+/* The outline rail (docs/mock/Editor.dc.html): 12.5 px rows, 12 px of indent per level (set inline). */
+.nebula-outline {
+  padding: 12px 8px;
+  font-size: 12.5px;
+}
+.nebula-outline-heading {
+  padding: 0 8px 6px;
+  font-size: 11.5px;
+  color: #5f646d;
+}
+.nebula-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nebula-outline-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #16181d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nebula-outline-row:hover {
+  background: #eef0f2;
+}
+.nebula-outline-row[aria-current="location"] {
+  background: #eef0ff;
+  color: #3d4ee8;
+  font-weight: 600;
+}
+.nebula-outline-row:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: -2px;
+}
+.nebula-outline-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nebula-outline-page {
+  color: #5f646d;
+  font-weight: 400;
+}
+
+/* The status bar: page indicator, words, paper line, zoom, then the save state where the page has none. */
+.nebula-status {
+  gap: 16px;
+}
+.nebula-status [data-slot]:empty {
+  display: none;
+}
