@@ -110,7 +110,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-21 Phase 4 walk
 - [x] P4-22 Phase 4 publish, live walk and repagination measurement
 - [x] P4-23 Phase 4 end: push and manual check
-- [ ] P5-01 Phase 5 wiring: the snapshot seam
+- [x] P5-01 Phase 5 wiring: the snapshot seam
 - [ ] P5-02 Data: snapshot list, read and pruning on save
 - [ ] P5-03 Data: name, restore, copy to new
 - [ ] P5-04 History actions and endpoint
@@ -935,3 +935,9 @@ Note: P4-20 (Phase 4 timing/tuning?) is skipped behind blocked P4-18.
 docs/manual-checks.md "Phase 4": editor vs Editor.dc.html; 1.5 in left margin changes page count; print to PDF and compare three pages by eye; known open item: long tables crossing two page breaks print a blank page (P4-18 blocked). Each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed (effc691).
 Manual check: NOT VERIFIED (human)
+
+### P5-01 — b681241
+
+Server.readSnapshot(docId, rev): Promise<{body, rev, title, setup}>; real impl = query docSnapshot {id, rev} (P5-04 must export `docSnapshot` query with input {id: string, rev: string}-style query params, since queries send input[k]=String(v)).
+memoryServer: Doc.versions Map<rev, {body, rev, title, setup}> filled at creation, setHead and each save; readSnapshot -> 404 not_found for unknown rev.
+Tests: server.spec.ts +2 (8 in file). test:editor 178 green.
