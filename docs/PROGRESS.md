@@ -59,7 +59,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-03 Shared types for the editor
 - [x] P3-04 Server seam: client/platform/server.ts and the in-memory server
 - [x] P3-05 Document schema: text blocks and marks
-- [ ] P3-06 Document schema: lists and tables
+- [x] P3-06 Document schema: lists and tables
 - [ ] P3-07 Document schema: images and footnotes
 - [ ] P3-08 Core: chunks and locks {stream: server}
 - [ ] P3-09 Core: versions {stream: server}
@@ -550,3 +550,8 @@ client/editor/schema.ts: documentExtensions() = StarterKit(document/heading/list
 client/editor/editor.ts createEditor(element, {content?, editable?}). client/lib/links.ts safeHref (4 tests).
 main.ts mount(root) -> MountHandle {editor} (editor kind creates div.nebula-sheet host). harness: window.nebulaHarness.editor.
 Added dependency @tiptap/extension-heading.
+
+### P3-06 — 3e4cc81
+
+Schema adds bulletList, orderedList, listItem, listKeymap (StarterKit), TaskList, TaskItem({nested:true}) (@tiptap/extension-list), Table({resizable:false}), TableRow, TableHeader, TableCell (@tiptap/extension-table); all in BLOCK_TYPES. 5 specs.
+HARNESS LESSON: in Playwright, focus the editor by clicking an element (e.g. locator(".nebula-editor li").click()); editor.commands.focus() inside page.evaluate does not give keyboard focus.
