@@ -31,6 +31,19 @@ await build({
   outdir,
 });
 
+// The converter (docs/SPEC.md 6.6 "Converter loading"; the digest's "Converter choice"): the worker is its own file,
+// never part of the main bundle, with pandoc's binary copied beside it. Both are published under /nebula/ and
+// fetched only on the first conversion. pandoc-wasm's package exports do not expose src/core.js (the part that takes
+// the binary's bytes), so the worker imports it as "pandoc-wasm-core" and this alias points there.
+const pandocDir = join(root, "node_modules", "pandoc-wasm", "src");
+await build({
+  ...common,
+  entryPoints: { "convert-worker": join(root, "client", "convert", "worker.ts") },
+  outdir,
+  alias: { "pandoc-wasm-core": join(pandocDir, "core.js") },
+});
+copyFileSync(join(pandocDir, "pandoc.wasm"), join(outdir, "pandoc.wasm"));
+
 // The document fonts (docs/SPEC.md 6.5 "Fonts"): the latin .woff2 faces from the installed @fontsource packages,
 // copied to dist/client/fonts/ (served by the harness, and published under /nebula/fonts/ below).
 const FONT_FILES = [
@@ -61,9 +74,42 @@ await build({
 });
 copyFileSync(join(root, "tools", "harness", "index.html"), join(harnessDir, "index.html"));
 
+// The converter's harness page (tests/editor/converter.spec.ts): the converter and its progress line alone, with the
+// worker and binary loaded from dist/client/ like the published /nebula/.
+await build({
+  ...common,
+  stdin: {
+    contents: [
+      'import { convert, onConverterLoading, setConverterBase } from "../../client/convert/converter";',
+      'import { createConverterProgress } from "../../client/ui/converterProgress";',
+      'setConverterBase("../client/");',
+      "const progress = createConverterProgress(document.body);",
+      "const events = [];",
+      "onConverterLoading((on) => { events.push(on); progress.set(on); });",
+      "window.nebulaConverter = { convert, events };",
+    ].join("\n"),
+    resolveDir: join(root, "tools", "harness"),
+    sourcefile: "converter-harness.js",
+    loader: "js",
+  },
+  outfile: join(harnessDir, "converter.js"),
+});
+writeFileSync(
+  join(harnessDir, "converter.html"),
+  '<!doctype html>\n<html lang="en">\n  <head>\n    <meta charset="utf-8" />\n    <title>Nebula Docs converter harness</title>\n  </head>\n  <body>\n    <h1>Converter</h1>\n    <script src="converter.js"></script>\n  </body>\n</html>\n',
+);
+
 const css = join(outdir, "nebula-editor.css");
 if (!existsSync(css)) writeFileSync(css, "");
-for (const f of [join(outdir, "nebula-editor.js"), css, join(harnessDir, "harness.js"), join(harnessDir, "index.html")]) {
+for (const f of [
+  join(outdir, "nebula-editor.js"),
+  css,
+  join(outdir, "convert-worker.js"),
+  join(outdir, "pandoc.wasm"),
+  join(harnessDir, "harness.js"),
+  join(harnessDir, "index.html"),
+  join(harnessDir, "converter.js"),
+]) {
   if (!existsSync(f)) {
     console.error(`build-client: missing ${f}`);
     process.exit(1);
