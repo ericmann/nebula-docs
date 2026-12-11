@@ -3,7 +3,9 @@
 // (P4-16). createElement and textContent only (rule 11).
 import type { Editor } from "@tiptap/core";
 import { countWords } from "../lib/words";
+import { config } from "../../sp/lib/config";
 import type { PageSetup } from "../../sp/lib/pagesetup";
+import { boxOf, paginationKey } from "../editor/pagination";
 import { PAGE_SETUP_EVENT } from "../editor/pageFurniture";
 import { OPEN_PANEL_EVENT, paperLine } from "./setupPanel";
 import { ZOOM_EVENT } from "./zoomControl";
@@ -46,6 +48,47 @@ export function buildStatusBar(bar: HTMLElement, editor: Editor): StatusBar {
     });
   });
   count();
+  // "Page X of Y": X is the page of the selection while the editor has focus, else of the top of the visible desk.
+  const pageLine = () => {
+    const st = paginationKey.getState(editor.state);
+    const count = st?.count ?? 1;
+    const view = editor.view;
+    const dom = view.dom as HTMLElement;
+    const box = boxOf(view);
+    const pitch = box.heightPx + config.page.gapPx;
+    const scale = dom.offsetWidth > 0 ? dom.getBoundingClientRect().width / dom.offsetWidth : 1;
+    const top = dom.getBoundingClientRect().top;
+    let y = 0;
+    const desk = dom.closest<HTMLElement>(".nebula-desk");
+    if (view.hasFocus()) {
+      try {
+        y = (view.coordsAtPos(view.state.selection.head).top - top) / scale;
+      } catch {
+        y = 0;
+      }
+    } else if (desk !== null) {
+      y = (desk.getBoundingClientRect().top - top) / scale;
+    }
+    let at = Math.floor(y / pitch) + 1;
+    if (at < 1) at = 1;
+    if (at > count) at = count;
+    page.textContent = `Page ${at} of ${count}`;
+  };
+  let pageFrame: number | null = null;
+  const schedulePage = () => {
+    if (pageFrame !== null) return;
+    pageFrame = requestAnimationFrame(() => {
+      pageFrame = null;
+      pageLine();
+    });
+  };
+  editor.on("transaction", schedulePage);
+  editor.on("selectionUpdate", schedulePage);
+  editor.on("focus", schedulePage);
+  editor.on("blur", schedulePage);
+  (editor.view.dom as HTMLElement).closest<HTMLElement>(".nebula-desk")?.addEventListener("scroll", schedulePage, { passive: true });
+  pageLine();
+
   // The paper line ("Letter · 8.5 x 11 in · 1 in margins") follows the sheet's page setup and opens the panel.
   const paperButton = document.createElement("button");
   paperButton.type = "button";

@@ -122,3 +122,56 @@ test("the outline is a labeled navigation region", async ({ page }) => {
   expect(await nav.evaluate((e) => e.tagName)).toBe("NAV");
   await expect(nav.getByRole("button", { name: "Where we are, page 1" })).toBeVisible();
 });
+
+// Waits until the pagination plugin has reported (data-page-count) the expected count.
+async function pages(page: Page, count: number) {
+  await page.waitForFunction((n) => document.getElementById("nebula-root")?.dataset.pageCount === String(n), count);
+}
+
+test("outline rows show the page of their heading", async ({ page }) => {
+  await openDoc(page, [h(1, "First part"), p("Opening text."), { type: "pageBreak" }, h(1, "Second part"), p("More text.")]);
+  await pages(page, 2);
+  await expect.poll(async () => (await rowInfo(page)).map((r) => [r.text, r.page])).toEqual([
+    ["First part", "1"],
+    ["Second part", "2"],
+  ]);
+});
+
+test("a heading pushed to the next page updates its number", async ({ page }) => {
+  await openDoc(page, [h(1, "Alpha"), p("Some text."), h(2, "Beta"), p("Closing text.")]);
+  await pages(page, 1);
+  await expect.poll(async () => (await rowInfo(page)).map((r) => r.page)).toEqual(["1", "1"]);
+  await page.evaluate(() => {
+    const ed = window.nebulaHarness!.editor!;
+    let at = -1;
+    ed.state.doc.forEach((n, offset) => {
+      if (at < 0 && n.textContent === "Beta") at = offset;
+    });
+    ed.chain().insertContentAt(at, { type: "pageBreak" }).run();
+  });
+  await pages(page, 2);
+  await expect.poll(async () => (await rowInfo(page)).map((r) => [r.text, r.page])).toEqual([
+    ["Alpha", "1"],
+    ["Beta", "2"],
+  ]);
+});
+
+test("the status bar reads Page X of Y for the selection", async ({ page }) => {
+  await openDoc(page, [p("on page one"), { type: "pageBreak" }, p("on page two")]);
+  await pages(page, 2);
+  const line = page.locator(".nebula-status-page");
+  const selectText = async (word: string) => {
+    await page.evaluate((w) => {
+      const ed = window.nebulaHarness!.editor!;
+      let at = -1;
+      ed.state.doc.descendants((n, pos) => {
+        if (at < 0 && n.isText && n.text!.includes(w)) at = pos + n.text!.indexOf(w);
+      });
+      ed.chain().focus().setTextSelection(at).run();
+    }, word);
+  };
+  await selectText("two");
+  await expect(line).toHaveText("Page 2 of 2");
+  await selectText("one");
+  await expect(line).toHaveText("Page 1 of 2");
+});

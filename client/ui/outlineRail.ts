@@ -1,9 +1,12 @@
 // The outline rail (docs/SPEC.md 2; docs/mock/Editor.dc.html): the title and headings, in document order, through
 // buildOutline, indented 12 px per level and rebuilt on every change. Choosing a row scrolls its block into view,
-// puts the selection there and marks the row current. Page numbers are 1 until pagination reports them (P4-16).
+// puts the selection there and marks the row current. Each row's page is pageOf(...) with the pagination plugin's
+// current breaks, refreshed after every repagination.
 // createElement and textContent only (rule 11).
 import type { Editor } from "@tiptap/core";
 import { buildOutline, type OutlineHeading, type OutlineRow } from "../lib/outline";
+import { pageOf as pageOfBreaks } from "../lib/paging";
+import { paginationKey } from "../editor/pagination";
 
 const INDENT_PX = 12;
 
@@ -90,8 +93,22 @@ export function buildOutlineRail(nav: HTMLElement, editor: Editor): OutlineRail 
     render(rows);
   };
 
+  // Pages from the pagination plugin's breaks: the block ids in document order place each heading.
+  const fromBreaks = (blockId: string): number => {
+    const st = paginationKey.getState(editor.state);
+    if (st === undefined || st.breaks.length === 0) return 1;
+    const order: string[] = [];
+    editor.state.doc.descendants((node) => {
+      const id = node.attrs.id;
+      if (typeof id === "string" && id !== "") order.push(id);
+      return node.type.name !== "footnotes";
+    });
+    return pageOfBreaks(st.breaks, blockId, 0, order);
+  };
+  pageOf = fromBreaks;
+
   editor.on("transaction", ({ transaction }) => {
-    if (transaction.docChanged) refresh();
+    if (transaction.docChanged || transaction.getMeta(paginationKey) !== undefined) refresh();
   });
   refresh();
 
