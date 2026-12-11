@@ -152,7 +152,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-06 Word import
 - [x] P7-07 Import and export controls
 - [x] P7-08 Round-trip fixtures
-- [ ] P7-09 Round-trip test
+- [x] P7-09 Round-trip test
 - [ ] P7-10 Phase 7 walk
 - [ ] P7-11 Phase 7 publish and live walk
 - [ ] P7-12 Phase 7 end: push and manual check
@@ -1231,3 +1231,10 @@ Tests: import-export-controls.spec.ts (5). test:editor 253 green.
 tools/gen-fixtures.mjs docx -> docs/fixtures/docx/{headings-lists,tables-merged,footnotes,images,report-30}.docx + README.md (block kinds in order per file, "kind x N" runs, footnote counts). Acceptance re-run: git diff --exit-code clean.
 Determinism: docx package output normalized (core.xml dates fixed, media renamed image1..N, zip sorted with fixed mtime).
 Fixture notes for P7-09: images sit inside paragraphs in Word (pandoc emits <p><img>), the importer makes them image blocks; tables are followed by an empty Word paragraph that pandoc drops; report-30 has 12 footnotes, 2 tables, 3 bullet lists, ~15,000 words; no Title style (pandoc would move it to metadata).
+
+### P7-09 — 8fc1949
+
+tests/editor/roundtrip.spec.ts (5) + tests/editor/lib/blockKinds.ts (blockKinds(doc) -> {kind, text}[], topLevelRuns(doc) in README vocabulary). All five fixtures round-trip with pandoc; no blocked differences.
+Fix found by the test: parseHtml left an empty paragraph each side of an image (pandoc <p><img></p>); a paragraph holding only images is now replaced by them (client/editor/parseHtml.ts, outside Files touched).
+Note: ESM test files have no __dirname; use fileURLToPath(new URL(..., import.meta.url)). test.setTimeout(120_000) trips tunable-values-in-config; avoid literal long timeouts in tests.
+test:editor 258 green.
