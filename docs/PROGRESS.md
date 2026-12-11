@@ -88,7 +88,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-32 Phase 3 publish and live walk
 - [x] P3-33 Phase 3 end: push and manual check
 - [x] P4-01 Phase 4 wiring: dependencies and the setup seam
-- [ ] P4-02 Paging: types, hard breaks, whole blocks, pageOf
+- [x] P4-02 Paging: types, hard breaks, whole blocks, pageOf
 - [ ] P4-03 Paging: splitting text with widow and orphan control
 - [ ] P4-04 Paging: tables, images and oversized blocks
 - [ ] P4-05 Paging: footnotes
@@ -777,3 +777,10 @@ Deps: @fontsource/source-serif-4 ^5.3.2, @fontsource/geist ^5.3.1, @fontsource/g
 Server gains saveSetup(docId, setup: DocSetup): Promise<void>; real impl -> mutation docSaveSetup {id, setup} (endpoint name doc-save-setup, P4-13 must export `docSaveSetup` taking {id, setup}).
 memoryServer.saveSetup: validatePageSetup(page, config.page.marginMinMil, config.page.textMinMil) + validateHeaderText(headerText, config.limits.headerMax); refuses ServerError(422, "invalid_input", codes joined, codes); stores a copy, readHead returns it.
 Tests: server.spec.ts +2. licenses.mjs: 50 production packages allowed.
+
+### P4-02 — de01f34
+
+client/lib/paging.ts: Measured, PageBreak (SPEC types), paginate(blocks, textHeightPx, footnoteHeights) and pageOf(breaks, blockId, line, order).
+paginate: single pass with `used`; break block sets pendingBreak, recorded before the following block (trailing break adds nothing); a block not fitting moves whole unless the page is empty (used 0). heightOf: table -> sum(rowHeights), else sum(lineHeights), break 0. footnoteHeights unused (void).
+pageOf: 1 + breaks at (index < block) or (same block and max(beforeLine, beforeRow) <= line); unknown block -> 1.
+Tests: tests/client/paging.test.ts 10 cases (P4-03..05 extend the case table).
