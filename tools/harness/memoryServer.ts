@@ -41,6 +41,7 @@ export function createMemoryServer(): MemoryServer {
   const faults = new Map<string, string>();
   const log: string[] = [];
   const images = new Map<number, { mime: string; bytes: Uint8Array }>();
+  const imageUrls = new Map<number, string>();
   let nextDoc = 2;
   let nextImage = 1;
   docs.set(1, { head: emptyHead("Harness document"), lockHolder: null, lastEditor: "" });
@@ -127,14 +128,22 @@ export function createMemoryServer(): MemoryServer {
     putImage: (docId, mime, bytes) =>
       call("putImage", () => {
         doc(docId);
+        // The server's own checks (docs/SPEC.md 6.2 "Images"): an allowed type within the size limit.
+        if (!config.image.types.includes(mime)) throw new ServerError(422, "bad_type", "This kind of file is not accepted.");
+        if (bytes.length > config.image.maxBytes) throw new ServerError(422, "too_large", "The image is too large.");
         const imageId = nextImage++;
         images.set(imageId, { mime, bytes });
         return { imageId };
       }),
+    // A Blob URL of the stored bytes, made once per image so every render of it shares one URL.
     imageUrl: (imageId) => {
+      const known = imageUrls.get(imageId);
+      if (known !== undefined) return known;
       const img = images.get(imageId);
       if (!img) return "";
-      return URL.createObjectURL(new Blob([img.bytes as BlobPart], { type: img.mime }));
+      const url = URL.createObjectURL(new Blob([img.bytes as BlobPart], { type: img.mime }));
+      imageUrls.set(imageId, url);
+      return url;
     },
     failNext: (method, code) => {
       faults.set(method, code);

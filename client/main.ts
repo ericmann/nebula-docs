@@ -2,25 +2,229 @@
 // data-nebula-mount, dispatching on its kind: "library" mounts the title filter, "editor" the editor.
 import "./ui/editor.css";
 import type { Editor } from "@tiptap/core";
-import { createEditor } from "./editor/editor";
+import type { Caps, Head } from "../sp/lib/types";
+import { createEditor, loadBody } from "./editor/editor";
+import { createLock } from "./editor/lock";
+import { createSaver, saveAsCopy, type Saver } from "./editor/saver";
+import { documentToHtml, htmlFileName } from "./editor/toHtml";
+import { fromAsciiJson } from "./lib/ascii";
+import { clearDraft, getDraft } from "./platform/draftBuffer";
+import { getServer, type ServerError } from "./platform/server";
+import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
+import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
+import { showDraftNotice } from "./ui/draftNotice";
+import { offerDraft } from "./ui/draftPrompt";
+import { buildFindPanel } from "./ui/findPanel";
+import { downloadFile, showFailureNotice } from "./ui/failureNotice";
+import { createLockLine } from "./ui/lockLine";
+import { buildOutlineRail } from "./ui/outlineRail";
+import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
+import { buildStatusBar } from "./ui/statusBar";
+import { buildToolbar, type Toolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
 
 const handles = new WeakMap<HTMLElement, MountHandle>();
+
+// The page passes Caps as JSON in data-caps (docs/SPEC.md 6.4 "Capabilities"); null when absent or unreadable.
+function readCaps(root: HTMLElement): Caps | null {
+  const raw = root.dataset.caps;
+  if (raw === undefined || raw === "") return null;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return typeof parsed === "object" && parsed !== null ? (parsed as Caps) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readDocId(root: HTMLElement): number | null {
+  const id = Number(root.dataset.docId ?? "");
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+// Mod+S saves now, wherever focus is on the page.
+function bindSaveKey(saver: Saver): void {
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      saver.saveNow();
+    }
+  });
+}
+
+// A buffered draft that differs from the head is offered back. Restoring loads it with its own baseRev, so a draft
+// older than the head meets the stale flow on its next save; a draft equal to the head is simply cleared.
+function offerBufferedDraft(editor: Editor, saver: Saver, docId: number, headBody: string): void {
+  void getDraft(docId).then((draft) => {
+    if (draft === null) return;
+    if (draft.body === headBody) {
+      void clearDraft(docId);
+      return;
+    }
+    offerDraft(draft, {
+      restore: () => {
+        saver.setBaseRev(draft.baseRev);
+        loadBody(editor, fromAsciiJson(draft.body));
+      },
+      discard: () => {
+        void clearDraft(docId);
+      },
+    });
+  });
+}
+
+function setEditing(editor: Editor, toolbar: Toolbar, on: boolean): void {
+  editor.setEditable(on);
+  toolbar.setVisible(on);
+}
+
+// Acquires the lock (editable only while it is ours; a holder's name and Take over otherwise), then creates the
+// saver, which re-acquires once on no_lock, and offers a buffered draft.
+function startEditing(
+  editor: Editor,
+  toolbar: Toolbar,
+  frame: Frame,
+  docId: number,
+  head: Head,
+  caps: Caps,
+  status: SaveStatus,
+): Promise<void> {
+  let saver: Saver | null = null;
+  let stale: NoticeHandle | null = null;
+  let failure: NoticeHandle | null = null;
+  const line = createLockLine(frame.desk, frame.sheet, () => {
+    void lock.takeOver();
+  });
+  const lock = createLock(docId, {
+    onMine: () => {
+      line.hide();
+      if (stale !== null) return;
+      setEditing(editor, toolbar, true);
+      saver?.resume();
+    },
+    onHeld: (holderName) => {
+      setEditing(editor, toolbar, false);
+      line.show(holderName, caps.breakLock === true);
+    },
+  });
+  // stale: read-only with the newer-version notice; Reload replaces the text with the head, Save as a copy moves
+  // the local text into a new document. The draft stays in the buffer until one of them succeeds or is chosen.
+  const onStale = (error: ServerError) => {
+    setEditing(editor, toolbar, false);
+    stale?.remove();
+    stale = showConflictNotice(frame.desk, frame.sheet, error.detail?.editorName ?? "", {
+      reload: () => {
+        void getServer()
+          .readHead(docId)
+          .then((fresh) => {
+            loadBody(editor, fromAsciiJson(fresh.body));
+            saver?.reset(fresh.rev);
+            stale?.remove();
+            stale = null;
+            setEditing(editor, toolbar, lock.mine());
+          });
+      },
+      saveCopy: () => {
+        void saveAsCopy(editor, head.title).then((id) => {
+          window.location.assign(`/d/${id}/`);
+        });
+      },
+    });
+  };
+  // After the last retry: a persistent "Not saved" notice with Download a copy, until a save gets through.
+  const onGiveUp = () => {
+    if (failure !== null) return;
+    failure = showFailureNotice(frame.desk, frame.sheet, () => {
+      downloadFile(htmlFileName(head.title), documentToHtml(editor, head.title), "text/html");
+    });
+  };
+  saver = createSaver(
+    editor,
+    docId,
+    head.rev,
+    {
+      onState: (state, rev) => {
+        status(state, rev);
+        if (state === "saved" && failure !== null) {
+          failure.remove();
+          failure = null;
+        }
+      },
+      onStale,
+      onGiveUp,
+      onNoLock: () => {
+        void lock.reacquire();
+      },
+    },
+    { title: () => head.title, reacquire: () => lock.reacquire() },
+  );
+  const ready = saver;
+  bindSaveKey(ready);
+  return lock.start().then(() => {
+    offerBufferedDraft(editor, ready, docId, head.body);
+  });
+}
+
+function syncDocType(frame: Frame, editor: Editor): void {
+  const attrs = editor.state.doc.attrs;
+  applyDocType(frame, String(attrs.bodyFont), Number(attrs.bodySizePt));
+}
+
+// Builds the frame, the editor and the toolbar at once (blank, read-only, toolbar hidden), then loads the head:
+// the body, the page setup, and, when caps.edit is true, the lock, the saver and the draft offer; editing (with
+// the toolbar) is on only while the lock is ours. Without data-doc-id (the bare harness page) there is nothing to
+// load and the blank sheet stays editable.
+function mountEditor(root: HTMLElement): Editor {
+  const frame = buildFrame(root);
+  const docId = readDocId(root);
+  const editor = createEditor(frame.sheet, { editable: docId === null });
+  const toolbar = buildToolbar(frame.toolbar, editor);
+  toolbar.setVisible(editor.isEditable);
+  buildOutlineRail(frame.outline, editor);
+  buildStatusBar(frame.status, editor);
+  buildFindPanel(frame.desk, editor);
+  syncDocType(frame, editor);
+  editor.on("transaction", ({ transaction }) => {
+    if (transaction.docChanged) syncDocType(frame, editor);
+  });
+  if (docId === null) return editor;
+  getServer()
+    .readHead(docId)
+    .then((head) => {
+      loadBody(editor, fromAsciiJson(head.body));
+      applyPageSetup(frame, head.setup.page);
+      syncDocType(frame, editor);
+      const caps = readCaps(root) ?? head.caps;
+      const status = bindSaveStatus(frame.status);
+      status("saved", head.rev);
+      if (caps.edit !== true) {
+        setEditing(editor, toolbar, false);
+        root.dataset.nebulaLoaded = "1";
+        return;
+      }
+      return startEditing(editor, toolbar, frame, docId, head, caps, status).then(() => {
+        root.dataset.nebulaLoaded = "1";
+      });
+    })
+    .catch(() => {
+      showStatusLine(frame, "This document could not be loaded. Reload the page to try again.");
+      root.dataset.nebulaLoaded = "error";
+    });
+  return editor;
+}
 
 export function mount(root: HTMLElement): MountHandle {
   const existing = handles.get(root);
   if (existing) return existing;
   const kind = root.dataset.nebulaMount ?? "";
   const handle: MountHandle = { editor: null };
-  if (kind === "library") mountLibraryFilter(root);
-  if (kind === "editor") {
-    const host = document.createElement("div");
-    host.className = "nebula-sheet";
-    root.appendChild(host);
-    handle.editor = createEditor(host);
+  if (kind === "library") {
+    mountLibraryFilter(root);
+    void showDraftNotice(root);
   }
+  if (kind === "editor") handle.editor = mountEditor(root);
   handles.set(root, handle);
   root.dataset.nebulaReady = "1";
   return handle;

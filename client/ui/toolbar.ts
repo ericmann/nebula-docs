@@ -1,0 +1,294 @@
+// The formatting toolbar (docs/mock/Editor.dc.html, in its order): Undo, Redo; a slot for Zoom; Paragraph style;
+// Font and Size in points (document-level attributes, client/editor/docAttrs.ts); Bold, Italic, Underline,
+// Strikethrough; "More formatting" (Subscript, Superscript, Inline code); Link; Align; Bulleted list, Numbered list, Checklist; Insert; and the Table menu while the selection is in a table.
+// Toggles carry aria-pressed and follow the selection; the style select shows the current block's style.
+// The toolbar is one tab stop with arrow-key movement inside it (the toolbar pattern).
+import type { Editor } from "@tiptap/core";
+import { config } from "../../sp/lib/config";
+import { setBodyFont, setBodySize } from "../editor/docAttrs";
+import { TEXT_BLOCK_TYPES } from "../editor/schema";
+import { button, menu, select, separator, setChecked, setDisabled, setPressed, type Menu } from "./controls";
+import { chooseImage, enableImages } from "./imageInsert";
+import { openLinkDialog } from "./linkDialog";
+import { buildTableMenu, openTableDialog } from "./tableMenu";
+
+export type Toolbar = {
+  element: HTMLElement;
+  zoomSlot: HTMLElement;
+  styleSelect: HTMLSelectElement;
+  fontSelect: HTMLSelectElement;
+  sizeSelect: HTMLSelectElement;
+  setVisible: (visible: boolean) => void;
+  refresh: () => void;
+};
+
+const UNDO = ["M6 3.5 2.5 7 6 10.5", "M3 7h6.5a3.5 3.5 0 0 1 0 7H8"];
+const REDO = ["M10 3.5 13.5 7 10 10.5", "M13 7H6.5a3.5 3.5 0 0 0 0 7H8"];
+const LINK = ["M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8", "M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8"];
+const BULLETS = ["M6 4h7.5M6 8h7.5M6 12h7.5M3 4h.01M3 8h.01M3 12h.01"];
+const NUMBERS = ["M6.5 4h7M6.5 8h7M6.5 12h7M2.6 3v2.5M2.2 10.5h1.4l-1.4 2h1.6"];
+const CHECKS = ["M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M5.5 8.2l1.8 1.8 3.4-3.8"];
+
+export const ALIGNMENTS = [
+  { value: "left", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "right", label: "Right" },
+  { value: "justify", label: "Justify" },
+];
+
+// Sets `align` on every text block the selection touches.
+export function setAlign(editor: Editor, align: string): boolean {
+  return editor
+    .chain()
+    .focus()
+    .command(({ tr, state }) => {
+      const { from, to } = state.selection;
+      let changed = false;
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (TEXT_BLOCK_TYPES.includes(node.type.name)) {
+          if (node.attrs.align !== align) tr.setNodeAttribute(pos, "align", align);
+          changed = true;
+        }
+      });
+      return changed;
+    })
+    .run();
+}
+
+const LISTS: { label: string; icon: string[]; node: string; run: (e: Editor) => boolean }[] = [
+  { label: "Bulleted list", icon: BULLETS, node: "bulletList", run: (e) => e.chain().focus().toggleBulletList().run() },
+  { label: "Numbered list", icon: NUMBERS, node: "orderedList", run: (e) => e.chain().focus().toggleOrderedList().run() },
+  { label: "Checklist", icon: CHECKS, node: "taskList", run: (e) => e.chain().focus().toggleTaskList().run() },
+];
+
+const INSERTS: { label: string; run: (e: Editor) => void }[] = [
+  { label: "Table", run: (e) => openTableDialog(e) },
+  { label: "Image", run: (e) => chooseImage(e) },
+  { label: "Footnote", run: (e) => e.chain().focus().insertFootnote().run() },
+  { label: "Page break", run: (e) => e.chain().focus().insertContent({ type: "pageBreak" }).run() },
+  { label: "Horizontal rule", run: (e) => e.chain().focus().setHorizontalRule().run() },
+];
+
+export const PARAGRAPH_STYLES = [
+  { value: "body", label: "Body text" },
+  { value: "title", label: "Title" },
+  { value: "h1", label: "Heading 1" },
+  { value: "h2", label: "Heading 2" },
+  { value: "h3", label: "Heading 3" },
+  { value: "h4", label: "Heading 4" },
+  { value: "quote", label: "Quote" },
+  { value: "code", label: "Code" },
+];
+
+// The style of the block holding the selection's start.
+export function currentStyle(editor: Editor): string {
+  const $from = editor.state.selection.$from;
+  const parent = $from.parent;
+  if (parent.type.name === "title") return "title";
+  if (parent.type.name === "codeBlock") return "code";
+  if (parent.type.name === "heading") return "h" + String(parent.attrs.level);
+  for (let d = $from.depth - 1; d > 0; d--) {
+    if ($from.node(d).type.name === "blockquote") return "quote";
+  }
+  return "body";
+}
+
+function inQuote(editor: Editor): boolean {
+  return currentStyle(editor) === "quote";
+}
+
+export function applyStyle(editor: Editor, style: string): boolean {
+  const chain = editor.chain().focus();
+  if (style === "quote") {
+    if (inQuote(editor)) return true;
+    return chain.setParagraph().wrapIn("blockquote").run();
+  }
+  if (inQuote(editor)) chain.lift("blockquote");
+  if (style === "body") return chain.setParagraph().run();
+  if (style === "title") return chain.setNode("title").run();
+  if (style === "code") return chain.setCodeBlock().run();
+  const level = Number(style.slice(1));
+  if (level === 1 || level === 2 || level === 3 || level === 4) return chain.setHeading({ level }).run();
+  return false;
+}
+
+type MarkToggle = { label: string; mark: string; run: (e: Editor) => boolean };
+
+const MAIN_MARKS: { label: string; text: string; cls: string; mark: string; run: (e: Editor) => boolean }[] = [
+  { label: "Bold", text: "B", cls: "nebula-glyph-bold", mark: "bold", run: (e) => e.chain().focus().toggleBold().run() },
+  { label: "Italic", text: "I", cls: "nebula-glyph-italic", mark: "italic", run: (e) => e.chain().focus().toggleItalic().run() },
+  { label: "Underline", text: "U", cls: "nebula-glyph-underline", mark: "underline", run: (e) => e.chain().focus().toggleUnderline().run() },
+  { label: "Strikethrough", text: "S", cls: "nebula-glyph-strike", mark: "strike", run: (e) => e.chain().focus().toggleStrike().run() },
+];
+
+const MORE_MARKS: MarkToggle[] = [
+  { label: "Subscript", mark: "subscript", run: (e) => e.chain().focus().toggleSubscript().run() },
+  { label: "Superscript", mark: "superscript", run: (e) => e.chain().focus().toggleSuperscript().run() },
+  { label: "Inline code", mark: "code", run: (e) => e.chain().focus().toggleCode().run() },
+];
+
+// Roving focus: exactly one visible control is in the tab order; arrows, Home and End move between the visible
+// ones. `controls` is in toolbar order; hidden ones (the Table menu outside a table) are skipped.
+function rove(element: HTMLElement, controls: HTMLElement[]): () => void {
+  const visible = () => controls.filter((c) => c.closest("[hidden]") === null);
+  let current: HTMLElement | null = controls[0] ?? null;
+  const settle = () => {
+    const list = visible();
+    if (current === null || !list.includes(current)) current = list[0] ?? null;
+    for (const c of controls) c.tabIndex = c === current ? 0 : -1;
+  };
+  const focusAt = (list: HTMLElement[], i: number) => {
+    current = list[(i + list.length) % list.length] ?? null;
+    settle();
+    current?.focus();
+  };
+  for (const c of controls) {
+    c.addEventListener("focus", () => {
+      current = c;
+      settle();
+    });
+  }
+  element.addEventListener("keydown", (e) => {
+    const list = visible();
+    const at = list.indexOf(e.target as HTMLElement);
+    if (at < 0) return;
+    if (e.key === "ArrowRight") focusAt(list, at + 1);
+    else if (e.key === "ArrowLeft") focusAt(list, at - 1);
+    else if (e.key === "Home") focusAt(list, 0);
+    else if (e.key === "End") focusAt(list, list.length - 1);
+    else return;
+    e.preventDefault();
+  });
+  settle();
+  return settle;
+}
+
+export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
+  enableImages(editor);
+  const undo = button({ label: "Undo", icon: UNDO, onPress: () => editor.chain().focus().undo().run() });
+  const redo = button({ label: "Redo", icon: REDO, onPress: () => editor.chain().focus().redo().run() });
+  const zoomSlot = document.createElement("span");
+  zoomSlot.className = "nebula-zoom-slot";
+  const styleSelect = select("Paragraph style", PARAGRAPH_STYLES, (value) => {
+    applyStyle(editor, value);
+    refresh();
+  });
+  // The lists come from config and are written nowhere else (rule 9).
+  const fontSelect = select(
+    "Font",
+    config.fonts.document.map((f) => ({ value: f, label: f })),
+    (value) => {
+      setBodyFont(editor, value);
+      editor.commands.focus();
+    },
+  );
+  const sizeSelect = select(
+    "Size in points",
+    config.fonts.sizesPt.map((n) => ({ value: String(n), label: String(n) })),
+    (value) => {
+      setBodySize(editor, Number(value));
+      editor.commands.focus();
+    },
+  );
+  const marks = MAIN_MARKS.map((m) => ({
+    mark: m.mark,
+    el: button({ label: m.label, text: m.text, textClass: m.cls, toggle: true, onPress: () => m.run(editor) }),
+  }));
+  const more: Menu = menu(
+    "More formatting",
+    "More",
+    MORE_MARKS.map((m) => ({ label: m.label, checkable: true, onPick: () => m.run(editor) })),
+  );
+
+  const link = button({ label: "Link", icon: LINK, toggle: true, onPress: () => openLinkDialog(editor) });
+  const align: Menu = menu(
+    "Align",
+    "Align",
+    ALIGNMENTS.map((a) => ({ label: a.label, checkable: true, onPick: () => setAlign(editor, a.value) })),
+  );
+  const lists = LISTS.map((l) => ({
+    node: l.node,
+    el: button({ label: l.label, icon: l.icon, toggle: true, onPress: () => l.run(editor) }),
+  }));
+  const insert: Menu = menu(
+    "Insert",
+    "Insert",
+    INSERTS.map((i) => ({ label: i.label, onPick: () => i.run(editor) })),
+  );
+  const table = buildTableMenu(editor);
+
+  element.appendChild(undo);
+  element.appendChild(redo);
+  element.appendChild(separator());
+  element.appendChild(zoomSlot);
+  element.appendChild(separator());
+  element.appendChild(styleSelect);
+  element.appendChild(fontSelect);
+  element.appendChild(sizeSelect);
+  element.appendChild(separator());
+  for (const m of marks) element.appendChild(m.el);
+  element.appendChild(more.root);
+  element.appendChild(separator());
+  element.appendChild(link);
+  element.appendChild(separator());
+  element.appendChild(align.root);
+  for (const l of lists) element.appendChild(l.el);
+  element.appendChild(separator());
+  element.appendChild(insert.root);
+  element.appendChild(table.menu.root);
+
+  const settle = rove(element, [
+    undo,
+    redo,
+    styleSelect,
+    fontSelect,
+    sizeSelect,
+    ...marks.map((m) => m.el),
+    more.trigger,
+    link,
+    align.trigger,
+    ...lists.map((l) => l.el),
+    insert.trigger,
+    table.menu.trigger,
+  ]);
+
+  function refresh(): void {
+    setDisabled(undo, !editor.can().undo());
+    setDisabled(redo, !editor.can().redo());
+    for (const m of marks) setPressed(m.el, editor.isActive(m.mark));
+    MORE_MARKS.forEach((m, i) => {
+      const item = more.items[i];
+      if (item) setChecked(item, editor.isActive(m.mark));
+    });
+    const style = currentStyle(editor);
+    if (styleSelect.value !== style) styleSelect.value = style;
+    const docAttrs = editor.state.doc.attrs;
+    if (fontSelect.value !== String(docAttrs.bodyFont)) fontSelect.value = String(docAttrs.bodyFont);
+    if (sizeSelect.value !== String(docAttrs.bodySizePt)) sizeSelect.value = String(docAttrs.bodySizePt);
+    setPressed(link, editor.isActive("link"));
+    const blockAlign = String(editor.state.selection.$from.parent.attrs.align ?? "left");
+    ALIGNMENTS.forEach((a, i) => {
+      const item = align.items[i];
+      if (item) setChecked(item, a.value === blockAlign);
+    });
+    for (const l of lists) setPressed(l.el, editor.isActive(l.node));
+    table.refresh();
+    settle();
+  }
+
+  editor.on("transaction", refresh);
+  editor.on("selectionUpdate", refresh);
+  refresh();
+
+  return {
+    element,
+    zoomSlot,
+    styleSelect,
+    fontSelect,
+    sizeSelect,
+    setVisible: (visible: boolean) => {
+      element.hidden = !visible;
+    },
+    refresh,
+  };
+}
