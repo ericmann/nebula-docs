@@ -517,3 +517,13 @@ table.docs {
   flex-direction: column;
   gap: 4px;
 }
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: center;
+  height: 36px;
+}
+details.inline {
+  display: inline-block;
+}
