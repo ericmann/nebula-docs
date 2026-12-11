@@ -5,11 +5,30 @@ import StarterKit from "@tiptap/starter-kit";
 import Heading from "@tiptap/extension-heading";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { config } from "../../sp/lib/config";
 import { safeHref } from "../lib/links";
 
 // Block types that carry an id (P3-18 fills it), and the text blocks that carry align.
-export const BLOCK_TYPES: string[] = ["title", "heading", "paragraph", "blockquote", "codeBlock", "horizontalRule", "pageBreak"];
+export const BLOCK_TYPES: string[] = [
+  "title",
+  "heading",
+  "paragraph",
+  "blockquote",
+  "codeBlock",
+  "horizontalRule",
+  "pageBreak",
+  "bulletList",
+  "orderedList",
+  "taskList",
+  "listItem",
+  "taskItem",
+  "table",
+  "tableRow",
+  "tableHeader",
+  "tableCell",
+];
 export const TEXT_BLOCK_TYPES: string[] = ["title", "heading", "paragraph"];
 const ALIGNS = ["left", "center", "right", "justify"];
 
@@ -106,10 +125,6 @@ export function documentExtensions(): AnyExtension[] {
     StarterKit.configure({
       document: false,
       trailingNode: false,
-      bulletList: false,
-      orderedList: false,
-      listItem: false,
-      listKeymap: false,
       heading: false,
       link: {
         openOnClick: false,
@@ -126,6 +141,12 @@ export function documentExtensions(): AnyExtension[] {
     PageBreak,
     Subscript,
     Superscript,
+    TaskList,
+    TaskItem.configure({ nested: true }),
+    Table.configure({ resizable: false }),
+    TableRow,
+    TableHeader,
+    TableCell,
     BlockAttributes,
   ];
 }
