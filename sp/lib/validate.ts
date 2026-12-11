@@ -3,6 +3,8 @@
 
 const BLOCK_ID_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const FOOTER_KINDS: string[] = ["number_center", "x_of_y_right", "none"];
+const PAPERS: string[] = ["letter", "a4"];
+const ORIENTATIONS: string[] = ["portrait", "landscape"];
 
 export type AnchorInput = { blockId: string; start: number; end: number; quote: string };
 
@@ -98,5 +100,13 @@ export function validateRev(baseRev: number): string[] {
 export function validateFooterKind(kind: string): string[] {
   const codes: string[] = [];
   if (!FOOTER_KINDS.includes(kind)) codes.push("bad_footer");
+  return codes;
+}
+
+// Codes in the order bad_paper, bad_orientation.
+export function validatePaper(paper: string, orientation: string): string[] {
+  const codes: string[] = [];
+  if (!PAPERS.includes(paper)) codes.push("bad_paper");
+  if (!ORIENTATIONS.includes(orientation)) codes.push("bad_orientation");
   return codes;
 }

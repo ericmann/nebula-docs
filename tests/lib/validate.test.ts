@@ -9,6 +9,7 @@ import {
   validateFooterKind,
   validateHeaderText,
   validateJoinCode,
+  validatePaper,
   validateRev,
   validateTitle,
 } from "../../sp/lib/validate";
@@ -143,5 +144,18 @@ describe("validateFooterKind", () => {
   });
   it("bad_footer", () => {
     expect(validateFooterKind("page_left")).toEqual(["bad_footer"]);
+  });
+});
+
+describe("validatePaper", () => {
+  it("validatePaper accepts letter and a4 in both orientations", () => {
+    for (const paper of ["letter", "a4"]) {
+      for (const orientation of ["portrait", "landscape"]) expect(validatePaper(paper, orientation)).toEqual([]);
+    }
+  });
+  it("validatePaper rejects anything else", () => {
+    expect(validatePaper("legal", "portrait")).toEqual(["bad_paper"]);
+    expect(validatePaper("a4", "sideways")).toEqual(["bad_orientation"]);
+    expect(validatePaper("A4", "")).toEqual(["bad_paper", "bad_orientation"]);
   });
 });

@@ -8,8 +8,9 @@ import { lockState, mayAcquire } from "../lib/locks";
 import { daysLeft, purgeDue } from "../lib/trash";
 import * as audit from "./audit";
 import { can, capsFor, docSubject, effectiveRole, folderSubject, orgSubject, roleLabel } from "../lib/policy";
-import type { Access, Actor, Caps, DocFacts, DocRole, GrantRole, LockView } from "../lib/types";
-import { validateTitle } from "../lib/validate";
+import { validatePageSetup } from "../lib/pagesetup";
+import type { Access, Actor, Caps, DocFacts, DocRole, DocSetup, GrantRole, LockView } from "../lib/types";
+import { validateFooterKind, validateHeaderText, validatePaper, validateTitle } from "../lib/validate";
 import { allFolders, folderGrantMap, grantsAlong, type Crumb, type FolderRow } from "./folders";
 
 export type DocRow = {
@@ -184,6 +185,38 @@ export async function rename(actor: Actor, id: number, title: string, nowMs: num
   const loaded = await loadFor(actor, id, "doc.edit", nowMs);
   const clean = cleanTitle(title);
   await db.system.documents.update(loaded.row.id, { title: clean, updatedAt: Math.floor(nowMs / 1000) });
+  return { ok: true };
+}
+
+// The page setup (docs/SPEC.md 6.5 "Page setup panel"): typed columns on the document row. It is not part of the
+// body, so rev does not change; updatedAt does.
+export async function saveSetup(actor: Actor, id: number, setup: DocSetup, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, id, "doc.edit", nowMs);
+  const page = setup.page;
+  const codes: string[] = [];
+  for (const c of validatePaper(page.paper, page.orientation)) codes.push(c);
+  const margins = [page.marginTopMil, page.marginBottomMil, page.marginLeftMil, page.marginRightMil];
+  let whole = true;
+  for (const m of margins) {
+    if (!Number.isInteger(m)) whole = false;
+  }
+  if (!whole) codes.push("bad_margin");
+  for (const c of validatePageSetup(page, config.page.marginMinMil, config.page.textMinMil)) codes.push(c);
+  for (const c of validateHeaderText(setup.headerText, config.limits.headerMax)) codes.push(c);
+  for (const c of validateFooterKind(setup.footerKind)) codes.push(c);
+  if (codes.length > 0) throw new Invalid(codes);
+  await db.system.documents.update(loaded.row.id, {
+    paper: page.paper,
+    orientation: page.orientation,
+    marginTopMil: page.marginTopMil,
+    marginBottomMil: page.marginBottomMil,
+    marginLeftMil: page.marginLeftMil,
+    marginRightMil: page.marginRightMil,
+    headerText: setup.headerText.trim(),
+    footerKind: setup.footerKind,
+    firstPageDifferent: setup.firstPageDifferent,
+    updatedAt: Math.floor(nowMs / 1000),
+  });
   return { ok: true };
 }
 

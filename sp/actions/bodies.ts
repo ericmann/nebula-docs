@@ -3,7 +3,7 @@
 // time from the one clock, one sp/data/ call, errors through guard. Nothing about the caller comes from the browser.
 import { mutation, query } from "spacepress";
 import { config } from "../lib/config";
-import type { AnchorUpdate } from "../lib/types";
+import type { AnchorUpdate, DocSetup, FooterKind } from "../lib/types";
 import { requireActor } from "../platform/actor";
 import { nowMs } from "../platform/clock";
 import * as bodies from "../data/bodies";
@@ -107,6 +107,49 @@ export const docCreate = mutation({ access: "authenticated", rateLimit: config.r
   try {
     const actor = await requireActor(ctx);
     return await documents.create(actor, String(input.title), folderFrom(input.folderId), nowMs());
+  } catch (e) {
+    return toHttpError(e);
+  }
+});
+
+type SetupIn = {
+  page: {
+    paper: string;
+    orientation: string;
+    marginTopMil: number | string;
+    marginBottomMil: number | string;
+    marginLeftMil: number | string;
+    marginRightMil: number | string;
+  };
+  headerText: string;
+  footerKind: string;
+  firstPageDifferent: boolean | string;
+};
+
+// The setup as typed values; the data layer validates every field (an unknown paper, orientation or footer kind is
+// refused there with its code).
+function setupFrom(input: SetupIn): DocSetup {
+  const page = input.page;
+  return {
+    page: {
+      paper: String(page.paper) as "letter" | "a4",
+      orientation: String(page.orientation) as "portrait" | "landscape",
+      marginTopMil: Number(page.marginTopMil),
+      marginBottomMil: Number(page.marginBottomMil),
+      marginLeftMil: Number(page.marginLeftMil),
+      marginRightMil: Number(page.marginRightMil),
+    },
+    headerText: String(input.headerText ?? ""),
+    footerKind: String(input.footerKind) as FooterKind,
+    firstPageDifferent: input.firstPageDifferent === true || input.firstPageDifferent === "true",
+  };
+}
+
+// doc.saveSetup
+export const docSaveSetup = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { id: number; setup: SetupIn }) => {
+  try {
+    const actor = await requireActor(ctx);
+    return await documents.saveSetup(actor, idFrom(input.id), setupFrom(input.setup), nowMs());
   } catch (e) {
     return toHttpError(e);
   }
