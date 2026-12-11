@@ -4,6 +4,8 @@ import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Forbidden, Invalid, NotFound } from "../lib/errors";
 import { bodyKeyFor, emptyBody } from "../lib/library";
+import { purgeDue } from "../lib/trash";
+import * as audit from "./audit";
 import { can, capsFor, docSubject, folderSubject, orgSubject } from "../lib/policy";
 import type { Access, Actor, Caps, DocFacts, GrantRole } from "../lib/types";
 import { validateTitle } from "../lib/validate";
@@ -76,9 +78,16 @@ export function factsFromRow(row: DocRow, docGrant: GrantRole | null, folders: F
   return { ownerId: row.ownerId, generalAccess: row.generalAccess, docGrant: docGrant, folderGrants: along, trashed: row.trashedAt !== null };
 }
 
-export async function factsFor(actor: Actor, id: number): Promise<Loaded> {
+// A trashed document past config.trash.keepDays is gone on every read, whether or not the cron has run.
+export function isGone(row: DocRow, nowMs: number): boolean {
+  if (row.trashedAt === null) return false;
+  return purgeDue(nowMs, row.trashedAt, config.trash.keepDays);
+}
+
+export async function factsFor(actor: Actor, id: number, nowMs: number): Promise<Loaded> {
   const row = await getRow(id);
   if (row === null) throw new NotFound("document");
+  if (isGone(row, nowMs)) throw new NotFound("document");
   const docGrant = await docGrantFor(actor.memberId, id);
   let folders: FolderRow[] = [];
   let grants = new Map<number, GrantRole>();
@@ -90,8 +99,13 @@ export async function factsFor(actor: Actor, id: number): Promise<Loaded> {
 }
 
 // Loads and checks one action; a reader who cannot read is NotFound, any other refusal Forbidden.
-export async function loadFor(actor: Actor, id: number, action: "doc.read" | "doc.edit" | "doc.trash" | "doc.share" | "doc.history" | "doc.comment"): Promise<Loaded> {
-  const loaded = await factsFor(actor, id);
+export async function loadFor(
+  actor: Actor,
+  id: number,
+  action: "doc.read" | "doc.edit" | "doc.trash" | "doc.share" | "doc.history" | "doc.comment" | "doc.restore_trash" | "doc.delete" | "doc.transfer",
+  nowMs: number,
+): Promise<Loaded> {
+  const loaded = await factsFor(actor, id, nowMs);
   const subject = docSubject(loaded.facts);
   if (!can(actor, "doc.read", subject)) {
     if (!can(actor, action, subject)) throw new NotFound("document");
@@ -156,14 +170,14 @@ export async function create(actor: Actor, title: string, folderId: number | nul
 }
 
 export async function rename(actor: Actor, id: number, title: string, nowMs: number): Promise<{ ok: boolean }> {
-  const loaded = await loadFor(actor, id, "doc.edit");
+  const loaded = await loadFor(actor, id, "doc.edit", nowMs);
   const clean = cleanTitle(title);
   await db.system.documents.update(loaded.row.id, { title: clean, updatedAt: Math.floor(nowMs / 1000) });
   return { ok: true };
 }
 
 export async function move(actor: Actor, id: number, folderId: number | null, nowMs: number): Promise<{ ok: boolean }> {
-  const loaded = await loadFor(actor, id, "doc.trash");
+  const loaded = await loadFor(actor, id, "doc.trash", nowMs);
   if (folderId !== null) await requireManagedFolder(actor, folderId);
   await db.system.documents.update(loaded.row.id, { folderId: folderId, updatedAt: Math.floor(nowMs / 1000) });
   return { ok: true };
@@ -176,8 +190,8 @@ export async function memberName(id: number): Promise<string> {
 }
 
 // Title, breadcrumb, owner, rev and capabilities for the document shell.
-export async function meta(actor: Actor, id: number): Promise<DocMeta> {
-  const loaded = await factsFor(actor, id);
+export async function meta(actor: Actor, id: number, nowMs: number): Promise<DocMeta> {
+  const loaded = await factsFor(actor, id, nowMs);
   if (!can(actor, "doc.read", docSubject(loaded.facts))) throw new NotFound("document");
   const row = loaded.row;
   const crumbs: Crumb[] = [];
@@ -218,4 +232,71 @@ export async function meta(actor: Actor, id: number): Promise<DocMeta> {
     caps: capsFor(actor, loaded.facts),
     trashed: row.trashedAt !== null,
   };
+}
+
+// ---- Trash, restore, delete forever (docs/SPEC.md 6.2 "Library"). ----
+
+export async function trash(actor: Actor, id: number, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, id, "doc.trash", nowMs);
+  if (loaded.row.trashedAt !== null) return { ok: true };
+  await db.system.documents.update(loaded.row.id, { trashedAt: Math.floor(nowMs / 1000), lockMemberId: null });
+  return { ok: true };
+}
+
+// The owner or an organization admin; an admin restoring someone else's document writes an audit row. A document
+// whose folder is in the trash comes back to the top level.
+export async function restoreFromTrash(actor: Actor, id: number, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, id, "doc.restore_trash", nowMs);
+  const row = loaded.row;
+  if (row.trashedAt === null) return { ok: true };
+  let folderId = row.folderId;
+  if (folderId !== null) {
+    const folder = await db.system.folders.get(folderId);
+    if (!folder) folderId = null;
+    if (folder && folder.trashedAt !== null) folderId = null;
+  }
+  await db.system.documents.update(row.id, { trashedAt: null, folderId: folderId });
+  if (row.ownerId !== actor.memberId) await audit.record(actor.memberId, "doc.restore_trash", "doc", row.id, row.title, nowMs);
+  return { ok: true };
+}
+
+async function deleteChunks(bodyKey: string): Promise<void> {
+  if (bodyKey === "") return;
+  const chunks = await db.system.bodyChunks.list({ where: { bodyKey: bodyKey } });
+  for (const c of chunks) await db.system.bodyChunks.delete(c.id);
+}
+
+// Removes the row and everything that hangs off it, one write at a time (rule 10). Image files in the bucket cannot
+// be deleted from server code (docs/spikes/README.md, spike 3); their rows go, so nothing can read them again.
+export async function removeEverything(row: DocRow): Promise<void> {
+  await deleteChunks(row.bodyKey);
+  const snaps = await db.system.snapshots.list({ where: { documentId: row.id } });
+  for (const s of snaps) {
+    if (s.bodyKey !== row.bodyKey) await deleteChunks(s.bodyKey);
+    await db.system.snapshots.delete(s.id);
+  }
+  const grants = await db.system.grants.list({ where: { targetKind: "doc", targetId: row.id } });
+  for (const g of grants) await db.system.grants.delete(g.id);
+  const threads = await db.system.threads.list({ where: { documentId: row.id } });
+  for (const t of threads) {
+    const comments = await db.system.comments.list({ where: { threadId: t.id } });
+    for (const c of comments) await db.system.comments.delete(c.id);
+    await db.system.threads.delete(t.id);
+  }
+  const stars = await db.system.stars.list({ where: { documentId: row.id } });
+  for (const s of stars) await db.system.stars.delete(s.id);
+  const opens = await db.system.opens.list({ where: { documentId: row.id } });
+  for (const o of opens) await db.system.opens.delete(o.id);
+  const images = await db.system.images.list({ where: { documentId: row.id } });
+  for (const i of images) await db.system.images.delete(i.id);
+  const notes = await db.system.notifications.list({ where: { documentId: row.id } });
+  for (const n of notes) await db.system.notifications.delete(n.id);
+  await db.system.documents.delete(row.id);
+}
+
+export async function deleteForever(actor: Actor, id: number, nowMs: number): Promise<{ ok: boolean }> {
+  const loaded = await loadFor(actor, id, "doc.delete", nowMs);
+  if (loaded.row.trashedAt === null) throw new Invalid(["not_trashed"]);
+  await removeEverything(loaded.row);
+  return { ok: true };
 }
