@@ -157,7 +157,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-11 Phase 7 publish and live walk
 - [x] P7-12 Phase 7 end: push and manual check
 - [x] P8-01 Phase 8 wiring: dependencies and the shortcut map
-- [ ] P8-02 Keyboard shortcuts and their dialog
+- [x] P8-02 Keyboard shortcuts and their dialog
 - [ ] P8-03 Accessibility: server pages
 - [ ] P8-04 Accessibility: editor
 - [ ] P8-05 Empty states
@@ -1261,3 +1261,11 @@ Manual check: NOT VERIFIED (human)
 client/lib/shortcuts.ts: SHORTCUTS: {id, group, label, keys: string[]}[] (34 entries; Redo keys ["Mod+Shift+Z","Mod+Y"]); ids: bold italic underline strike superscript subscript code link paragraph heading1-4 quote codeBlock orderedList bulletList taskList indent outdent alignLeft alignCenter alignRight alignJustify undo redo find replace comment footnote pageBreak print save shortcuts. Groups contiguous: Text, Paragraph, Lists, Alignment, Editing, Insert, Document. displayKeys(keys, mac): Mod->Ctrl / U+2318, Alt->Option on Mac, joined with "+".
 devDependencies: @axe-core/playwright ^4.14.1, markdown-it ^15.0.3, markdown-it-footnote ^4.0.0. licenses ok.
 Tests: shortcuts.test.ts (4).
+
+### P8-02 — a4f153b
+
+client/editor/keymap.ts: NebulaKeymap extension (priority 1000) from SHORTCUTS; PAGE_LEVEL ids (find, replace, comment, print, save, shortcuts) left to their page listeners; Mod-Shift-s (strike default) swallowed; keyName("Mod+Shift+X") -> "Mod-Shift-x"; setShortcutHandler(editor, id, fn) via editor.storage.nebulaKeymap.handlers (link set by toolbar).
+client/ui/shortcutsDialog.ts: openShortcutsDialog(), bindShortcutsDialog() (Mod+/), isMac(), SHORTCUTS_TITLE; rows tr[data-shortcut] with kbd per combo.
+client/ui/toolbar.ts: "Keyboard shortcuts" last item of More formatting; Alt+F10 from editor -> roving toolbar control; Escape on a toolbar control -> editor; F6/Shift+F6 cycle toolbar, outline, pages, comments, status.
+Test footgun: editor.chain().focus() focuses on the next frame; tests that press keys right after must use view.focus() or poll hasFocus.
+Tests: shortcuts.spec.ts (38). test:editor 296 green.
