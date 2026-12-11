@@ -125,7 +125,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-04 Data: grants and general access {stream: server}
 - [x] P6-05 Data: ownership transfer and people with access {stream: server}
 - [x] P6-06 Data: threads — create, reply, list {stream: server}
-- [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
+- [~] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [ ] P6-08 Maintenance tick and the cron route {stream: server}
 - [ ] P6-09 Data: admin counts and document lists {stream: server}
 - [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
@@ -134,7 +134,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
-- [~] P6-16 Comment highlights {stream: client}
+- [x] P6-16 Comment highlights {stream: client}
 - [ ] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
 - [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
@@ -1045,3 +1045,13 @@ Invalid codes: validateAnchor codes + validateComment codes, concatenated. Threa
 Notifications: comment -> owner + editor grants on the doc or any ancestor folder; reply -> thread author + all earlier comment authors (target threadId set).
 Booleans: mine; canDelete = comment.edit_own(authoredSubject author) || comment.delete_any, false once deleted; canResolve = thread.resolve with thread author. Deleted comment: deleted true, body "".
 Interpretation: list takes nowMs; bodies stored trimmed.
+
+### P6-16 — f4e4f9a
+
+client/editor/commentDecorations.ts: CommentHighlights extension (added to createEditor in editor.ts). Commands: editor.commands.setCommentThreads(CommentThread[] {id, anchor, open}) and selectCommentThread(id|null); history-free.
+Exports: commentKey, commentPlugin, commentAnchors(editor): ResolvedThread[] {threadId,state,start,end,from,to,top}, onCommentAnchors(editor, fn) -> unsubscribe, classes nebula-comment-highlight / nebula-comment-block / nebula-comment-selected (each deco carries data-thread-id).
+Only open threads are resolved/listed (ascending id). top = unscaled px from editor's parent (sheet) top, null when detached; measured in a microtask after each view update and stored via a history-free meta tr only on change.
+NOT wired to head.threads yet: main.ts was out of scope; P6-18 (margin) must call setCommentThreads on open and after thread changes.
+comments.css (imported by editor.ts) holds colours (#FFE58A, #FFF6D6, accent outline #3D4EE8) and its own html.nebula-printing hide rule.
+Tests: tests/editor/comment-highlights.spec.ts (6). test:editor 193 green.
+Codebase note: in harness specs, ed.chain().focus().setTextSelection() loses the first typed key (Tiptap focus is deferred); set selection, call focus(), then waitForFunction(view.hasFocus()). Also setLockHolder(1,"You") + wait for editor.isEditable before typing, or saves never happen.
