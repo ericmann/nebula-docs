@@ -126,7 +126,7 @@ Each phase has its list in `docs/manual-checks.md` (`## Phase 0` to `## Phase 10
 Review-fix round 1 (`docs/REVIEW.md`): eight open tasks, the six R1 fixes plus P4-18 and P4-20, which the review reopened. All eight are done; nothing is blocked or skipped in this round.
 
 - **Branch:** `build/2026-12-10`, against `main` (merge base `ac65c03`).
-- **Tasks now:** 213 in all: 196 done, 2 blocked (P10-06, P10-08, unchanged), 15 skipped behind them.
+- **Tasks now:** 213 in all, all 213 done. The first part of round 1 left 196 done, with P10-06 and P10-08 blocked and 15 skipped behind them. The operator then ran the capture and the narration and reopened both. The second part of the round (below) finished all 17.
 - **Verify:** green. Constraints all pass; vitest has 621 tests; `npm run test:editor` has 339 tests (+13: fidelity 10, print 2, paging budget 1); `sf check` passes; compiler-mem is 271 MB.
 - **Live Space:** v28 (R1-06; one publish of three allowed). `npm run space:smoke` gives 15/15. The walks on v28 all pass: phase1 7, phase2 10, phase4 7 (the live PDF page count equals the editor's), phase5 8, phase6 14, and personas 7 with no contradiction. There was no re-seed and no schema change.
 
@@ -162,3 +162,54 @@ Review-fix round 1 (`docs/REVIEW.md`): eight open tasks, the six R1 fixes plus P
 - SpacePress compiles server JSX to PHP. A value that holds functions can be called but not passed as a prop or stored (F4001). To hand a fragment a bound form, pass an element.
 - The overlay's `textContent` runs separate pieces together (a note's last word plus the next note's number). Walk its text nodes when you collect words.
 - Playwright `page.pdf()` prints whatever is laid out for print media. Clones inside `overflow: hidden` blocks contribute no off-window text to pdfjs's text content.
+
+### Phase 10 resumed (second part of round 1)
+
+The operator ran the live capture (52 shots, source live) and the narration (53 of 53 scenes, 5326 characters) from the controller session (`6e0be83`), and reopened P10-06 and P10-08. That un-skipped P10-11 to P10-22 and P10-24 to P10-26. All 17 are done; none blocked.
+
+- **Head before finish:** `c176148`. Verify is green. `npm run video:check` gives 0 errors and 0 warnings; `node video/tools/hf.mjs check --json` is ok.
+- **The film:** `video/out/nebula-docs-walkthrough.mp4`, rendered through kukulu_verify (P10-25). It is 417.57 s, 1920x1080 at 60 fps, 488 MB, with an AAC audio stream and a mov_text subtitle stream. It measures -16.1 LUFS and -2.3 dBTP. The longest still is 2.4 s, the close's hold. Narration spend is 5326 of 24000. `npm run video:verify` exits 0. The file is not committed.
+- **Scenes:** 53 sub-compositions in `video/compositions/ch01` to `ch10`, mounted by `build.mjs`. `video/REVIEW.md` has one entry per scene, with none a mount defect.
+
+#### Must fix before the film ships (operator)
+
+1. **The c9-facts voice is stale (P0 in `video/REVIEW.md`).** It says "181 of 207 planned tasks ... 942 tests" (the facts when it was narrated), while the picture and captions show the facts at render (211 of 213, 960). With `ELEVENLABS_API_KEY` exported, run `npm run video:render` through kukulu_verify, or by hand in the background. `render.mjs` sees the stale scene through `narrate.mjs --dry-run`, re-narrates only c9-facts (about 80 characters) and rebuilds. Then run `npm run video:verify`.
+2. **The doubled heading.** The Film draft's heading reads "Where we areWhere we are": the live capture typed it twice (P10-06). It shows in chapter 2, in c4-saved and in chapter 10. Fixing it needs `capture.mjs --fresh-film` for the Film shots, which writes to the Space, so it is the operator's call. Every scene reads its measurements from the data, so after a re-capture `node video/tools/build.mjs` and a render are enough.
+
+#### Interpretations (Phase 10)
+
+- **P10-11, build.mjs.** This is outside the task's files, but `build.mjs` owns the hosts:
+  - It mounts `compositions/ch<NN>/<id>.html`.
+  - It writes `video/lib/film-data.js` (`window.NDFilm`: the timeline scenes, capture measurements, source and maxFreeze), because a composition may not fetch.
+  - `video/lib/scene.js` (NDScene) reads that data. Copy comes from `phrase()`, which throws when the script no longer says the words.
+- **P10-12, shared helpers.** `video/lib/shot.js` (NDShot) and the nd- classes added to `look.css` are shared by chapters 2 to 8. The camera, ring, pointer and caret all live in the camera layer, in image px. Every scene starts and ends on its image's wide view, and every image change is a wipe, so there is no hard cut within a chapter.
+- **Unmeasured controls.** Where a control was not measured (Table, Replace all, Resolve, Approve, the transfer select and button, the add-form fields), the pointer goes to a point derived from measured boxes:
+  - an offset inside a measured box, or the row pitch from two measured rows;
+  - for the transfer row, where the measured status line now stands.
+  No box was measured by hand. Each case is named in the task's commit.
+- **Off-viewport targets.** Some targets were measured off the viewport: the status bar at scroll 0, the imported table and footnotes, the detached paragraph, the resolved counter. These are ringed from another shot at the same scroll, or not ringed at all, and each case is noted.
+- **P10-11, ch1 question.** It is set at 68 px, not 84, to fit the sheet.
+- **P10-20, the close.** Its line lands ahead of the voice, so the last 2.5 s can hold still.
+- **P10-19, counts.** These are cut from the scene's filled text. With no facts, the fallback sentence shows.
+- **P10-21, sound.** There is no bed, because HyperFrames is not signed in. 75 interface sounds come from media-use's bundled set, declared in `video/sound.json` by cue phrase. `mix.mjs` writes the clips into `index.html` and renders the mix to `video/out`; the master gain is +5.4 dB. The sound files go in the ignored `video/assets/sound/`, which needed a line in `video/.gitignore`.
+- **P10-22, captions.** When the spoken and shown word counts differ, word timings map proportionally. A line may run to about 42 characters, up to 45.
+- **P10-25, freeze check.** `verify.mjs` checks the true peak too. Its freeze thresholds (480x270 grey at 5 fps, a pixel counts above a delta of 3, a frame is still under 0.02% changed) were calibrated on a 5 fps draft render.
+
+#### Manual checks (Phase 10)
+
+- Watch and listen to `video/out/nebula-docs-walkthrough.mp4` end to end, checking the claims against the build and the clicks and key ticks against the voice: `NOT VERIFIED (human)`.
+- After re-narrating c9-facts, check that the spoken counts match the screen: `NOT VERIFIED (human)`.
+
+#### Codebase notes (Phase 10)
+
+- **Inlined image sources.** HyperFrames inlines `<img src>` as data URIs when it mounts a scene. Find stills by a `data-file` attribute, not by `src`.
+- **Hiding at frame 0.** A `tl.set(el, {opacity: 0}, 0)` does not render at frame 0. Hide elements that start hidden with `el.style`. A later `fromTo` needs `immediateRender: false`, or its start state shows at frame 0.
+- **Scene errors.** A scene whose script throws freezes at its untransformed state and never registers its timeline. `node video/tools/hf.mjs check --json` lists the error under `runtime.findings`.
+- **Lint warnings.**
+  - Two `<img>` with the same src in one scene trigger `duplicate_media_discovery_risk`; use `NDShot.grow()` on one still instead.
+  - Overlapping `<audio>` on one track triggers `duplicate_audio_track`; `mix.mjs` gives each clip the lowest free lane.
+- **Capture coordinates.** Targets are viewport pixels. A page taller than the viewport (1093 in 1000) leaves its status bar below the fold at scroll 0. The outline sidebar does not scroll with the page. The close-up PNGs are at DSF 2, whatever their json says.
+- **Camera glide timing.** `NDShot.glide()` starts each glide 0.9 to 1.4 s before its cue. When two cues are close, the camera leaves the first target early, so end a ring before the next glide starts.
+- **Flaky check.** `hf check` sometimes fails with "Browser process did not exit after forced shutdown". A rerun passes.
+- **Render time.** A 60 fps delivery render of the 417 s film takes about 13 minutes here (3 workers, hardware GPU). A 5 fps draft takes about 2 minutes, which is useful for calibrating checks.
+
