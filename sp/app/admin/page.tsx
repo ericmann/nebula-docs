@@ -65,7 +65,8 @@ export default async function Admin(props: PageProps) {
   if (actor === null) notFound();
   const ds = await demo.status(actor);
   let stateText = "Demo data: not loaded";
-  if (ds.state === "partial") stateText = "Demo data: partly loaded";
+  // A run the platform cut short leaves it partly loaded; loading again finishes it.
+  if (ds.state === "partial") stateText = "Demo data: partly loaded. Load demo data again to finish.";
   if (ds.state === "loaded") stateText = "Demo data: loaded";
   let peopleError = "";
   if (approve.error) peopleError = errorText(approve.error.message);

@@ -12,7 +12,7 @@ export type DemoThread = { authorKey: string; open: boolean; anchor: DemoAnchor;
 export type DemoVersion = { rev: number; kind: string; label: string; authorKey: string; daysAgo: number; time: string; blocks: number };
 // A body is its top-level blocks as stored JSON strings, the footnotes container apart: a version of N blocks is
 // the envelope around the first N blocks and the container, joined without parsing (demoBody).
-export type DemoContent = { key: string; headerText: string; blocks: string[]; footnotes: string | null; threads: DemoThread[]; versions: DemoVersion[] };
+export type DemoContent = { key: string; headerText: string; blocks: string[]; footnotes: string | null; blockWords: number[]; footnoteWords: number; threads: DemoThread[]; versions: DemoVersion[] };
 
 export const DEMO_ORG_NAME: string = "Tidewater Supply Co.";
 export const DEMO_JOIN_CODE: string = "tidewater-docs-2027-q1";
@@ -200,6 +200,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"None this month. We will bring the spring plan to the March meeting.\"}],\"attrs\":{\"id\":\"00tlm4q3000a\"}}",
     ],
     footnotes: null,
+    blockWords: [3, 28, 1, 36, 3, 31, 1, 23, 4, 13],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -225,6 +227,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"table\",\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Time\"}],\"attrs\":{\"id\":\"01vpxqtc000r\"}}],\"attrs\":{\"id\":\"01vpxqtc000q\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Event\"}],\"attrs\":{\"id\":\"01vpxqtc000t\"}}],\"attrs\":{\"id\":\"01vpxqtc000s\"}}],\"attrs\":{\"id\":\"01vpxqtc000p\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"19:42\"}],\"attrs\":{\"id\":\"01vpxqtc000w\"}}],\"attrs\":{\"id\":\"01vpxqtc000v\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Order rate passes the peak-season high\"}],\"attrs\":{\"id\":\"01vpxqtc000y\"}}],\"attrs\":{\"id\":\"01vpxqtc000x\"}}],\"attrs\":{\"id\":\"01vpxqtc000u\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"20:05\"}],\"attrs\":{\"id\":\"01vpxqtc0011\"}}],\"attrs\":{\"id\":\"01vpxqtc0010\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Hold turned off\"}],\"attrs\":{\"id\":\"01vpxqtc0013\"}}],\"attrs\":{\"id\":\"01vpxqtc0012\"}}],\"attrs\":{\"id\":\"01vpxqtc000z\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"20:51\"}],\"attrs\":{\"id\":\"01vpxqtc0016\"}}],\"attrs\":{\"id\":\"01vpxqtc0015\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Checkout times back to normal\"}],\"attrs\":{\"id\":\"01vpxqtc0018\"}}],\"attrs\":{\"id\":\"01vpxqtc0017\"}}],\"attrs\":{\"id\":\"01vpxqtc0014\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"21:10\"}],\"attrs\":{\"id\":\"01vpxqtc001b\"}}],\"attrs\":{\"id\":\"01vpxqtc001a\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Incident closed\"}],\"attrs\":{\"id\":\"01vpxqtc001d\"}}],\"attrs\":{\"id\":\"01vpxqtc001c\"}}],\"attrs\":{\"id\":\"01vpxqtc0019\"}}],\"attrs\":{\"id\":\"01vpxqtc000o\"}}",
     ],
     footnotes: null,
+    blockWords: [5, 24, 14, 2, 42, 31, 22, 3, 44, 5, 25, 3, 31, 22],
+    footnoteWords: 0,
     threads: [
       { authorKey: "maya", open: true, anchor: { blockId: "01vpxqtc0002", start: 111, end: 132, quote: "a little over an hour" }, daysAgo: 4, time: "10:12", body: "Can we give the exact minutes here?", replies: [] },
       { authorKey: "maya", open: true, anchor: { blockId: "01vpxqtc0003", start: 66, end: 83, quote: "what remains open" }, daysAgo: 4, time: "10:15", body: "Link the open items to their owners.", replies: [] },
@@ -251,6 +255,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Customer service answers questions about cutoffs using this table. A customer who ordered before the cutoff and has not received the parcel by December 23 gets a refund of the shipping charge.\"}],\"attrs\":{\"id\":\"0045zvtg000y\"}}",
     ],
     footnotes: null,
+    blockWords: [3, 13, 21, 26, 2, 32],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -273,6 +279,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"orderedList\",\"attrs\":{\"id\":\"0102xix0001b\",\"start\":1},\"content\":[{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Team leads tell the staff who are staying by December 20.\"}],\"attrs\":{\"id\":\"0102xix0001d\"}}],\"attrs\":{\"id\":\"0102xix0001c\"}},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Contracts are extended by December 23.\"}],\"attrs\":{\"id\":\"0102xix0001f\"}}],\"attrs\":{\"id\":\"0102xix0001e\"}},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Everyone else finishes on January 10 as planned.\"}],\"attrs\":{\"id\":\"0102xix0001h\"}}],\"attrs\":{\"id\":\"0102xix0001g\"}}]}",
     ],
     footnotes: null,
+    blockWords: [4, 18, 2, 46, 23, 1, 34, 1, 22, 2, 25],
+    footnoteWords: 0,
     threads: [
       { authorKey: "maya", open: true, anchor: { blockId: "0102xix00004", start: 0, end: 23, quote: "Twelve seasonal pickers" }, daysAgo: 6, time: "10:10", body: "Does twelve cover the returns peak in the second week?", replies: [] },
       { authorKey: "renee", open: true, anchor: { blockId: "0102xix00019", start: 29, end: 49, quote: "within the Q1 budget" }, daysAgo: 5, time: "15:30", body: "Confirm with finance before this goes out.", replies: [] },
@@ -352,6 +360,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"The full write-up will also record who made each change and who reviewed it, so that the next person who touches the payment path knows whom to ask. Most of what we learned in October lives in a handful of conversations and two long threads in the team channel. Writing it down is the cheapest insurance this plan buys, and the only priority that will still be paying for itself a year from now.\"}],\"attrs\":{\"id\":\"01ezvxn6007n\"}}",
     ],
     footnotes: "{\"type\":\"footnotes\",\"content\":[{\"type\":\"footnote\",\"attrs\":{\"id\":\"01ezvxn6007p\",\"noteId\":\"01ezvxn6n1\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Failed payment attempts per thousand checkouts, from the payments dashboard, which went live in March 2025.\"}],\"attrs\":{\"id\":\"01ezvxn6007q\"}}]},{\"type\":\"footnote\",\"attrs\":{\"id\":\"01ezvxn6007r\",\"noteId\":\"01ezvxn6n2\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Three attempts over ten minutes; the email goes out within a minute of the third failure.\"}],\"attrs\":{\"id\":\"01ezvxn6007s\"}}]},{\"type\":\"footnote\",\"attrs\":{\"id\":\"01ezvxn6007t\",\"noteId\":\"01ezvxn6n3\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Eleven oversold items out of 48,900 orders shipped in November.\"}],\"attrs\":{\"id\":\"01ezvxn6007u\"}}]}],\"attrs\":{\"id\":\"01ezvxn6007o\"}}",
+    blockWords: [4, 8, 4, 53, 39, 3, 18, 5, 34, 34, 2, 50, 25, 2, 63, 26, 2, 31, 16, 1, 14, 53, 61, 53, 51, 63, 0, 2, 61, 62, 38, 64, 77, 70, 44, 71, 37, 0, 2, 22, 76, 45, 35, 39, 50, 0, 3, 34, 2, 72, 50, 2, 67, 41, 79, 39, 4, 31, 37, 5, 74, 55, 2, 76, 29, 74],
+    footnoteWords: 42,
     threads: [
       { authorKey: "dev", open: true, anchor: { blockId: "01ezvxn60004", start: 57, end: 120, quote: "checkout errors at their lowest rate since we started measuring" }, daysAgo: 0, time: "11:02", body: "Lowest since March 2025, when the dashboard went live. Say so, or a reader will assume years.", replies: [{ authorKey: "maya", daysAgo: 0, time: "13:40", body: "Agreed. Adding the date to the footnote." }] },
       { authorKey: "ines", open: true, anchor: { blockId: "01ezvxn60011", start: 0, end: 36, quote: "spend the quarter on supplier intake" }, daysAgo: 1, time: "16:12", body: "Can we name the owner here instead of in the list below?", replies: [] },
@@ -395,6 +405,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"table\",\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Term\"}],\"attrs\":{\"id\":\"012u4tob000m\"}}],\"attrs\":{\"id\":\"012u4tob000l\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Now\"}],\"attrs\":{\"id\":\"012u4tob000o\"}}],\"attrs\":{\"id\":\"012u4tob000n\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Ask at renewal\"}],\"attrs\":{\"id\":\"012u4tob000q\"}}],\"attrs\":{\"id\":\"012u4tob000p\"}}],\"attrs\":{\"id\":\"012u4tob000k\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Label validity\"}],\"attrs\":{\"id\":\"012u4tob000t\"}}],\"attrs\":{\"id\":\"012u4tob000s\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"14 days\"}],\"attrs\":{\"id\":\"012u4tob000v\"}}],\"attrs\":{\"id\":\"012u4tob000u\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"21 days\"}],\"attrs\":{\"id\":\"012u4tob000x\"}}],\"attrs\":{\"id\":\"012u4tob000w\"}}],\"attrs\":{\"id\":\"012u4tob000r\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Claims settled\"}],\"attrs\":{\"id\":\"012u4tob0010\"}}],\"attrs\":{\"id\":\"012u4tob000z\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"60 days\"}],\"attrs\":{\"id\":\"012u4tob0012\"}}],\"attrs\":{\"id\":\"012u4tob0011\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"30 days\"}],\"attrs\":{\"id\":\"012u4tob0014\"}}],\"attrs\":{\"id\":\"012u4tob0013\"}}],\"attrs\":{\"id\":\"012u4tob000y\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Heavy parcel surcharge\"}],\"attrs\":{\"id\":\"012u4tob0017\"}}],\"attrs\":{\"id\":\"012u4tob0016\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"High\"}],\"attrs\":{\"id\":\"012u4tob0019\"}}],\"attrs\":{\"id\":\"012u4tob0018\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Match the market\"}],\"attrs\":{\"id\":\"012u4tob001b\"}}],\"attrs\":{\"id\":\"012u4tob001a\"}}],\"attrs\":{\"id\":\"012u4tob0015\"}}],\"attrs\":{\"id\":\"012u4tob000j\"}}",
     ],
     footnotes: null,
+    blockWords: [4, 16, 3, 26, 5, 27, 1, 16, 24],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -418,6 +430,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"table\",\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Condition\"}],\"attrs\":{\"id\":\"01vptecn000l\"}}],\"attrs\":{\"id\":\"01vptecn000k\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Where it goes\"}],\"attrs\":{\"id\":\"01vptecn000n\"}}],\"attrs\":{\"id\":\"01vptecn000m\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Who decides\"}],\"attrs\":{\"id\":\"01vptecn000p\"}}],\"attrs\":{\"id\":\"01vptecn000o\"}}],\"attrs\":{\"id\":\"01vptecn000j\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Unopened\"}],\"attrs\":{\"id\":\"01vptecn000s\"}}],\"attrs\":{\"id\":\"01vptecn000r\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Stock\"}],\"attrs\":{\"id\":\"01vptecn000u\"}}],\"attrs\":{\"id\":\"01vptecn000t\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Returns desk\"}],\"attrs\":{\"id\":\"01vptecn000w\"}}],\"attrs\":{\"id\":\"01vptecn000v\"}}],\"attrs\":{\"id\":\"01vptecn000q\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Opened, good\"}],\"attrs\":{\"id\":\"01vptecn000z\"}}],\"attrs\":{\"id\":\"01vptecn000y\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Open box\"}],\"attrs\":{\"id\":\"01vptecn0011\"}}],\"attrs\":{\"id\":\"01vptecn0010\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Returns desk\"}],\"attrs\":{\"id\":\"01vptecn0013\"}}],\"attrs\":{\"id\":\"01vptecn0012\"}}],\"attrs\":{\"id\":\"01vptecn000x\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Damaged\"}],\"attrs\":{\"id\":\"01vptecn0016\"}}],\"attrs\":{\"id\":\"01vptecn0015\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Claims or recycling\"}],\"attrs\":{\"id\":\"01vptecn0018\"}}],\"attrs\":{\"id\":\"01vptecn0017\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Team lead\"}],\"attrs\":{\"id\":\"01vptecn001a\"}}],\"attrs\":{\"id\":\"01vptecn0019\"}}],\"attrs\":{\"id\":\"01vptecn0014\"}}],\"attrs\":{\"id\":\"01vptecn000i\"}}",
     ],
     footnotes: null,
+    blockWords: [4, 25, 3, 24, 27, 1, 26, 2, 24, 2, 39, 22],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -444,6 +458,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Supplier operations reviews this policy at the end of each quarter. Changes are proposed in writing and agreed at the operations review.\"}],\"attrs\":{\"id\":\"00w2v0li000x\"}}",
     ],
     footnotes: null,
+    blockWords: [3, 26, 20, 1, 37, 3, 46, 27, 1, 46, 35, 1, 48, 1, 22],
+    footnoteWords: 0,
     threads: [
       { authorKey: "maya", open: true, anchor: { blockId: "00w2v0li000i", start: 72, end: 94, quote: "within one working day" }, daysAgo: 1, time: "16:52", body: "Is one working day realistic during the January sale, or should this say two?", replies: [] },
     ],
@@ -466,6 +482,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"orderedList\",\"attrs\":{\"id\":\"01k8k74u001g\",\"start\":1},\"content\":[{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Action, owner and due day.\"}],\"attrs\":{\"id\":\"01k8k74u001i\"}}],\"attrs\":{\"id\":\"01k8k74u001h\"}},{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Action, owner and due day.\"}],\"attrs\":{\"id\":\"01k8k74u001k\"}}],\"attrs\":{\"id\":\"01k8k74u001j\"}}]}",
     ],
     footnotes: null,
+    blockWords: [3, 20, 1, 4, 1, 20, 1, 20, 1, 10],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -488,6 +506,8 @@ export const DEMO_CONTENT: DemoContent[] = [
       "{\"type\":\"table\",\"content\":[{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Item\"}],\"attrs\":{\"id\":\"003hbn6s000e\"}}],\"attrs\":{\"id\":\"003hbn6s000d\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Present terms\"}],\"attrs\":{\"id\":\"003hbn6s000g\"}}],\"attrs\":{\"id\":\"003hbn6s000f\"}},{\"type\":\"tableHeader\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Proposed\"}],\"attrs\":{\"id\":\"003hbn6s000i\"}}],\"attrs\":{\"id\":\"003hbn6s000h\"}}],\"attrs\":{\"id\":\"003hbn6s000c\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Term\"}],\"attrs\":{\"id\":\"003hbn6s000l\"}}],\"attrs\":{\"id\":\"003hbn6s000k\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Three years\"}],\"attrs\":{\"id\":\"003hbn6s000n\"}}],\"attrs\":{\"id\":\"003hbn6s000m\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Three years from April 1, 2027\"}],\"attrs\":{\"id\":\"003hbn6s000p\"}}],\"attrs\":{\"id\":\"003hbn6s000o\"}}],\"attrs\":{\"id\":\"003hbn6s000j\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Loading doors\"}],\"attrs\":{\"id\":\"003hbn6s000s\"}}],\"attrs\":{\"id\":\"003hbn6s000r\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Two, west side\"}],\"attrs\":{\"id\":\"003hbn6s000u\"}}],\"attrs\":{\"id\":\"003hbn6s000t\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"A third door, east side, at the tenant's cost\"}],\"attrs\":{\"id\":\"003hbn6s000w\"}}],\"attrs\":{\"id\":\"003hbn6s000v\"}}],\"attrs\":{\"id\":\"003hbn6s000q\"}},{\"type\":\"tableRow\",\"content\":[{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Break clause\"}],\"attrs\":{\"id\":\"003hbn6s000z\"}}],\"attrs\":{\"id\":\"003hbn6s000y\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"None\"}],\"attrs\":{\"id\":\"003hbn6s0011\"}}],\"attrs\":{\"id\":\"003hbn6s0010\"}},{\"type\":\"tableCell\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"End of year two, with six months' notice\"}],\"attrs\":{\"id\":\"003hbn6s0013\"}}],\"attrs\":{\"id\":\"003hbn6s0012\"}}],\"attrs\":{\"id\":\"003hbn6s000x\"}}],\"attrs\":{\"id\":\"003hbn6s000b\"}}",
     ],
     footnotes: null,
+    blockWords: [4, 20, 14, 3, 42, 63, 31, 2, 5, 1, 38],
+    footnoteWords: 0,
     threads: [
     ],
     versions: [
@@ -504,4 +524,13 @@ export function demoBody(content: DemoContent, count: number): string {
   for (let i = 0; i < n; i++) parts.push(content.blocks[i] ?? "");
   if (content.footnotes !== null) parts.push(content.footnotes);
   return "{\"schemaVersion\":1,\"type\":\"doc\",\"content\":[" + parts.join(",") + "]}";
+}
+
+// The word count of demoBody(content, count).
+export function demoWordCount(content: DemoContent, count: number): number {
+  let n = content.blockWords.length;
+  if (count > 0 && count < n) n = count;
+  let words = content.footnoteWords;
+  for (let i = 0; i < n; i++) words = words + (content.blockWords[i] ?? 0);
+  return words;
 }

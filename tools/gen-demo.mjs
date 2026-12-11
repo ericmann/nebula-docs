@@ -235,6 +235,22 @@ for (const d of fixture.documents) {
   if (!demoDocs.some((x) => x.key === d.key)) throw new Error(`gen-demo: no Markdown for ${d.key}`);
 }
 
+// Words in a node, as the editor counts them (client/lib/words.ts: whitespace-separated runs of the text, blocks
+// separated by a space).
+function wordsIn(node) {
+  const texts = [];
+  const walk = (n) => {
+    if (n.type === "text") texts.push(n.text);
+    else {
+      for (const c of n.content ?? []) walk(c);
+      texts.push(" ");
+    }
+  };
+  walk(node);
+  const words = texts.join("").trim();
+  return words === "" ? 0 : words.split(/\s+/).length;
+}
+
 // A top-level block as stored: JSON with every non-ASCII character escaped (rule 20).
 function asciiJson(value) {
   return JSON.stringify(value).replace(/[\u007f-￿]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
@@ -263,7 +279,7 @@ lines.push(
   "// A body is its top-level blocks as stored JSON strings, the footnotes container apart: a version of N blocks is\n// the envelope around the first N blocks and the container, joined without parsing (demoBody).",
 );
 lines.push(
-  "export type DemoContent = { key: string; headerText: string; blocks: string[]; footnotes: string | null; threads: DemoThread[]; versions: DemoVersion[] };",
+  "export type DemoContent = { key: string; headerText: string; blocks: string[]; footnotes: string | null; blockWords: number[]; footnoteWords: number; threads: DemoThread[]; versions: DemoVersion[] };",
 );
 lines.push("");
 lines.push(`export const DEMO_ORG_NAME: string = ${lit(fixture.org.name)};`);
@@ -316,6 +332,8 @@ for (const d of demoDocs) {
   for (const b of d.blocks) lines.push(`      ${lit(asciiJson(b))},`);
   lines.push("    ],");
   lines.push(`    footnotes: ${d.footnotes ? lit(asciiJson(d.footnotes)) : "null"},`);
+  lines.push(`    blockWords: [${d.blocks.map(wordsIn).join(", ")}],`);
+  lines.push(`    footnoteWords: ${d.footnotes ? wordsIn(d.footnotes) : 0},`);
   lines.push("    threads: [");
   for (const t of d.threads) {
     const replies = "[" + t.replies.map((r) => `{ authorKey: ${lit(r.authorKey)}, daysAgo: ${r.daysAgo}, time: ${lit(r.time)}, body: ${lit(r.body)} }`).join(", ") + "]";
@@ -343,6 +361,15 @@ lines.push("  const parts: string[] = [];");
 lines.push("  for (let i = 0; i < n; i++) parts.push(content.blocks[i] ?? \"\");");
 lines.push("  if (content.footnotes !== null) parts.push(content.footnotes);");
 lines.push(`  return "{\\"schemaVersion\\":${SCHEMA_VERSION},\\"type\\":\\"doc\\",\\"content\\":[" + parts.join(",") + "]}";`);
+lines.push("}");
+lines.push("");
+lines.push("// The word count of demoBody(content, count).");
+lines.push("export function demoWordCount(content: DemoContent, count: number): number {");
+lines.push("  let n = content.blockWords.length;");
+lines.push("  if (count > 0 && count < n) n = count;");
+lines.push("  let words = content.footnoteWords;");
+lines.push("  for (let i = 0; i < n; i++) words = words + (content.blockWords[i] ?? 0);");
+lines.push("  return words;");
 lines.push("}");
 lines.push("");
 
