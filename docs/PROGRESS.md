@@ -33,7 +33,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-09 Actions: guard, org, members
 - [x] P1-10 Layout, tokens and shared UI fragments
 - [x] P1-11 Pages: landing, setup, join, waiting, empty home
-- [ ] P1-12 Admin page: people, join code, default access
+- [x] P1-12 Admin page: people, join code, default access
 - [ ] P1-13 Demo organization fixture and generator
 - [ ] P1-14 Demo members, Load demo data and View as
 - [ ] P1-15 Session tool: member status and View as
@@ -407,3 +407,9 @@ app.css: tokens + classes (.button[.primary|.ghost|.danger], .library, .rail*, .
 Pages: / (anyone; visitor kind -> redirect /home/ | /setup/ | /join/, waiting page "Waiting for approval", off page "Account deactivated", landing with Sign in link), /setup/ (inputs #orgName #displayName #joinCode -> setupOrg; result -> "Nebula Docs is ready" + link /home/; notFound once org exists), /join/ (#joinCode #displayName -> join; result -> "Request sent"), /home/ (LibraryShell "Home", "No documents yet.").
 Pattern: const state = useFormState(action); state.result / state.error.message (codes comma-joined -> sentences via local map).
 redirect() inside page works at compile; app.css form.stack added. compiler-mem 10 MB.
+
+### P1-12 — 48821eb
+
+/admin/ and /admin/people/page/[n]/: data via sp/app/admin/load.ts adminData(ctx, page) -> AdminData|null (null -> notFound) and errorText(message); render sp/components/adminPage.tsx AdminPage{rail, people, meId, page, pages, joinCode, defaultAccess, peopleError, codeError, accessError, extra?: JSX.Element} which composes sp/components/peopleTable.tsx (PeopleTable rows tr[data-member-id], per-row forms: role select aria-label "Role for <name>" + Save; Approve with select aria-label "Approve <name> as" + button aria-label "Approve <name>"; Deactivate/Reactivate buttons aria-label "<Action> <name>") and OrgSettings (#joinCode -> saveJoinCode, #defaultAccess name=access -> saveDefaultAccess).
+PLATFORM: page.tsx may export only default/metadata/access/etc (F3001) -> helpers in a sibling .ts; namespace-qualified types (ns.Type) unknown to compiler -> import types by name.
+"extra" slot reserved for demo data / counts / recovery sections later.
