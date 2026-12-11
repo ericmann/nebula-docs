@@ -6,6 +6,19 @@ import { Topbar, type TopbarProps } from "./topbar";
 export function LibraryShell(props: { rail: RailProps; title: string; actions?: JSX.Element; children?: JSX.Element }) {
   return (
     <div className="library">
+      {/* Below 900 px the rail becomes a top bar with this menu (app.css); above, the menu is not shown. */}
+      <details className="narrow-menu">
+        <summary className="button">Menu</summary>
+        <Rail
+          active={props.rail.active}
+          orgName={props.rail.orgName}
+          isAdmin={props.rail.isAdmin}
+          folders={props.rail.folders}
+          sharedCount={props.rail.sharedCount}
+          trashCount={props.rail.trashCount}
+          unreadCount={props.rail.unreadCount}
+        />
+      </details>
       <Rail
         active={props.rail.active}
         orgName={props.rail.orgName}

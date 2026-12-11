@@ -438,3 +438,43 @@
   color: #5f646d;
   font-size: 12px;
 }
+
+/* Narrow mode (client/ui/narrow.ts, below 900 px): a bar with the title, zoom and Comment; no outline, no setup
+   panel; the pages keep their size and pan inside the desk. */
+.nebula-narrow-title {
+  display: none;
+}
+.nebula-narrow .nebula-narrow-title {
+  display: inline-block;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+  color: #16181d;
+}
+.nebula-narrow .nebula-toolbar > *:not(.nebula-narrow-title):not([data-narrow-keep]) {
+  display: none !important;
+}
+.nebula-narrow .nebula-outline,
+.nebula-narrow .nebula-setup-panel {
+  display: none !important;
+}
+.nebula-narrow .nebula-desk {
+  overflow: auto;
+}
+.nebula-narrow-line {
+  margin: 0;
+  padding: 6px 12px;
+  background: #fff8db;
+  border-bottom: 1px solid #ead48a;
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+  color: #16181d;
+}
+@media print {
+  .nebula-narrow-line {
+    display: none !important;
+  }
+}

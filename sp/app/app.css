@@ -759,3 +759,38 @@ details.inline {
   padding: 10px 0;
   border-top: 1px solid var(--hairline);
 }
+
+/* Narrow windows (docs/SPEC.md 2: below 900 px the app reads and comments). The rail becomes a top bar with a
+   "Menu" disclosure; tables scroll sideways in their own container; forms stack. */
+.narrow-menu {
+  display: none;
+}
+@media screen and (max-width: 899px) {
+  .library {
+    flex-direction: column;
+  }
+  .library > .rail {
+    display: none;
+  }
+  .narrow-menu {
+    display: block;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .narrow-menu > .rail {
+    max-width: none;
+    border-right: none;
+    padding: 8px 0 0;
+  }
+  .library-main {
+    padding: 12px 16px 20px;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .form-line,
+  .library-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -19,6 +19,7 @@ import { buildCommentComposer } from "./ui/commentComposer";
 import { buildCommentsMargin } from "./ui/commentsMargin";
 import { createConverterProgress } from "./ui/converterProgress";
 import { mountImportControl } from "./ui/importControl";
+import { applyNarrow, narrowMode } from "./ui/narrow";
 import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
@@ -249,12 +250,41 @@ function mountEditor(root: HTMLElement): Editor {
       });
       const status = bindSaveStatus(frame.status);
       status("saved", head.rev);
-      if (caps.edit !== true) {
+      // Below 900 px the editor reads and comments only (client/ui/narrow.ts): no editing, no lock.
+      const mode = narrowMode();
+      const parts = { frame: frame.frame, toolbar: toolbar.element, desk: frame.desk, keep: [toolbar.zoomSlot, toolbar.comment.element], title: head.title };
+      let started = false;
+      let wasEditable = false;
+      const begin = () => {
+        started = true;
+        return startEditing(editor, toolbar, frame, docId, head, caps, status);
+      };
+      mode.onChange((narrow) => {
+        if (narrow) {
+          wasEditable = editor.isEditable;
+          setEditing(editor, toolbar, false);
+          if (root.dataset.openPanel === "setup" || panel.isOpen()) panel.close();
+          applyNarrow(parts, true);
+          return;
+        }
+        applyNarrow(parts, false);
+        if (caps.edit !== true) {
+          toolbar.setVisible(false);
+          return;
+        }
+        if (!started) void begin();
+        else setEditing(editor, toolbar, wasEditable);
+      });
+      if (caps.edit !== true || mode.narrow()) {
         setEditing(editor, toolbar, false);
+        if (mode.narrow()) {
+          panel.close();
+          applyNarrow(parts, true);
+        }
         loaded("1");
         return;
       }
-      return startEditing(editor, toolbar, frame, docId, head, caps, status).then(() => {
+      return begin().then(() => {
         loaded("1");
       });
     })
