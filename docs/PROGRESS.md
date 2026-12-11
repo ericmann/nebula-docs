@@ -112,7 +112,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-23 Phase 4 end: push and manual check
 - [x] P5-01 Phase 5 wiring: the snapshot seam
 - [x] P5-02 Data: snapshot list, read and pruning on save
-- [ ] P5-03 Data: name, restore, copy to new
+- [x] P5-03 Data: name, restore, copy to new
 - [ ] P5-04 History actions and endpoint
 - [ ] P5-05 Client: read-only preview mount
 - [ ] P5-06 Pages: version list and preview
@@ -947,3 +947,8 @@ Tests: server.spec.ts +2 (8 in file). test:editor 178 green.
 sp/data/snapshots.ts: list(actor, id, page, nowMs): VersionRow[] (doc.history via loadFor; head first kind "current" current:true, then snapshots createdAt desc/rev desc/id desc; page 1-based, config.limits.pageSize); read(actor, id, rev, nowMs): {body, rev, title, setup} (head or snapshot by (documentId, rev); NotFound otherwise).
 sp/data/bodies.ts: pruneAutoSnapshots(documentId, headKey) (exported) called right after an auto snapshot insert in save; keeps config.snapshot.keepAuto autos; deletes rows + chunks unless shared with head or a surviving snapshot.
 Interpretation: nowMs added as last param to list/read.
+
+### P5-03 — 9e9afd6
+
+sp/data/snapshots.ts: name(actor, id, rev, label, nowMs) {ok} (doc.history; head without a snapshot -> new named snapshot on the head bodyKey); restore(actor, id, rev, nowMs) {rev} (doc.restore_version via factsFor+can; Conflict "locked" unless mayAcquire(lockState, false); pre_restore snapshot label "Before restore"; new body under bodyKeyFor(id, rev+1); documents updated last incl. lastSnapshotAt; audit doc.restore); copyToNew(actor, id, rev, nowMs) {id} (documents.create "<title> (copy)" no folder, body at rev 2, generalAccess none, setup copied).
+Helpers: loadForRestore, versionBody(loaded, rev).
