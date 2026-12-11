@@ -75,7 +75,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [x] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [x] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
-- [ ] P3-22 Font and size controls {stream: client}
+- [x] P3-22 Font and size controls {stream: client}
 - [ ] P3-23 Save state machine and the title bar {stream: client}
 - [ ] P3-24 Draft buffer {stream: client}
 - [ ] P3-25 Editing lock in the client {stream: client}
@@ -673,3 +673,10 @@ Interpretation: Image is not in Insert yet (P3-29 adds it). Edited tests/editor/
 HARNESS: after a menu pick that runs an editor command, wait for view.hasFocus() before clicking another menu: Tiptap's deferred focus otherwise steals focus and the new menu closes on focusout.
 CSS footgun: ::after/::before generated text becomes part of a menu item's accessible name; use empty content.
 Tests: tests/editor/toolbar-blocks.spec.ts (18 incl. per-case).
+
+### P3-22 — 4411a3f
+
+client/editor/docAttrs.ts: setBodyFont(editor, font), setBodySize(editor, pt) -> boolean; one undoable setDocAttribute transaction; refuse values not in config.fonts.document / config.fonts.sizesPt. Plain functions, not Tiptap commands (editor.ts not in files).
+client/ui/toolbar.ts: Font and "Size in points" selects after Paragraph style, options from config only; synced from doc attrs in refresh(); Toolbar type gains fontSelect, sizeSelect; rove order now Undo, Redo, style, Font, Size, B, I, U, S, More, Link, Align, lists, Insert, Table.
+Interpretation: sheet custom properties are updated by main.ts's transaction listener (covers undo), not by docAttrs itself. Edited tests/editor/toolbar-marks.spec.ts (outside Files touched) for the new arrow order.
+Tests: tests/editor/font-size.spec.ts (5).
