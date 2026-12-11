@@ -37,7 +37,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-13 Demo organization fixture and generator
 - [x] P1-14 Demo members, Load demo data and View as
 - [x] P1-15 Session tool: member status and View as
-- [ ] P1-16 Phase 1 walk
+- [x] P1-16 Phase 1 walk
 - [ ] P1-17 Phase 1 publish and live walk
 - [ ] P1-18 Phase 1 end: push and manual check
 - [ ] P2-01 Core: folders
@@ -429,3 +429,8 @@ sp/data/demo.ts: status(actor) -> {state: empty|partial|loaded, members: DemoMem
 
 tools/session.mjs: after the session check, opens /home/ with the saved state and prints "member: <data-visitor|unknown>" and "viewing-as: <data-viewing-as|none>" (also adds visitor/viewingAs to the JSON line). Reads [data-visitor] on the layout's outer element (not <body>). Exit codes unchanged.
 Run: signedIn true, "member: unknown" (live v13 has starter layout), "viewing-as: none".
+
+### P1-16 — 9d604c8
+
+tools/lib/setup.mjs: completeSetup(page) -> fills #orgName (fixture org), keeps prefilled #displayName (or "Home Account"), #joinCode (fixture), submits, stills video/assets/captures/setup-before.png / setup-after.png; no-op when / doesn't lead to /setup/.
+tools/walks/phase1.mjs steps: complete setup; /home/ one h1; /admin/ (you) row Admin/Active; save join code unchanged; Load demo data twice (count tr[data-member-id] equal, "Demo data: loaded", all fixture people present); View as Dev Okafor (bar + /admin/ 404 or "Page not found"); Return to your account.
