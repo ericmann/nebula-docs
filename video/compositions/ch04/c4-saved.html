@@ -1,0 +1,78 @@
+<!-- Chapter 4, scene 1 (SPEC 6.9 row 4): "Saved · version N" ticking over. Chapter 3 ended with this capture
+     sliding onto the desk. The new sentence is revealed as typed, with the caret moving from one measured caret box
+     to the next; the camera goes to the status line and rings it; on "ticks over" the second still grows to show its
+     status line too (version 9 to 10). -->
+<template>
+  <style>
+    #c4-saved {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c4-saved-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c4-saved-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c4-saved" data-composition-id="c4-saved" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c4-saved-frame" class="nd-frame">
+        <div id="c4-saved-cam" class="nd-cam">
+          <img id="c4-saved-img" src="assets/captures/ch4-saved-a.png" data-file="assets/captures/ch4-saved-a.png" alt="" />
+          <img id="c4-saved-next" class="nd-over" src="assets/captures/ch4-saved-b.png" data-file="assets/captures/ch4-saved-b.png" alt="" />
+          <div id="c4-saved-ring" class="nd-ring"></div>
+          <div id="c4-saved-caret" class="nd-caret"></div>
+          <svg id="c4-saved-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c4-saved-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c4-saved";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch4-saved-a");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const a = S.shot("ch4-saved-a");
+      const b = S.shot("ch4-saved-b");
+      const dsf = a.dsf;
+      const status = H.union([H.box("ch4-saved-a", "status", 4), H.box("ch4-saved-b", "status", 4)]);
+      // The typed words: from the first caret to the second, on the caret's line.
+      const typed = { x: a.caret.x * dsf, y: (a.caret.y - 6) * dsf, width: (b.caret.x - a.caret.x + 8) * dsf, height: (a.caret.height + 12) * dsf };
+      const onText = P.view(image, typed, 1.6);
+      const onStatus = P.view(image, status, 2.2);
+      H.glide(tl, "#c4-saved-cam", image, WIDE, [
+        { at: S.cue(ID, "saves"), state: onText },
+        { at: S.cue(ID, "status line"), state: onStatus },
+      ], WIDE, end);
+
+      // Typing: the caret at the first still's box, then the words wipe in and the caret lands on the second box.
+      const caret = "#c4-saved-caret";
+      H.caretAt(tl, caret, a.caret, dsf, 0.6, onText.scale);
+      const typedAt = S.cue(ID, "as you type");
+      H.reveal(tl, "#c4-saved-next", typedAt, typed, image);
+      H.caretAt(tl, caret, b.caret, dsf, typedAt + 0.5, onText.scale);
+      window.NDCaret.blink(tl, caret, typedAt + 0.6, S.cue(ID, "status line"));
+
+      H.ring(tl, "#c4-saved-ring", S.cue(ID, "saved"), end - 1.3, status, onStatus.scale);
+      // The same still, now showing its status line too: the version ticks over.
+      H.grow(tl, "#c4-saved-next", S.cue(ID, "ticks over"), typed, H.union([typed, status]), image);
+      H.label(tl, "#c4-saved-label", ID, "Your work saves as you type", 0.4, S.cue(ID, "status line") - 0.2, "line");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

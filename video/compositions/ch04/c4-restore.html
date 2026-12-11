@@ -1,0 +1,70 @@
+<!-- Chapter 4, scene 6 (SPEC 6.9 row 4): a restore that first saves the current text. The pointer goes to
+     "Restore this version" and the sentence under it that says the current text is saved first is ringed as it is
+     said. The chapter ends as the frame slides off the desk, uncovering chapter 5's first capture (the paper
+     motif). -->
+<template>
+  <style>
+    #c4-restore {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c4-restore-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c4-restore-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c4-restore" data-composition-id="c4-restore" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c4-restore-next" class="nd-frame">
+      <div id="c4-restore-next-cam" class="nd-cam"><img id="c4-restore-next-img" src="assets/captures/ch5-share.png" data-file="assets/captures/ch5-share.png" alt="" /></div>
+    </div>
+    <div id="c4-restore-frame" class="nd-frame">
+        <div id="c4-restore-cam" class="nd-cam">
+          <img id="c4-restore-img" src="assets/captures/ch4-restore.png" data-file="assets/captures/ch4-restore.png" alt="" />
+          <div id="c4-restore-ring" class="nd-ring"></div>
+          <div id="c4-restore-caret" class="nd-caret"></div>
+          <svg id="c4-restore-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c4-restore-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c4-restore";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch4-restore");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const restore = H.box("ch4-restore", "restore", 4);
+      const sentence = H.box("ch4-restore", "sentence", 4);
+      const onBoth = P.view(image, H.union([restore, sentence]), 1.8);
+      H.glide(tl, "#c4-restore-cam", image, H.wide(image), [{ at: S.cue(ID, "older"), state: onBoth }], WIDE, end - 0.6);
+      H.hover(tl, "#c4-restore-pointer", { x: restore.x - 300, y: restore.y + 260 }, H.mid(restore), S.cue(ID, "version") + 0.2, onBoth.scale, 0.6);
+      H.ring(tl, "#c4-restore-ring", S.cue(ID, "older"), S.cue(ID, "first saves") - 0.3, restore, onBoth.scale);
+      H.away(tl, "#c4-restore-pointer", S.cue(ID, "first saves") - 0.3);
+      H.ring(tl, "#c4-restore-ring", S.cue(ID, "first saves"), end - 1.6, sentence, onBoth.scale);
+      H.label(tl, "#c4-restore-label", ID, "nothing is lost", S.cue(ID, "nothing"), end - 0.9, "ink");
+
+      // The chapter change: chapter 5's first capture lies under the frame, which slides off the desk.
+      const next = H.img("ch5-share");
+      document.getElementById("c4-restore-next-img").style.width = next.width + "px";
+      P.place(tl, "#c4-restore-next-cam", 0, H.wide(next, true));
+      P.slideOff(tl, "#c4-restore-frame", end - 0.6, 0.5);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

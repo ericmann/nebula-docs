@@ -94,6 +94,23 @@
     window.NDCamera.reveal(tl, el, at, region || { x: 0, y: 0, width: image.width, height: image.height }, image);
   }
 
+  /** A clip-path inset that shows only `r` (image px) of an image. */
+  function inset(r, image) {
+    var top = (r.y / image.height) * 100;
+    var left = (r.x / image.width) * 100;
+    var right = 100 - ((r.x + r.width) / image.width) * 100;
+    var bottom = 100 - ((r.y + r.height) / image.height) * 100;
+    return "inset(" + top + "% " + right + "% " + bottom + "% " + left + "%)";
+  }
+
+  /**
+   * A still already revealed over `from` grows to show `to` as well (0.5 s, power2.inOut): a second change on the
+   * same still, without a second copy of the image.
+   */
+  function grow(tl, el, at, from, to, image) {
+    tl.fromTo(el, { clipPath: inset(from, image) }, { clipPath: inset(to, image), duration: 0.5, ease: "power2.inOut", immediateRender: false }, at);
+  }
+
   /** The ring round `b` (image px) from `at` until `until`, for a camera at `scale`. */
   function ring(tl, el, at, until, b, scale) {
     var w = 2 / scale;
@@ -124,6 +141,23 @@
     var arrived = window.NDPointer.moveTo(tl, el, from, to, changeAt, d);
     window.NDPointer.press(tl, el, changeAt);
     return arrived;
+  }
+
+  /**
+   * The pointer points without pressing: it fades in at `from` and travels on a curve to `to`, arriving at `at`.
+   * For a control the narrator names but nobody uses in the capture.
+   */
+  function hover(tl, el, from, to, at, scale, seconds) {
+    var d = Math.min(0.9, Math.max(0.5, seconds || 0.7));
+    var size = Math.round(28 / scale);
+    tl.set(el, { width: size, height: size, transformOrigin: "7% 7%", x: from.x, y: from.y }, 0);
+    tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out", immediateRender: false }, Math.max(0, at - d - 0.25));
+    return window.NDPointer.moveTo(tl, el, from, to, at + window.NDPointer.LEAD, d);
+  }
+
+  /** The drawn caret at a measured caret box (CSS px) from `at`, 2 px wide on screen for a camera at `scale`. */
+  function caretAt(tl, el, caret, dsf, at, scale) {
+    tl.set(el, { opacity: 1, width: Math.max(2, 2 / scale), left: caret.x * dsf, top: caret.y * dsf, height: caret.height * dsf }, at);
   }
 
   /** The pointer leaves (exit: power3.in). */
@@ -163,5 +197,5 @@
     if (until !== undefined && until !== null) tl.fromTo(node, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power3.in", immediateRender: false }, until);
   }
 
-  window.NDShot = { img: img, box: box, union: union, wide: wide, glide: glide, reveal: reveal, ring: ring, mid: mid, point: point, away: away, type: type, stillsOf: stillsOf, label: label };
+  window.NDShot = { img: img, box: box, union: union, wide: wide, glide: glide, reveal: reveal, ring: ring, mid: mid, point: point, away: away, type: type, stillsOf: stillsOf, label: label, hover: hover, caretAt: caretAt, grow: grow };
 })();
