@@ -13,13 +13,16 @@ import { config } from "../../sp/lib/config";
 import { pageBox, type PageBox, type PageSetup } from "../../sp/lib/pagesetup";
 import { paginate, type Measured, type PageBreak } from "../lib/paging";
 import { measureBlocks } from "./measure";
+import { drawFootnotes, footnotesDecoration, overlayOf } from "./footnotePlacement";
 import { drawFurniture, furnitureOf, PAGE_SETUP_EVENT } from "./pageFurniture";
 import { installPageReport } from "./pageReport";
+import { drawTableHeaders, type HeaderRepeat } from "./tableHeaders";
 
 // The event frame.ts sends on the sheet when the page setup changes; the setup itself is in data-page-setup.
 export { PAGE_SETUP_EVENT };
 
-export type PagingState = { breaks: PageBreak[]; count: number; decorations: DecorationSet };
+// notesTop: where the footnotes container sits while it is edited, below the last page (editor px).
+export type PagingState = { breaks: PageBreak[]; count: number; decorations: DecorationSet; notesTop: number };
 
 export const paginationKey = new PluginKey<PagingState>("pagination");
 
@@ -67,7 +70,10 @@ function scaleOf(view: EditorView): number {
   return s > 0 ? s : 1;
 }
 
-type Target = { kind: "float"; y: number; line: number } | { kind: "row"; rowPos: number; line: number };
+// A row break also carries the table's id, its header row count and their raw height (repeated on the new page).
+type Target =
+  | { kind: "float"; y: number; line: number }
+  | { kind: "row"; rowPos: number; line: number; tableId: string; headerRows: number; header: number };
 
 // Text line boxes of an element (merged client rects), in raw layout coordinates.
 function lines(el: HTMLElement, y: (v: number) => number): { top: number; bottom: number }[] {
@@ -122,7 +128,19 @@ function targetOf(view: EditorView, b: PageBreak, y: (v: number) => number): Tar
       const rows = dom.querySelectorAll("tr");
       const row = rows[b.beforeRow];
       if (row === undefined) return null;
-      return { kind: "row", rowPos, line: y(row.getBoundingClientRect().top) };
+      let headerRows = 0;
+      for (let r = 0; r < hit.node.childCount; r++) {
+        let all = hit.node.child(r).childCount > 0;
+        hit.node.child(r).forEach((cell) => {
+          if (cell.type.name !== "tableHeader") all = false;
+        });
+        if (!all) break;
+        headerRows += 1;
+      }
+      const first = rows[0];
+      const afterHeader = rows[headerRows];
+      const header = headerRows > 0 && first !== undefined && afterHeader !== undefined ? y(afterHeader.getBoundingClientRect().top) - y(first.getBoundingClientRect().top) : 0;
+      return { kind: "row", rowPos, line: y(row.getBoundingClientRect().top), tableId: b.beforeBlockId, headerRows, header };
     }
     return { kind: "float", y: top + 1, line: top };
   }
@@ -143,7 +161,7 @@ function targetOf(view: EditorView, b: PageBreak, y: (v: number) => number): Tar
   return { kind: "float", y: (first.top + first.bottom) / 2, line: top };
 }
 
-type Layout = { breaks: PageBreak[]; targets: Target[] };
+type Layout = { breaks: PageBreak[]; targets: Target[]; rule: number };
 
 // Measures and paginates in raw layout: the paging widget hidden and the row pushes switched off.
 function layout(view: EditorView, box: PageBox): Layout {
@@ -172,7 +190,7 @@ function layout(view: EditorView, box: PageBox): Layout {
       kept.push(b);
       targets.push(t);
     }
-    return { breaks: kept, targets };
+    return { breaks: kept, targets, rule: m.footnoteHeights.rule ?? 0 };
   } finally {
     for (const h of hidden) h.el.style.display = h.display;
     dom.classList.remove("nebula-measuring");
@@ -196,8 +214,9 @@ function firstLeafTop(view: EditorView, y: (v: number) => number): number {
 }
 
 // Turns the raw targets into decorations: page k's content starts at (k - 1) * (height + gap) in real layout.
-function decorate(state: EditorState, box: PageBox, l: Layout): DecorationSet {
-  if (l.targets.length === 0) return DecorationSet.empty;
+function decorate(state: EditorState, box: PageBox, l: Layout): { set: DecorationSet; repeats: HeaderRepeat[] } {
+  const repeats: HeaderRepeat[] = [];
+  if (l.targets.length === 0) return { set: DecorationSet.empty, repeats };
   const pitch = box.heightPx + config.page.gapPx;
   const floats: { spacer: number; breaker: number }[] = [];
   const decos: Decoration[] = [];
@@ -214,18 +233,20 @@ function decorate(state: EditorState, box: PageBox, l: Layout): DecorationSet {
       lastFloatBottom = nextTop;
     } else {
       const rowTop = t.line + offset;
+      repeats.push({ page: page, tableBlockId: t.tableId, headerRows: t.headerRows, rowTop: rowTop + box.top });
       const node = state.doc.nodeAt(t.rowPos);
       if (node !== null) {
         decos.push(
           Decoration.node(t.rowPos, t.rowPos + node.nodeSize, {
             class: "nebula-page-row",
-            style: `--nebula-push: ${Math.max(0, nextTop - rowTop).toFixed(2)}px`,
+            style: `--nebula-push: ${Math.max(0, nextTop + t.header - rowTop).toFixed(2)}px`,
           }),
         );
       }
       // A pushed row leaves the floats where they were: the next spacer still measures from the last breaker.
+      // The repeated header rows sit above it, so the new page's content begins `header` px before the row.
     }
-    lastLine = t.line;
+    lastLine = t.kind === "row" ? t.line - t.header : t.line;
   });
   const key = floats.map((f) => `${f.spacer.toFixed(2)}/${f.breaker.toFixed(2)}`).join(",");
   if (floats.length > 0) {
@@ -254,7 +275,7 @@ function decorate(state: EditorState, box: PageBox, l: Layout): DecorationSet {
       ),
     );
   }
-  return DecorationSet.create(state.doc, decos);
+  return { set: DecorationSet.create(state.doc, decos), repeats };
 }
 
 // The page boxes behind the text, the sheet's height and data-page-count on the mount root.
@@ -292,7 +313,7 @@ export const Pagination = Extension.create({
       new Plugin<PagingState>({
         key: paginationKey,
         state: {
-          init: () => ({ breaks: [], count: 1, decorations: DecorationSet.empty }),
+          init: () => ({ breaks: [], count: 1, decorations: DecorationSet.empty, notesTop: 0 }),
           apply(tr, value) {
             const next = tr.getMeta(paginationKey) as PagingState | undefined;
             if (next !== undefined) return next;
@@ -301,7 +322,12 @@ export const Pagination = Extension.create({
           },
         },
         props: {
-          decorations: (state) => paginationKey.getState(state)?.decorations ?? DecorationSet.empty,
+          decorations: (state) => {
+            const st = paginationKey.getState(state);
+            const base = st?.decorations ?? DecorationSet.empty;
+            const notes = footnotesDecoration(state, st?.notesTop ?? 0);
+            return notes === null ? base : base.add(state.doc, [notes]);
+          },
         },
         view: (view) => {
           let timer: ReturnType<typeof setTimeout> | null = null;
@@ -312,10 +338,19 @@ export const Pagination = Extension.create({
             const box = boxOf(view);
             const l = layout(view, box);
             const count = l.breaks.length + 1;
-            drawPages(view, box, count);
-            const tr = view.state.tr.setMeta(paginationKey, { breaks: l.breaks, count, decorations: decorate(view.state, box, l) });
+            const pitch = box.heightPx + config.page.gapPx;
+            const notesTop = count * pitch - box.top;
+            const drawn = decorate(view.state, box, l);
+            const tr = view.state.tr.setMeta(paginationKey, { breaks: l.breaks, count, decorations: drawn.set, notesTop });
             tr.setMeta("addToHistory", false);
             view.dispatch(tr);
+            drawPages(view, box, count);
+            const sheet = sheetOf(view);
+            if (sheet !== null) {
+              const overlay = overlayOf(sheet);
+              drawTableHeaders(view, overlay, box, pitch, drawn.repeats);
+              drawFootnotes(view, overlay, box, pitch, count, l.rule);
+            }
           };
           const schedule = () => {
             if (timer !== null) clearTimeout(timer);

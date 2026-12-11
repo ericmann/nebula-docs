@@ -65,3 +65,100 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* The footnotes container is out of the paged flow: placed below the last page and shown, labeled "Footnotes",
+   only while a note is being edited. Its notes are drawn at the foot of their pages in the overlay below. */
+.nebula-sheet .nebula-editor ol.footnotes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nebula-notes-top, 100%);
+  margin: 0;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-hidden {
+  visibility: hidden;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-editing {
+  visibility: visible;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1;
+}
+.nebula-sheet .nebula-editor ol.footnotes.nebula-notes-editing::before {
+  content: "Footnotes";
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-family: "Geist";
+  font-size: 11px;
+  line-height: 16px;
+  color: #5f646d;
+}
+
+/* The overlay above the text: drawn footnotes and repeated table headers. Not part of the document. */
+.nebula-page-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.nebula-page-notes {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.nebula-page-notes-block {
+  position: relative;
+  pointer-events: auto;
+  cursor: pointer;
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: calc(var(--nebula-doc-size, 11pt) * 0.85);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+}
+.nebula-page-notes-block::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 160px;
+  border-top: 1px solid #c9cdd3;
+}
+.nebula-page-notes-list {
+  margin: 0;
+}
+.nebula-page-notes-list p {
+  margin: 0 0 0.5em;
+}
+.nebula-repeat-header {
+  position: absolute;
+  margin: 0;
+  border-collapse: collapse;
+  pointer-events: none;
+  user-select: none;
+  background: #ffffff;
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: var(--nebula-doc-size, 11pt);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+}
+.nebula-repeat-header th,
+.nebula-repeat-header td {
+  border: 1px solid #c9cdd3;
+  padding: 5px 8px;
+  vertical-align: top;
+}
+.nebula-repeat-header th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+.nebula-repeat-header p {
+  margin: 0 0 0.5em;
+}
+.nebula-row-mask {
+  position: absolute;
+  background: #ffffff;
+}
+.nebula-row-mask-gap {
+  background: #eef0f2;
+}
