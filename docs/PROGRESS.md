@@ -174,7 +174,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-16 Tune limits.commentMax and limits.quoteMax
 - [x] P8-17 Repository README
 - [x] P8-18 Phase 8 walk
-- [ ] P8-19 Phase 8 publish and live walk
+- [x] P8-19 Phase 8 publish and live walk
 - [ ] P8-20 Phase 8 end: push and manual check
 - [ ] P9-01 Seed tool
 - [ ] P9-02 Smoke check tool
@@ -1358,3 +1358,10 @@ README.md: what it is / is not (SPEC 2 goals and non-goals as two paragraphs, fi
 ### P8-18 — 2083359
 
 tools/walks/phase8.mjs: 8 steps (sandbox doc; axe on 7 id-less routes; axe on /d/<id>/, setup, share, history; keyboard-only: skip link first, Tab to rail "Flight sandbox", Tab to folder's own New document (href /d/new/<folder>/ - not the rail's, to stay in the sandbox), type, Ctrl+/ dialog, Ctrl+S; 390 px: Menu on /home/, reading line, no toolbar, read-only, same page box size; 404 for unknown path and /d/987654321/ with one h1; empty states /starred/ (if empty) and a fresh subfolder; tidy). stopOnFailure=false. Uses @axe-core/playwright (dev dependency). node --check OK; live in P8-19.
+
+### P8-19 — da76e39
+
+Publishes v23, v24 (2 of 3). Bundle 607,666 B raw / 195,360 gzip; compiler-mem 263 MB.
+v23 phase8 axe: label-content-name-mismatch on /trash/ "Delete forever" summary; preview textbox unnamed + desk label without role -> fixed (sp/components/listView.tsx aria-label "Delete forever: <title>"; client/ui/preview.ts named read-only textbox + desk role region).
+v24 walks: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14 (after walk fix: Priya may also see the demo plan, since phase1's Load demo data now creates demo documents), phase7 6, phase8 8. All green.
+Note: the live Space now holds the demo documents (phase1 presses Load demo data).
