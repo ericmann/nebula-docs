@@ -16,3 +16,108 @@
   padding-top: 6px;
   font-size: 0.85em;
 }
+
+/* The frame (docs/mock/Editor.dc.html): toolbar 40 px, outline 200 px beside the desk, status bar 26 px. */
+.nebula-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #ffffff;
+  color: #16181d;
+  font-family: "Geist", sans-serif;
+  font-size: 13px;
+}
+.nebula-toolbar {
+  flex: 0 0 40px;
+  height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e4e6ea;
+}
+.nebula-row {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+.nebula-outline {
+  flex: 0 0 200px;
+  width: 200px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-right: 1px solid #e4e6ea;
+}
+.nebula-desk {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  background: #eef0f2;
+  padding: 24px 0;
+}
+.nebula-desk:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: -2px;
+}
+.nebula-status {
+  flex: 0 0 26px;
+  height: 26px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid #e4e6ea;
+  color: #5f646d;
+  font-size: 12px;
+}
+
+/* The continuous sheet: width and padding are set from pageBox by client/ui/frame.ts, never here. */
+.nebula-sheet {
+  box-sizing: border-box;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d9dce1, 0 6px 20px rgba(22, 24, 29, 0.08);
+  border-radius: 0;
+}
+
+/* Document type: the sheet carries --nebula-doc-font, --nebula-doc-size and --nebula-doc-line. */
+.nebula-sheet .nebula-editor {
+  font-family: var(--nebula-doc-font, "Source Serif 4");
+  font-size: var(--nebula-doc-size, 11pt);
+  line-height: var(--nebula-doc-line, 1.5);
+  color: #16181d;
+  outline: none;
+  min-height: 100%;
+}
+.nebula-sheet .nebula-editor p {
+  margin: 0 0 0.5em;
+}
+.nebula-sheet .nebula-editor .doc-title {
+  font-size: 26pt;
+  line-height: 1.2;
+  font-weight: 600;
+  margin: 0 0 0.4em;
+}
+.nebula-sheet .nebula-editor [data-level] {
+  font-weight: 600;
+  margin: 1em 0 0.4em;
+}
+.nebula-sheet .nebula-editor [data-level="1"] {
+  font-size: 16pt;
+  line-height: 1.3;
+}
+.nebula-sheet .nebula-editor [data-level="2"] {
+  font-size: 13pt;
+  line-height: 1.35;
+}
+.nebula-sheet .nebula-editor [data-level="3"] {
+  font-size: var(--nebula-doc-size, 11pt);
+}
+.nebula-sheet .nebula-editor [data-level="4"] {
+  font-size: var(--nebula-doc-size, 11pt);
+  font-style: italic;
+}
+.nebula-sheet .nebula-editor[contenteditable="false"] {
+  cursor: default;
+}
