@@ -138,7 +138,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-17 Starting a thread {stream: client}
 - [x] P6-18 Comment cards in the margin {stream: client}
 - [x] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
-- [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
+- [x] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
 - [ ] P6-21 Refreshed anchors on save {stream: client}
 - [ ] P6-22 Wire the thread transport into server.ts
 - [ ] P6-23 Phase 6 walk
@@ -1130,3 +1130,11 @@ Known gap: the composer's openThreadsMax warning does not refresh after margin a
 Also changed tests/editor/comment-cards.spec.ts (P6-18) to poll positions (race with late re-placement).
 Inline styles for new controls (comments.css not in Files touched). Reopen is only reachable once P6-20 shows resolved threads with buildCommentCard.
 Tests: tests/editor/comment-actions.spec.ts (7). test:editor 213 green.
+
+### P6-20 — 2f7c374
+
+client/ui/commentsPanel.ts: openCommentsPanel({host, label, entries: PanelEntry{thread,state}[], empty, card, extra?, returnFocus, onClose}) -> {element, update, close}; section region (aria-label = label: "Detached comments" / "Resolved comments" / "Comments"), h2, Close, items in ascending thread id with quote p.nebula-comments-panel-quote ("..."), then the full card. Escape/Close remove it and return focus.
+commentsMargin.ts: "N detached"/"N resolved" open panels; narrow layout via ResizeObserver on the desk (NARROW_DESK_PX = 1180 constant, desk.clientWidth): count line + cards hidden, button.nebula-comments-count "N comments" (open threads incl. detached) in the desk's row (class nebula-comments-host, position relative) opens the "Comments" panel, which has its own "N resolved" switch. Margin element itself stays (composer card lives there). Returns countButton too.
+Panels update on every thread change; panel cards use the margin's actions (Reopen with canResolve).
+Note: default Playwright viewport 1280 gives a 1080 px desk = narrow layout; card specs use 1600 px.
+Tests: tests/editor/comment-lists.spec.ts (5). test:editor 218 green.
