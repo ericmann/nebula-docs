@@ -205,7 +205,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-18 Chapter 8: who runs it
 - [x] P10-19 Chapter 9: how it is built
 - [x] P10-20 Chapter 10: close
-- [ ] P10-21 Sound and the mix
+- [x] P10-21 Sound and the mix
 - [ ] P10-22 Captions
 - [x] P10-23 Film README
 - [ ] P10-24 Review before render
@@ -1784,3 +1784,11 @@ Three scenes in video/compositions/ch10/:
 The last frame shows "Nebula Docs" and no address (snapshot 417.5 s). All 53 scenes are now mounted: video:check reports 0 errors and 0 warnings, and hyperframes check is ok.
 Interpretation: the 2.5 s final hold beats landing every closing word on its spoken word, because scene length is fixed by build.mjs (voice plus 1 s air). In ch09, the dimmed diagram in c9-built and c9-facts is data-layout-ignore (it is decoration behind the counts).
 Chapter seams: 1-2 slide on, 2-3 turn, 3-4 sheet slides on, 4-5 slide off, 5-6 turn, 6-7 sheet slides on, 7-8 turn, 8-9 ink sheet up, 9-10 ink lifts. Within ch10, the frame slides off onto the sheet.
+
+### P10-21 — 7de95eb
+
+No bed: `node video/tools/hf.mjs auth status` reports not signed in, which sound.json records (bed.present false).
+Interface sounds come from media-use's bundled set: click-soft on pointer presses and key-press under typing, three rotated takes each. That is 75 events, declared in video/sound.json as {scene, sound, at:[cue|null, offset] | run:{from, until, count, pick?}}. mix.mjs resolves them from timeline.json the way the scenes do and writes <audio id="sfx-NNN"> clips between <!-- sound:start/end --> in index.html, each on the lowest free lane from track 3.
+video/tools/mix.mjs renders video/out/nebula-docs-walkthrough.mix.wav (narration plus sfx, master gain, limiter), solves the master gain (+5.4 dB) and writes masterGainDb and measured into sound.json. `mix.mjs --measure` reports -16.1 LUFS and -2.3 dBTP, exit 0. Sound files go in the ignored video/assets/sound/ (video/.gitignore line added).
+For P10-25: render.mjs should run video:build, then mix.mjs (the mix must follow the final timeline), and mux the mix wav as the audio track. Rerun mix.mjs whenever the timeline changes, for example after re-narrating c9-facts.
+lint.mjs check 7 (sound.json and <audio> ids) has self-tests.
