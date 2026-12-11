@@ -4,6 +4,7 @@ import { mount } from "../../client/main";
 import { setConverterBase } from "../../client/convert/converter";
 import { exportDocx } from "../../client/convert/exportDocx";
 import { exportHtml } from "../../client/convert/exportHtml";
+import { importDocx, type ImportResult } from "../../client/convert/importDocx";
 import { getServer, setServer } from "../../client/platform/server";
 import type { DocSetup } from "../../sp/lib/types";
 import a4 from "../../docs/fixtures/fidelity/a4-750.json";
@@ -40,6 +41,7 @@ declare global {
       seedThreads: MemoryServer["seedThreads"];
       exportHtml: () => ReturnType<typeof exportHtml>;
       exportDocx: (setup: DocSetup, title: string) => Promise<void>;
+      importDocx: (bytes: number[], name: string, folderId: number | null) => Promise<{ result: ImportResult; messages: string[]; went: string[] }>;
     };
   }
 }
@@ -95,6 +97,17 @@ window.nebulaHarness = {
     const editor = window.nebulaHarness?.editor;
     if (!editor) return Promise.reject(new Error("the editor is not mounted"));
     return exportDocx(editor, setup, title);
+  },
+  // The Word import, with its messages and navigation recorded instead of shown (tests/editor/import-docx.spec.ts).
+  importDocx: async (bytes, name, folderId) => {
+    const messages: string[] = [];
+    const went: string[] = [];
+    const file = new File([new Uint8Array(bytes)], name, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+    const result = await importDocx(file, folderId, {
+      message: (text, link) => messages.push(link === null ? text : `${text} ${link.href}`),
+      go: (href) => went.push(href),
+    });
+    return { result, messages, went };
   },
 };
 
