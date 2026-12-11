@@ -125,49 +125,49 @@ versions:
     author: maya
     daysAgo: 10
     time: "08:47"
-    blocks: 14
+    blocks: 33
   - rev: 18
     kind: named
     label: "First full draft"
     author: maya
     daysAgo: 9
     time: "17:10"
-    blocks: 20
+    blocks: 45
   - rev: 22
     kind: auto
     label: ""
     author: maya
     daysAgo: 8
     time: "15:28"
-    blocks: 24
+    blocks: 51
   - rev: 31
     kind: named
     label: "Sent to leadership"
     author: maya
     daysAgo: 7
     time: "09:15"
-    blocks: 29
+    blocks: 57
   - rev: 35
     kind: pre_restore
     label: "Before restore"
     author: maya
     daysAgo: 5
     time: "10:03"
-    blocks: 32
+    blocks: 61
   - rev: 38
     kind: auto
     label: ""
     author: ines
     daysAgo: 1
     time: "16:40"
-    blocks: 34
+    blocks: 63
   - rev: 41
     kind: auto
     label: ""
     author: maya
     daysAgo: 0
     time: "13:52"
-    blocks: 36
+    blocks: 65
   - rev: 42
     kind: current
     label: ""
