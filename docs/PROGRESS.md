@@ -115,7 +115,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-03 Data: name, restore, copy to new
 - [x] P5-04 History actions and endpoint
 - [x] P5-05 Client: read-only preview mount
-- [ ] P5-06 Pages: version list and preview
+- [x] P5-06 Pages: version list and preview
 - [ ] P5-07 Phase 5 walk
 - [ ] P5-08 Phase 5 publish and live walk
 - [ ] P5-09 Phase 5 end: push and manual check
@@ -963,3 +963,10 @@ For P5-06: forms must use exactly these field names; copy result {id} to link "/
 client/ui/preview.ts: mountPreview(root) for data-nebula-mount="preview" (data-doc-id, data-rev): .nebula-preview > p.nebula-preview-line "Read-only preview" (role status) + .nebula-desk.nebula-preview-desk > .nebula-sheet (+ .nebula-pages); createEditor(editable false); readSnapshot -> loadBody, doc type vars, sizeSheet(pageBox), setDocSetup; root data-nebula-loaded "1"/"error" after fonts. main.ts dispatches kind "preview".
 Tests: preview.spec.ts (4). test:editor 182 green.
 For P5-06: the /d/[id]/history/[rev]/ page renders <div data-nebula-mount="preview" data-doc-id data-rev> and loads the bundle + nonce form (readSnapshot uses the abilities query with X-WP-Nonce from form[data-nebula-nonce]).
+
+### P5-06 — 36c4fa1
+
+sp/components/versionList.tsx (not sp/ui: F1003): HistoryPage({docId, title, versions, selected, nowMs, canRestore, lockedBy, message, error, copyHref}), versionLabel, kindLabel, whenLabel, retentionSentence. Own topbar (Back to document + title text) so the only h1 is "Version history". Rows: a.version-row[data-rev][aria-current="page"]; forms copyVersion/restoreVersion/nameVersion (fields documentId, rev, label); preview mount div[data-nebula-mount=preview][data-doc-id][data-rev] + hidden nonce form.
+Pages: sp/app/d/[id]/history/page.tsx (selected = current), sp/app/d/[id]/history/[rev]/page.tsx (selected by rev across list pages; 404 if unknown). 404 unless meta.caps.history. Lock held -> restore hidden with sentence.
+app.css: .history, .version-list, .version-row, .history-* styles.
+Codebase note: sf check rejects namespace-qualified types (documents.DocMeta) in pages too; import the type by name.
