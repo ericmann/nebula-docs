@@ -150,7 +150,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-04 Reference document and Word export
 - [x] P7-05 Data and endpoint: import a body
 - [x] P7-06 Word import
-- [ ] P7-07 Import and export controls
+- [x] P7-07 Import and export controls
 - [ ] P7-08 Round-trip fixtures
 - [ ] P7-09 Round-trip test
 - [ ] P7-10 Phase 7 walk
@@ -1216,3 +1216,12 @@ client/editor/parseHtml.ts: parseHtml(html) -> {doc, imageSources}; documentSche
 Footgun: in the editor schema, Superscript's plain "sup" parse rule beats sup[data-type=footnote-ref] (mark rules precede node rules at equal priority); parseHtml uses its own parser with the ref rule first. Pasting a footnote ref in the editor may have the same problem.
 harness.ts: nebulaHarness.importDocx(bytes[], name, folderId) -> {result, messages, went}.
 Tests: import-docx.spec.ts (8). test:editor 248 green.
+
+### P7-07 — eaeb25c
+
+Server: home/page.tsx and folder/[id]/page.tsx compute canImport = can(actor, "doc.create", orgSubject()); sp/components/homeView.tsx ImportButton({folderId}) -> button#import-docx[data-import-docx][data-folder-id] (disabled until the bundle enables it), rendered only with canImport; folderView adds it after "New document" (component edits outside Files touched).
+client/ui/importControl.ts mountImportControl(scope, run) -> hidden input[type=file accept=.docx]; client/ui/setupPanel.ts options exportWord?(setup), pageCount?; returns exportBox, setPageCount(n); exportSentence(n) exported. Word button only when exportWord given (caps.exportDoc).
+client/main.ts wires importDocx/exportDocx/converter progress/page-count observer.
+outline.spec.ts focus check now polled (tiptap focus lands on next frame; raced in full runs).
+harness: nebulaHarness.mount.
+Tests: import-export-controls.spec.ts (5). test:editor 253 green.
