@@ -15,8 +15,8 @@ export const config = {
     retryMs: [2000, 5000, 15000],
   },
   lock: {
-    heartbeatMs: 30000, // ⚠️ ASSUMPTION
-    ttlMs: 120000, // ⚠️ ASSUMPTION
+    heartbeatMs: 30000, // tuned P8-14: kept (docs/tuning.md)
+    ttlMs: 120000, // tuned P8-14: kept (docs/tuning.md)
   },
   snapshot: {
     minIntervalMs: 600000, // ⚠️ ASSUMPTION
