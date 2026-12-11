@@ -56,7 +56,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-14 Phase 2 end: push and manual check
 - [x] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
 - [x] P3-02 Core: page setup
-- [ ] P3-03 Shared types for the editor
+- [x] P3-03 Shared types for the editor
 - [ ] P3-04 Server seam: client/platform/server.ts and the in-memory server
 - [ ] P3-05 Document schema: text blocks and marks
 - [ ] P3-06 Document schema: lists and tables
@@ -532,3 +532,7 @@ vitest.config.ts added: excludes tests/editor/** (Playwright specs).
 ### P3-02 — 721fcf0
 
 sp/lib/pagesetup.ts (imports nothing): types PageSetup, PageBox; pageBox(setup, dpi) (Letter 8500x11000, A4 8268x11693 mil; landscape swaps; Math.round(mil*dpi/1000); text = page - margins in px); validatePageSetup(setup, marginMinMil, textMinMil) codes margin_too_small, text_too_narrow, text_too_short. 8 tests.
+
+### P3-03 — f98a629
+
+sp/lib/types.ts adds FooterKind, DocSetup {page: PageSetup, headerText, footerKind, firstPageDifferent}, LockState, LockView {state, holderName}, Anchor, AnchorUpdate {threadId, start, end}, CommentView, ThreadView, Head {body, rev, title, caps, setup, lock, threads}, StaleDetail, VersionRow. Imports type PageSetup from ./pagesetup.
