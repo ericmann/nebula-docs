@@ -117,7 +117,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-05 Client: read-only preview mount
 - [x] P5-06 Pages: version list and preview
 - [x] P5-07 Phase 5 walk
-- [ ] P5-08 Phase 5 publish and live walk
+- [x] P5-08 Phase 5 publish and live walk
 - [ ] P5-09 Phase 5 end: push and manual check
 - [ ] P6-01 Phase 6 wiring: the thread seam
 - [ ] P6-02 Core: notifications {stream: server}
@@ -975,3 +975,7 @@ Codebase note: sf check rejects namespace-qualified types (documents.DocMeta) in
 
 tools/walks/phase5.mjs: 8 steps: doc with text A; restore current -> "Before restore" (beforeRev); text B; name beforeRev "Walk checkpoint" via form.history-name + preview holds A, not editable; Make a copy -> "<title> (copy)" on /home/; restore checkpoint -> new "Before restore" above "Walk checkpoint", editor holds A at higher version; View as Dev Okafor -> /d/<id>/history/ 404; trash doc + copy, return to self.
 Not yet run live (P5-08).
+
+### P5-08 — 3f2297e
+
+Publish v20 activated (1 of 3). Bundle 541,792 B raw / 172,103 gzip; compiler-mem 37 MB. Walks on v20: phase1 7/7, phase2 10/10, phase3 8/8, phase4 7/7, phase5 8/8.
