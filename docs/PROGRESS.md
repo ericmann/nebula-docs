@@ -26,7 +26,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-02 Policy: effective role and helpers
 - [x] P1-03 Policy: can and capsFor, the whole truth table
 - [x] P1-04 Validation
-- [ ] P1-05 Data: audit and org
+- [x] P1-05 Data: audit and org
 - [ ] P1-06 Data: accounts and members
 - [ ] P1-07 Data: admin people functions and acting-as
 - [ ] P1-08 The identity door: actor.ts
@@ -362,3 +362,10 @@ sp/lib/validate.ts: validateBody (too_large, not_ascii, bad_envelope), validateT
 COMPILER LESSONS (sf check): string.charCodeAt is refused (F4001) -> compare charAt(i) > "~"; avoid RegExp in sp/lib (used char-set walk); object literals passed to typed params need explicit type annotations (`as const` ignored: literal fields widen to string).
 Probed by compiling validate+policy from a temporary page (removed): ok, 8 MB.
 Tests: 37.
+
+### P1-05 — 0b9d3ba
+
+sp/data/audit.ts: record(actorId, action, targetKind, targetId, detail, nowMs) -> id; listRecent(actor, page) (org.manage, createdAt desc, id desc, pageSize); countSince(actor, action, sinceSec). Import as `import * as audit from "./audit"` (namespace import compiles).
+sp/data/org.ts: find() (no actor), setup(userId, orgName, displayName, joinCode, nowMs) -> {orgId, memberId} (Conflict already_set_up; Invalid codes prefixed org_/name_/code_), adminSetJoinCode, adminSetDefaultAccess (each audit.record).
+COMPILER LESSON: values read from config (e.g. config.orgDefaults.generalAccess) are typed `string` by the server compiler even with annotations; writing them to a select column needs a typed lookup (asAccess loop over a typed array).
+db.system.<t>.list orderBy with two keys works; count({}) works.
