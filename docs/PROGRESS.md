@@ -106,7 +106,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-17 Fidelity fixtures
 - [x] P4-18 Page-fidelity test
 - [x] P4-19 Thumbnails on home
-- [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
+- [x] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [x] P4-21 Phase 4 walk
 - [x] P4-22 Phase 4 publish, live walk and repagination measurement
 - [x] P4-23 Phase 4 end: push and manual check
@@ -1554,3 +1554,11 @@ Exclusion rule (both sides): words in .nebula-page-overlay (header, footer, numb
 Comparison: pageReport's eight words less excluded ones vs PDF filtered words at the same positions; only pages that start or end on a table's own header row compare fewer than eight.
 Fixes from 4493aae kept (pageReport midpoint, harness loadFixture/?fixture=, lib/pdfText.ts with pdfjs-dist 6.5.438).
 Codebase note: textContent of the overlay concatenates pieces without spaces; walk text nodes.
+
+### P4-20 — 3e7c727
+
+tests/editor/paging-budget.spec.ts: "median repagination on plain-50 is within the paging budget" (50 keystrokes mid-document, keydown to data-page-count write; prints median/p95).
+Measurement on the harness, three runs: median 93/91/94 ms, p95 105/105/107 ms, max 111 ms (60 ms of it is paging.debounceMs).
+paging.budgetMs 150 -> 150; paging.debounceMs 60 -> 60 (no code or value change; p95 ~45 ms under budget).
+docs/tuning.md: two P4-20 rows appended (the P4-22 live rows kept).
+sp/lib/config.ts untouched.
