@@ -20,6 +20,8 @@ const THIRD = `Closing line ${stamp}.`;
 const COMMENT = `Walk comment ${stamp}`;
 const REPLY = `Walk reply ${stamp}`;
 const state = { sandbox: 0, doc: 0, shared: false };
+// The one demo document shared with Priya Raman by name (docs/fixtures/demo-org.json).
+const DEMO_SHARED_WITH_PRIYA = "Q1 2027 operating plan";
 
 const ROOT = "#nebula-root";
 const SHEET = "#nebula-root .ProseMirror";
@@ -364,8 +366,12 @@ export const steps = [
       let ids = [];
       try {
         await get(page, "/shared/");
-        ids = await page.locator("tr[data-doc-id]").evaluateAll((rows) => rows.map((r) => Number(r.getAttribute("data-doc-id"))));
-        if (ids.length !== 1 || ids[0] !== state.doc) throw new Error(`/shared/ lists ${JSON.stringify(ids)}`);
+        const rows = await page.locator("tr[data-doc-id]").evaluateAll((trs) => trs.map((r) => ({ id: Number(r.getAttribute("data-doc-id")), title: r.getAttribute("data-title") ?? "" })));
+        ids = rows.map((r) => r.id);
+        // Besides this document she may see only what the demo data shares with her by name (the operating plan),
+        // once Load demo data has run (phase1 runs it).
+        const others = rows.filter((r) => r.id !== state.doc && r.title !== DEMO_SHARED_WITH_PRIYA);
+        if (!ids.includes(state.doc) || others.length > 0) throw new Error(`/shared/ lists ${JSON.stringify(rows)}`);
         await openDoc(page, false);
       } finally {
         await returnToSelf(page);

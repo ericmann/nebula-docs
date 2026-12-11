@@ -60,7 +60,7 @@ export function TrashView(props: { rail: RailProps; rows: TrashItem[]; error: st
                         </button>
                       </form>
                       <details className="row-more inline">
-                        <summary className="button danger" aria-label={"Delete " + r.title + " forever"}>
+                        <summary className="button danger" aria-label={"Delete forever: " + r.title}>
                           Delete forever
                         </summary>
                         <form action={deleteDocumentForever} className="stack more-panel">

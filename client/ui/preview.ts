@@ -38,6 +38,7 @@ export function mountPreview(root: HTMLElement): Preview | null {
   line.textContent = "Read-only preview";
   const desk = document.createElement("div");
   desk.className = "nebula-desk nebula-preview-desk";
+  desk.setAttribute("role", "region");
   desk.setAttribute("aria-label", "Version pages");
   const sheet = document.createElement("div");
   sheet.className = "nebula-sheet nebula-fonts-pending";
@@ -51,6 +52,10 @@ export function mountPreview(root: HTMLElement): Preview | null {
   root.appendChild(wrap);
 
   const editor = createEditor(sheet, { editable: false });
+  // The read-only text is a named textbox, like the editor's (docs/SPEC.md 6.6).
+  const props = editor.options.editorProps;
+  const attrs = typeof props.attributes === "object" && props.attributes !== null ? props.attributes : {};
+  editor.setOptions({ editorProps: { ...props, attributes: { ...attrs, role: "textbox", "aria-multiline": "true", "aria-readonly": "true", "aria-label": "Version text" } } });
   const fonts = fontsReady().then(() => sheet.classList.remove("nebula-fonts-pending"));
   void getServer()
     .readSnapshot(docId, rev)
