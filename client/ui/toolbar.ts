@@ -25,6 +25,9 @@ export type Toolbar = {
   sizeSelect: HTMLSelectElement;
   setVisible: (visible: boolean) => void;
   refresh: () => void;
+  // "Comment on selection" (client/ui/commentComposer.ts): hidden until a composer sets its action, and enabled
+  // only while the composer says the selection can be commented on.
+  comment: { element: HTMLButtonElement; setEnabled: (on: boolean) => void; setAction: (fn: () => void) => void };
 };
 
 const UNDO = ["M6 3.5 2.5 7 6 10.5", "M3 7h6.5a3.5 3.5 0 0 1 0 7H8"];
@@ -32,6 +35,7 @@ const REDO = ["M10 3.5 13.5 7 10 10.5", "M13 7H6.5a3.5 3.5 0 0 0 0 7H8"];
 const LINK = ["M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8", "M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8"];
 const BULLETS = ["M6 4h7.5M6 8h7.5M6 12h7.5M3 4h.01M3 8h.01M3 12h.01"];
 const NUMBERS = ["M6.5 4h7M6.5 8h7M6.5 12h7M2.6 3v2.5M2.2 10.5h1.4l-1.4 2h1.6"];
+const COMMENT = ["M2.5 3.5h11V11H7l-3 2.5V11H2.5z"];
 const CHECKS = ["M4.5 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M5.5 8.2l1.8 1.8 3.4-3.8"];
 
 export const ALIGNMENTS = [
@@ -252,6 +256,12 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   element.appendChild(more.root);
   element.appendChild(separator());
   element.appendChild(link);
+  // Comment on selection (docs/mock/Editor.dc.html: after Link).
+  let commentAction: (() => void) | null = null;
+  const comment = button({ label: "Comment on selection", icon: COMMENT, onPress: () => commentAction?.() });
+  comment.hidden = true;
+  setDisabled(comment, true);
+  element.appendChild(comment);
   element.appendChild(separator());
   element.appendChild(align.root);
   for (const l of lists) element.appendChild(l.el);
@@ -292,6 +302,7 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     ...marks.map((m) => m.el),
     more.trigger,
     link,
+    comment,
     align.trigger,
     ...lists.map((l) => l.el),
     insert.trigger,
@@ -338,5 +349,14 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
       element.hidden = !visible;
     },
     refresh,
+    comment: {
+      element: comment,
+      setEnabled: (on: boolean) => setDisabled(comment, !on),
+      setAction: (fn: () => void) => {
+        commentAction = fn;
+        comment.hidden = false;
+        settle();
+      },
+    },
   };
 }

@@ -12,6 +12,7 @@ import { fromAsciiJson } from "./lib/ascii";
 import { clearDraft, getDraft } from "./platform/draftBuffer";
 import { fontsReady } from "./platform/fonts";
 import { getServer, type ServerError } from "./platform/server";
+import { buildCommentComposer } from "./ui/commentComposer";
 import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
@@ -217,6 +218,16 @@ function mountEditor(root: HTMLElement): Editor {
       // The page setup panel applies the head's setup (pages and furniture) and opens on data-open-panel="setup".
       const panel = buildSetupPanel({ frame, docId, setup: head.setup, canEdit: caps.edit === true });
       if (root.dataset.openPanel === "setup") panel.open();
+      // Comments: the head's threads are drawn at once; with caps.comment a selection can start a thread, also in
+      // a read-only editor.
+      buildCommentComposer({
+        editor,
+        sheet: frame.sheet,
+        docId,
+        canCommentCap: caps.comment === true,
+        threads: head.threads,
+        toolbarButton: toolbar.comment,
+      });
       const status = bindSaveStatus(frame.status);
       status("saved", head.rev);
       if (caps.edit !== true) {
