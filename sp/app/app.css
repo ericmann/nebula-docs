@@ -391,3 +391,21 @@ form.stack {
 label.inline {
   display: inline-flex;
 }
+
+.demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.demo-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 520px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--desk);
+}
