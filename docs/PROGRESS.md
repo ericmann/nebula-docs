@@ -90,7 +90,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-01 Phase 4 wiring: dependencies and the setup seam
 - [x] P4-02 Paging: types, hard breaks, whole blocks, pageOf
 - [x] P4-03 Paging: splitting text with widow and orphan control
-- [ ] P4-04 Paging: tables, images and oversized blocks
+- [x] P4-04 Paging: tables, images and oversized blocks
 - [ ] P4-05 Paging: footnotes
 - [ ] P4-06 Document fonts
 - [ ] P4-07 Measuring blocks
@@ -790,3 +790,9 @@ Tests: tests/client/paging.test.ts 10 cases (P4-03..05 extend the case table).
 paging.ts: MIN_LINES = 2 constant; paginate is now an index loop with startedHere (Map block index -> used before it, cleared per page) and a keepWithNext run look-back (keepRunStart). Text: fits -> place; else onThisPage = min(fit, n-2) >= 2 -> split (placeSplitting, may split repeatedly; later splits keep 2/2 when possible else page height); used==0 -> forced split at page height; else move whole (with the keepWithNext run if the run does not start the page). Non-text blocks: move whole, or overflow on an empty page (P4-04 adds tables/images).
 Tests: +9 cases in "paginate splits text" (19 total in the file).
 Interpretation: forced page-height split for a block on an empty page that cannot satisfy 2/2.
+
+### P4-04 — d1de00c
+
+paging.ts: tableCanStart(block, room, emptyPage) (header rows + first body row must fit, or empty page) and placeTable(block, room): splits between body rows, beforeRow = first body row on the new page, used starts at the header height after each break; oversized row placed alone (count 1). Images/unsplittables: move whole, or on an empty page take it (used > page height, so the next block moves).
+Tests: +7 cases (26 in file).
+Interpretation: headerRows >= rows.length -> treated as 0 header rows.
