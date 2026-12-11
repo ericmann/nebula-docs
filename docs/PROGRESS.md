@@ -78,7 +78,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-22 Font and size controls {stream: client}
 - [x] P3-23 Save state machine and the title bar {stream: client}
 - [x] P3-24 Draft buffer {stream: client}
-- [ ] P3-25 Editing lock in the client {stream: client}
+- [x] P3-25 Editing lock in the client {stream: client}
 - [ ] P3-26 Conflict and failure flows {stream: client}
 - [ ] P3-27 Outline rail and status bar {stream: client}
 - [ ] P3-28 Find and replace {stream: client}
@@ -698,3 +698,12 @@ main.ts: offerBufferedDraft after load (caps.edit only): equal-to-head drafts ar
 Interpretation: notice styled inline (editor.css not in files); Escape on the prompt leaves draft and head untouched.
 HARNESS: to put a library mount in the harness, append a [data-nebula-mount=library] element in the init setter; main's DOMContentLoaded mountAll picks it up. Saves without the lock fail no_lock, which keeps drafts in the buffer.
 Tests: tests/editor/draft.spec.ts (6).
+
+### P3-25 — 96079b9
+
+client/editor/lock.ts: createLock(docId, {onMine, onHeld(name)}) -> {start, reacquire, takeOver, release, mine, dispose}; heartbeat (mine) or re-acquire (held) every config.lock.heartbeatMs after the last answer; pagehide -> releaseLock when mine.
+client/ui/lockLine.ts: createLockLine(desk, sheet, onTakeOver) -> {show(name, canTakeOver), hide}; "<name> is editing. You can read and comment." + "Take over" (caps.breakLock only).
+client/editor/saver.ts: options.reacquire; no_lock -> reacquire once + immediate retry; then onNoLock.
+main.ts: startEditing(): lock first (editable + toolbar only while mine), saver, Mod+S, draft offer; data-nebula-loaded after the first lock answer.
+HARNESS: page.clock.install() before goto works with the harness; page.clock.runFor(config.lock.heartbeatMs) drives heartbeats. Memory server's acquireLock grabs a free lock, so specs that never set a holder now save successfully.
+Tests: tests/editor/lock.spec.ts (7).
