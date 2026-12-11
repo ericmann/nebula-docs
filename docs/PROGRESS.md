@@ -23,7 +23,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
 - [x] P0-17 Phase 0 end: push and manual check
 - [x] P1-01 Schema: every table, deny-all
-- [ ] P1-02 Policy: effective role and helpers
+- [x] P1-02 Policy: effective role and helpers
 - [ ] P1-03 Policy: can and capsFor, the whole truth table
 - [ ] P1-04 Validation
 - [ ] P1-05 Data: audit and org
@@ -344,3 +344,8 @@ All tables in sp/schema.ts, deny-all: org, accounts (userId unique), members, fo
 IMPORTANT: comments column is `removedAt` (not deletedAt): platform reserves deletedAt/deletedBy/deletedGroup/_live for softDelete (F3001).
 Schema imports ./lib/config for defaults (docDefaults, orgDefaults.generalAccess, body.schemaVersion, image.maxBytes). New docs default rev 1, bodyKey "".
 Optional columns read back as T|null. compiler-mem 8 MB.
+
+### P1-02 — 125b540
+
+sp/lib/policy.ts: roleRank(DocRole|Access) none0<viewer1<commenter2<editor3<owner4; isActive, isAdmin (orgRole only), isGuest (orgRole only), isPendingStatus, isDeactivatedStatus, isActiveAdmin(orgRole,status), grantsAccess, effectiveRole, roleLabel ("Owner","Can edit","Can comment","Can view"), accessLabel ("No access",...), orgRoleLabel, statusLabel.
+Tests: tests/lib/policy.test.ts (18). compiler-mem 8 MB.
