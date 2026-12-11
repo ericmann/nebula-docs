@@ -128,7 +128,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [x] P6-08 Maintenance tick and the cron route {stream: server}
 - [x] P6-09 Data: admin counts and document lists {stream: server}
-- [~] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
+- [x] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [ ] P6-11 Pages: share, and folder sharing {stream: server}
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
@@ -136,7 +136,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-15 Client core: card layout {stream: client}
 - [x] P6-16 Comment highlights {stream: client}
 - [x] P6-17 Starting a thread {stream: client}
-- [ ] P6-18 Comment cards in the margin {stream: client}
+- [~] P6-18 Comment cards in the margin {stream: client}
 - [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
 - [ ] P6-21 Refreshed anchors on save {stream: client}
@@ -1085,3 +1085,11 @@ UI: float button .nebula-comment-float "Comment" in the sheet; form aria-label "
 Interpretation: refusals "Write a comment before sending it." / "A comment can be at most N characters."; server message shown otherwise. No static nebula-print-hide (print.ts owns that class; print.spec counts it) - margin is clipped by print overflow, float hidden on beforeprint.
 P6-18 note: the composer is a card in the margin positioned at the anchor top; cards should avoid it or include it in stackCards. A stale Reload in main.ts does not refresh threads.
 Tests: tests/editor/comment-create.spec.ts (7). test:editor 200 green.
+
+### P6-10 — bc6f402
+
+sp/actions/grants.ts: shareSetGrant {documentId, memberId, role}, shareRemoveGrant {documentId, memberId}, shareSetGeneralAccess {documentId, access}, transferDocument {documentId, memberId}, shareFolderSet {folderId, memberId, role}, shareFolderRemove {folderId, memberId} - all string form fields, return { ok }.
+sp/actions/documents.ts: adminRestoreDocument {documentId}, adminTransferDocument {documentId, memberId}.
+sp/actions/threads.ts (abilities transport, for P6-22 client/platform/server.ts): query threadList {documentId}; mutations threadCreate {documentId, blockId, start, end, quote, body}, threadReply {documentId, threadId, body}, commentEdit {documentId, commentId, body}, commentDelete {documentId, commentId}, threadResolve / threadReopen {documentId, threadId}; each returns ThreadView[]. Kebab names: thread-list, thread-create, thread-reply, comment-edit, comment-delete, thread-resolve, thread-reopen.
+Interpretation: no sp/app/api/doc/ (digest transport is abilities); thread mutations do op + threads.list (two data calls) to return fresh threads; local grantRoleFrom (guard.ts not in files); no sp/actions/notifications.ts (no page needs one).
+compiler-mem peak rose to 226 MB (was 41) with these actions; still far under 3300.
