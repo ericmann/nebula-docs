@@ -4,8 +4,8 @@ import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Forbidden, Invalid, NotFound } from "../lib/errors";
 import { ancestors } from "../lib/folders";
-import { authoredSubject, can, docSubject, roleRank } from "../lib/policy";
-import type { Actor, Anchor, AnchorUpdate, CommentView, DocFacts, GrantRole, ThreadView } from "../lib/types";
+import { authoredSubject, can, docSubject, grantCanEdit } from "../lib/policy";
+import type { Actor, Anchor, AnchorUpdate, CommentView, DocFacts, ThreadView } from "../lib/types";
 import { validateAnchor, validateComment } from "../lib/validate";
 import { loadFor, type DocRow, type Loaded } from "./documents";
 import { allFolders, nodesOf } from "./folders";
@@ -53,11 +53,9 @@ function checkComment(body: string): string {
 // the owner (docs/SPEC.md 6.6). Ascending order and the actor's exclusion are the core's (recipients()).
 async function namedEditors(row: DocRow): Promise<number[]> {
   const ids: number[] = [];
-  const editor: GrantRole = "editor";
-  const rank = roleRank(editor);
   const docGrants = await db.system.grants.list({ where: { targetKind: "doc", targetId: row.id } });
   for (const g of docGrants) {
-    if (roleRank(g.role) >= rank) ids.push(g.memberId);
+    if (grantCanEdit(g.role)) ids.push(g.memberId);
   }
   const folderId = row.folderId;
   if (folderId !== null) {
@@ -65,7 +63,7 @@ async function namedEditors(row: DocRow): Promise<number[]> {
     for (const a of ancestors(nodesOf(await allFolders()), folderId)) chain.push(a);
     const folderGrants = await db.system.grants.list({ where: { targetKind: "folder", targetId: { in: chain } } });
     for (const g of folderGrants) {
-      if (roleRank(g.role) >= rank) ids.push(g.memberId);
+      if (grantCanEdit(g.role)) ids.push(g.memberId);
     }
   }
   return ids;

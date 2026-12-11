@@ -245,8 +245,9 @@
         "sp/_generated/",
         "sp/dist/"
       ],
-      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:[=!]==?\\s*[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']|[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']\\s*[=!]==?|\\bcase\\s+[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"'])",
+      "pattern": "^(?!\\s*(?:\\/\\/|\\/?\\*)).*(?:[=!]==?\\s*[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']|[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']\\s*[=!]==?|\\bcase\\s+[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"']|\\bconst\\s+\\w+\\s*:\\s*(?:GrantRole|Access|OrgRole|MemberStatus|DocRole)\\s*=\\s*[\"'](?:admin|member|guest|pending|active|deactivated|owner|editor|commenter|viewer|none)[\"'])",
       "shouldMatch": [
+        "  const editor: GrantRole = \"editor\";",
         "if (actor.orgRole === \"admin\") {",
         "if (\"guest\" !== m.orgRole) return;",
         "case \"pending\":",
@@ -255,6 +256,8 @@
       ],
       "shouldNotMatch": [
         "if (can(actor, \"doc.read\", subject)) {",
+        "let access: Access = \"none\";",
+        "const GRANT_ROLES: GrantRole[] = [\"viewer\", \"commenter\", \"editor\"];",
         "orgRole: \"member\",",
         "f.select([\"admin\", \"member\", \"guest\"]),",
         "if (isAdmin(actor)) {",

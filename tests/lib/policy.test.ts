@@ -12,6 +12,7 @@ import {
   type Subject,
   wouldLeaveNoAdmin,
   effectiveRole,
+  grantCanEdit,
   grantsAccess,
   isActive,
   isActiveAdmin,
@@ -129,6 +130,12 @@ describe("labels and helpers", () => {
     expect(isDeactivatedStatus("deactivated")).toBe(true);
     expect(isDeactivatedStatus("active")).toBe(false);
     expect(isDeactivatedStatus("pending")).toBe(false);
+  });
+
+  it("grantCanEdit is true only for an editor grant", () => {
+    expect(grantCanEdit("editor")).toBe(true);
+    expect(grantCanEdit("commenter")).toBe(false);
+    expect(grantCanEdit("viewer")).toBe(false);
   });
 
   it("roleRank", () => {

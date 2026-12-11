@@ -11,6 +11,12 @@ export function roleRank(role: DocRole | Access): number {
   return 0;
 }
 
+// True only for an editor grant: who counts as a named editor (the `comment` recipients of docs/SPEC.md 6.6).
+export function grantCanEdit(role: GrantRole): boolean {
+  if (role === "editor") return true;
+  return false;
+}
+
 function roleOfRank(rank: number): DocRole | null {
   if (rank === 4) return "owner";
   if (rank === 3) return "editor";
