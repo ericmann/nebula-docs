@@ -29,7 +29,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-05 Data: audit and org
 - [x] P1-06 Data: accounts and members
 - [x] P1-07 Data: admin people functions and acting-as
-- [ ] P1-08 The identity door: actor.ts
+- [x] P1-08 The identity door: actor.ts
 - [ ] P1-09 Actions: guard, org, members
 - [ ] P1-10 Layout, tokens and shared UI fragments
 - [ ] P1-11 Pages: landing, setup, join, waiting, empty home
@@ -380,3 +380,8 @@ compiler-mem 9 MB.
 
 policy.ts: wouldLeaveNoAdmin(people, changedId, nextRole, nextStatus), type PersonState. 4 tests.
 members.ts: adminApprove(actor, memberId, orgRole member|guest, nowMs) (pending only), adminSetRole, adminDeactivate, adminReactivate — each org.manage + audit.record; Invalid last_admin / not_pending / bad_role / already_deactivated / not_deactivated. startActingAs(home, targetMemberId, nowMs) (can demo.act_as demoSubject(target.isDemo); sets accounts.actingAsMemberId; audit member.act_as), stopActingAs(home, nowMs) (clears; audit member.act_as_stop; no-op if not acting). accounts.memberId never written.
+
+### P1-08 — 504149c
+
+sp/platform/actor.ts (all async): homeActor(ctx), optionalActor(ctx), requireActor(ctx) (Forbidden sign_in/inactive), visitor(ctx) -> {kind: anonymous|unjoined|waiting|off|ok, userId, name, actor, actingName}. Types HasUser {user:{id,name}|null}, Visitor, VisitorKind. Pass whole page props / ctx.
+View as applies only if acting.isDemo and can(home, demo.act_as, demoSubject(true)). waiting/off return home actor.
