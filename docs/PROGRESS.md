@@ -50,7 +50,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-08 Pages: home with the document table
 - [x] P2-09 Pages: folder, new document, document placeholder
 - [x] P2-10 Pages: shared, starred, trash; rail folders and counts
-- [ ] P2-11 Client: title filter
+- [x] P2-11 Client: title filter
 - [ ] P2-12 Phase 2 walk
 - [ ] P2-13 Phase 2 publish and live walk
 - [ ] P2-14 Phase 2 end: push and manual check
@@ -501,3 +501,7 @@ COMPILER: a JSX prop named `children` must be JSX-typed.
 
 /shared/ (h1 "Shared with me"), /starred/ ("Starred"), /trash/ ("Trash") via sp/app/shared/load.ts (sharedData, starredData, trashData) and sp/components/listView.tsx (ListView, TrashView: rows tr[data-doc-id], "N days left", Restore button aria "Restore <title>", details summary "Delete forever" -> form "Yes, delete forever"). Empty states: "Nothing has been shared with you yet.", "Star a document to keep it here.", "The trash is empty."
 railData now: folders from listOwned (depth), sharedCount/trashCount from documents.railCounts. unreadCount still 0 (P6-12). compiler-mem 25 MB.
+
+### P2-11 — 244900d
+
+client/lib/titleFilter.ts matchesTitle(title, needle) (4 tests). client/ui/libraryFilter.ts mountLibraryFilter(root): finds input[aria-label="Filter by title"] in document, hides [data-title] rows in root, #filter-status role=status "N of M shown". client/main.ts mount(root) dispatches on data-nebula-mount ("library" -> filter), idempotent via data-nebula-ready.
