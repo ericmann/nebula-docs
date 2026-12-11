@@ -80,7 +80,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-24 Draft buffer {stream: client}
 - [x] P3-25 Editing lock in the client {stream: client}
 - [x] P3-26 Conflict and failure flows {stream: client}
-- [ ] P3-27 Outline rail and status bar {stream: client}
+- [x] P3-27 Outline rail and status bar {stream: client}
 - [ ] P3-28 Find and replace {stream: client}
 - [ ] P3-29 Images in the editor {stream: client}
 - [ ] P3-30 Wire the real transport into server.ts
@@ -715,3 +715,11 @@ client/editor/saver.ts: Saver.reset(rev); saveAsCopy(editor, title) -> Promise<n
 Interpretation: main.ts (outside Files touched) wires onStale/onGiveUp: client/editor cannot import client/ui and main is the composition point. Stale -> read-only + alert; Reload -> readHead, loadBody, saver.reset, editable iff lock mine; draft buffer untouched. Failure notice persists until a later save succeeds.
 HARNESS: page.exposeFunction is a clean way to observe server calls across a navigation (Save as a copy goes to /d/2/; the test fulfils that route).
 Tests: tests/editor/conflict.spec.ts (7).
+
+### P3-27 — 127471e
+
+client/ui/outlineRail.ts: buildOutlineRail(nav, editor) -> {refresh, setPages(pageOf)}; rows are buttons .nebula-outline-row (aria-label "<text>, page <n>", aria-current="location" when chosen), indent 8 + 12*indent px inline.
+client/ui/statusBar.ts: buildStatusBar(bar, editor) -> {page, words, paper, zoomSlot} slots (data-slot; empty ones hidden); wordLabel(n) ("2,418 words"); count rAF-coalesced.
+main.ts: both built right after the toolbar.
+Interpretation: title = level-1 outline entry; empty headings get no row; pages are 1 until P4-16 calls setPages. Key `zoom:` is refused by zoom-is-a-transform, hence zoomSlot.
+Tests: tests/editor/outline.spec.ts (5).
