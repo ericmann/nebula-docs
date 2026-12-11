@@ -5,12 +5,14 @@ import "./pages.css";
 import { config } from "../../sp/lib/config";
 import { pageBox, type PageSetup } from "../../sp/lib/pagesetup";
 import { PAGE_SETUP_EVENT } from "../editor/pagination";
+import { buildRuler, drawRuler } from "./ruler";
 
 export type Frame = {
   frame: HTMLElement;
   toolbar: HTMLElement;
   outline: HTMLElement;
   desk: HTMLElement;
+  ruler: HTMLElement;
   sheet: HTMLElement;
   status: HTMLElement;
 };
@@ -46,6 +48,8 @@ export function buildFrame(root: HTMLElement): Frame {
   const desk = el("div", "nebula-desk");
   desk.tabIndex = 0;
   desk.setAttribute("aria-label", "Document pages");
+  const ruler = buildRuler();
+  desk.appendChild(ruler);
   const sheet = el("div", "nebula-sheet");
   // The white page boxes, drawn by the pagination plugin behind the text (client/editor/pagination.ts).
   const pages = el("div", "nebula-pages");
@@ -63,8 +67,8 @@ export function buildFrame(root: HTMLElement): Frame {
   frame.appendChild(row);
   frame.appendChild(status);
   root.appendChild(frame);
-  applyPageSetup({ frame, toolbar, outline, desk, sheet, status }, defaultPageSetup());
-  return { frame, toolbar, outline, desk, sheet, status };
+  applyPageSetup({ frame, toolbar, outline, desk, ruler, sheet, status }, defaultPageSetup());
+  return { frame, toolbar, outline, desk, ruler, sheet, status };
 }
 
 // Sizes the sheet from the page setup: width, side margins, and the top and bottom margins of the page. The
@@ -78,6 +82,7 @@ export function applyPageSetup(f: Frame, setup: PageSetup): void {
   s.paddingRight = box.right + "px";
   s.paddingTop = box.top + "px";
   s.paddingBottom = box.bottom + "px";
+  drawRuler(f.ruler, setup);
   f.sheet.dataset.pageSetup = JSON.stringify(setup);
   f.sheet.dispatchEvent(new CustomEvent(PAGE_SETUP_EVENT));
 }
