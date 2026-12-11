@@ -170,7 +170,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-12 Demo loader: threads, versions, stars and notifications
 - [x] P8-13 Demo plan page-count test
 - [x] P8-14 Tune lock.heartbeatMs and lock.ttlMs
-- [ ] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
+- [x] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
 - [ ] P8-16 Tune limits.commentMax and limits.quoteMax
 - [ ] P8-17 Repository README
 - [ ] P8-18 Phase 8 walk
@@ -1340,3 +1340,8 @@ Plan was 8 pages; added appendix "### Measurements to keep" (3 paras + table) ->
 Measurement: lock.heartbeatMs before 30000 -> measured idle 2 write calls/min vs rate.write 30/min; worst-case typing (bursts with idleMs quiet) 10 saves/min vs rate.save 30/min + 2 writes/min; reader editable within 30 s after a normal leave -> after 30000 (kept). lock.ttlMs before 120000 -> measured 3 missed heartbeats tolerated; killed tab holds <=120 s, reader gets it <=150 s -> after 120000 (kept). Recorded in docs/tuning.md; config comments "tuned P8-14: kept".
 Note: continuous typing never saves (saver waits idleMs of quiet); worst case is bursts.
 Tests: tests/editor/lock-budget.spec.ts (3). test:editor 323 green.
+
+### P8-15 — 256b830
+
+Measurement: snapshot.minIntervalMs before 600000 -> 48 autos per 8h day (one author, saves every save.minIntervalMs), 49 with two authors swapping hourly (8 author_change, each restarting the interval) -> after 600000 (kept). snapshot.keepAuto before 200 -> 4.2 working days of flat-out single-author history; pruneAuto after a simulated month leaves exactly 200 autos, named kept; storage at cap 10/100/400 MB for 50 KB/500 KB/2 MB bodies -> after 200 (kept; platform storage quota undocumented, flagged for human).
+docs/tuning.md rows; config comments "tuned P8-15: kept". Tests: versions.test.ts +3 (11).
