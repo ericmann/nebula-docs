@@ -120,3 +120,45 @@ Each phase has its list in `docs/manual-checks.md` (`## Phase 0` to `## Phase 10
 - Move and scale durations use `NDPaper.dur()`, which floors them at 0.3 s. Eases must be named strings, and back, elastic and bounce are refused.
 - An import-like string literal under `video/` trips the `video-imports-only-config` constraint. Build such strings by joining.
 - `npm run video:build` runs the editor suite through `facts.mjs` (about 4.5 minutes). Use `node video/tools/facts.mjs --no-tests` to reuse the last counts.
+
+## Round 1
+
+Review-fix round 1 (`docs/REVIEW.md`): eight open tasks, the six R1 fixes plus P4-18 and P4-20, which the review reopened. All eight are done; nothing is blocked or skipped in this round.
+
+- **Branch:** `build/2026-12-10`, against `main` (merge base `ac65c03`).
+- **Tasks now:** 213 in all: 196 done, 2 blocked (P10-06, P10-08, unchanged), 15 skipped behind them.
+- **Verify:** green. Constraints all pass; vitest has 621 tests; `npm run test:editor` has 339 tests (+13: fidelity 10, print 2, paging budget 1); `sf check` passes; compiler-mem is 271 MB.
+- **Live Space:** v28 (R1-06; one publish of three allowed). `npm run space:smoke` gives 15/15. The walks on v28 all pass: phase1 7, phase2 10, phase4 7 (the live PDF page count equals the editor's), phase5 8, phase6 14, and personas 7 with no contradiction. There was no re-seed and no schema change.
+
+### What changed
+
+- **R1-05 / P4-18: print and the fidelity test.** `client/platform/print.ts` no longer takes the gaps out of one flow and lets Chromium cut pages. In the print layout, each computed page is now its own block: exactly the paper size from `pageBox`, `box-sizing: border-box`, `overflow: hidden`, `break-after: page` (the last one `auto`). Each block holds a deep clone of the one-column laid-out sheet, shifted up by `k * (page height + gap)`, so the page prints exactly as drawn. The live sheet is hidden on paper. Each clone drops the blocks that start below its window, its ids and `contenteditable`. All five fidelity fixtures, tables included, now print page for page, with the same first and last eight words per page and the same results at zoom 50 and 200 (`tests/editor/fidelity.spec.ts`). The known long-table print defect from Phase 4 is fixed.
+  - R1-05's code was committed first, in `20303f0`, during P4-18, because P4-18's unblock reason required it. `7b502af` is an empty commit that records R1-05 against its own id.
+- **P4-20: paging budget.** On the harness, plain-50 over 50 keystrokes gave a median of 91 to 94 ms and a 95th percentile of 105 to 107 ms against `paging.budgetMs` 150. `paging.debounceMs` 60 is part of that time. Neither value changed. `tests/editor/paging-budget.spec.ts` guards the median.
+- **R1-01: rule 7.** `grantCanEdit(role)` in `sp/lib/policy.ts` replaces the typed `"editor"` constant in `sp/data/threads.ts`. `policy-literals-in-policy` now also catches `const x: GrantRole|Access|OrgRole|MemberStatus|DocRole = "<literal>"`.
+- **R1-02: layering.** `sp/components/` now imports `sp/lib/` only. Every bound form moved unchanged into the new file `sp/app/forms.tsx`. `ui-imports-core-only` now scans `sp/components/`, and `data-layer-imports` and `actions-never-import-app` forbid `components/`.
+- **R1-03, R1-04: tests.** These add the paging cases and the `safeHref` control-character case that kill the reviewer's surviving mutants. Each mutant was checked by hand. No production code changed.
+
+### Interpretations (round 1)
+
+- **P4-18: exclusions.** On both sides of the comparison, the test drops the words drawn in `.nebula-page-overlay` (header, footer, page numbers, drawn notes, repeated table header rows), in `ol.footnotes` and in table `th`, plus bare numbers. Footnote markers are CSS counters. pageReport gives exactly eight words, so the test compares the editor's eight, less any excluded ones, with the PDF's filtered words in the same positions. Only a page that starts or ends on a table's own header row compares fewer than eight.
+- **R1-02: elements, not render functions.** `sf check` refuses a function passed as a prop (F4001: "holds functions, so it exists only while the config is built and can't be used as a value in PHP"). So pages call builders in `sp/app/forms.tsx` and pass the elements down: one element per form, or one per row in row order, which the fragment indexes with `map((r, i))`. Putting the builders in one shared file means the per-row forms are written once rather than once per page. `sp/components/adminPage.tsx`, which is not on the task's list, passes the people and settings forms through.
+- **R1-05: clone, not clip.** The spec offered a clone or a clipped, translated view. Each page block holds a clone and relies on `overflow: hidden` clipping. pdfjs reads no text from outside a block, and the fidelity test would catch it if it did.
+- **P4-20: measurement point.** It is measured on the harness, as the task says, from keydown to the `data-page-count` write, the same point P4-22 measured live.
+
+### For the reviewer
+
+- During printing, `document.querySelectorAll(".nebula-sheet")` finds the clones too. Code that needs the live sheet must take the first match. `printDocument` already does, and one test was changed to `.first()`.
+- `client/ui/pages.css` still reads `--nebula-print-gap`, with a default of 0. Nothing sets it any more. It was left alone because it is outside R1-05's files.
+- R1-02 changes server markup only by moving it. On v28, the phase1, phase2, phase5 and phase6 walks used the moved forms on the library, folder, trash, admin, share and history pages, and every form posted.
+
+### Manual checks (round 1)
+
+- Print a document with a long table from Chrome and compare it with the editor by eye: `NOT VERIFIED (human)`.
+- Click through the library, folder, trash, admin, share and history forms on the live Space: `NOT VERIFIED (human)`.
+
+### Codebase notes (round 1)
+
+- SpacePress compiles server JSX to PHP. A value that holds functions can be called but not passed as a prop or stored (F4001). To hand a fragment a bound form, pass an element.
+- The overlay's `textContent` runs separate pieces together (a note's last word plus the next note's number). Walk its text nodes when you collect words.
+- Playwright `page.pdf()` prints whatever is laid out for print media. Clones inside `overflow: hidden` blocks contribute no off-window text to pdfjs's text content.
