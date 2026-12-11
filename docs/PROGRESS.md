@@ -217,7 +217,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
 - [x] R1-04 Links test: control characters are refused
 - [x] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
-- [ ] R1-06 Republish and smoke-check after the round-1 fixes
+- [x] R1-06 Republish and smoke-check after the round-1 fixes
 
 ## Log
 
@@ -1596,3 +1596,13 @@ client/platform/print.ts enterPrintLayout: one div.nebula-print-page per compute
 client/ui/print.css: .nebula-print-pages hidden on screen, shown in print.
 tests/editor/print.spec.ts: the two named tests (both fail on the old layout, checked); zoom test uses .nebula-sheet .first() (clones are sheets too during print).
 Fidelity on all five fixtures passes on this layout (P4-18).
+
+### R1-06 — ac580d4
+
+Publish: v28 activated (1 of 3), message R1-06; build:client ok, sf check ok.
+Smoke on v28: 15/15 ok (/d/45/ 9 pages).
+Walks on v28: phase1 7 passed; phase2 10 passed (R1-02 library forms post: rename, star, move, trash/restore); phase4 7 passed (live PDF page count equals the editor's on the R1-05 print layout); phase5 8 passed (history forms); phase6 14 passed (share forms, admin recovery list); personas 7 passed, no contradiction.
+No re-seed, no schema change, session returned to the home account.
+docs/publish-log.md: one line.
+Push: done by kukulu_run_finish at the end of the round.
+Manual check: NOT VERIFIED (human)
