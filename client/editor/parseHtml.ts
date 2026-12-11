@@ -108,6 +108,14 @@ function rewriteLinks(page: Document): void {
 }
 
 function rewriteImages(page: Document): string[] {
+  // An image is a block in the schema: a paragraph holding only images (pandoc writes <p><img></p>) gives way to
+  // them, or the parser would leave an empty paragraph on each side.
+  for (const p of Array.from(page.querySelectorAll("p"))) {
+    if (p.querySelector("img") === null) continue;
+    if ((p.textContent ?? "").trim() !== "") continue;
+    for (const img of Array.from(p.querySelectorAll("img"))) p.before(img);
+    p.remove();
+  }
   const sources: string[] = [];
   for (const img of Array.from(page.querySelectorAll("img"))) {
     const src = img.getAttribute("src") ?? "";
