@@ -17,7 +17,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-10 Spike S4: the converter
 - [x] P0-11 Spike S5: print
 - [x] P0-12 Spike S6: compiler memory
-- [ ] P0-13 Spike S8: paged editing
+- [x] P0-13 Spike S8: paged editing
 - [ ] P0-14 Spike digest
 - [ ] P0-15 Gate
 - [ ] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
@@ -310,3 +310,11 @@ compiler-mem (CLI 0.15.1): can + factsFor + 14 stub modules (42 can call sites) 
 Policy shape: verbatim can/effectiveRole/rank/roleOfRank/isAdmin/docSubject/capsFor skeleton in docs/spikes/6-compiler-memory.md (plain ifs, no &&/||/?: on return lines). Subject = PLAN flat record. factsFor in sp/data/documents.ts.
 Large literals: affordable; demoContent.ts may hold bodies as plain string literals.
 Note: tool verified to measure the one TypedPress wasm instance.
+
+### P0-13 — 6e45eec
+
+Pagination engine: own-line. Gap inside a paragraph: one Decoration.widget(0, side -1) holding per break a zero-width float spacer (float left, clear both, width 0, margin-top = used_k) then a full-width float breaker (clear both, height = textH - used_k + bottom margin + gap + top margin; holds footer, gap, next header). Lines overlapping the breaker are pushed below by the browser. A full-width float with margin-top pushes ALL text (margin box excludes lines) -> offset must be on the zero-width float.
+Measure in raw layout: hide the widget with a class, Range.getClientRects per text node, merge per line.
+Print: hide gaps so each page = paper height; @page margin 0; `* { orphans: 1; widows: 1 }` (Chromium print defaults 2 moved lone lines and broke fidelity).
+Results: own-line 63/63 pages match PDF first/last 8 words; repaginate 6.2 ms median. pagination-plus 3.1.0 (MIT) fails fidelity, uses innerHTML, takes no external breaks. community-pages needs React: not tried.
+Tiptap 3.35.2 MIT. package.json/lockfile unchanged.
