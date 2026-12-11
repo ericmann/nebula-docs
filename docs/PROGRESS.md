@@ -216,7 +216,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
 - [x] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
 - [x] R1-04 Links test: control characters are refused
-- [ ] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
+- [x] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
 - [ ] R1-06 Republish and smoke-check after the round-1 fixes
 
 ## Log
@@ -1588,3 +1588,11 @@ Mutation check by hand on client/lib/paging.ts (restored each time): used = 0 (:
 
 tests/client/links.test.ts: "a href with a control character is dropped" (https with \n, https with \u0000, mailto with \t -> null).
 Mutation check by hand: deleting the < 0x20 guard in client/lib/links.ts fails the new case; file restored, unchanged.
+
+### R1-05 — 7b502af
+
+Code in 20303f0 (done ahead, during P4-18, whose unblock reason required R1-05 first); 7b502af is an empty record commit.
+client/platform/print.ts enterPrintLayout: one div.nebula-print-page per computed page (pageBox size, border-box, overflow hidden, break-after page, last auto) in div.nebula-print-pages after the sheet; each holds a deep clone of the one-column sheet at top -k*(H+gap), minus top-level blocks starting below the window and overlay pieces of other pages; ids and contenteditable stripped; two-page pieces back at data-one-top/left. Live sheet gets nebula-print-hide. printDocument awaits decode() of the clones' images. Gap removal and --nebula-print-gap no longer used (pages.css still reads the var with 0 default; harmless, outside files).
+client/ui/print.css: .nebula-print-pages hidden on screen, shown in print.
+tests/editor/print.spec.ts: the two named tests (both fail on the old layout, checked); zoom test uses .nebula-sheet .first() (clones are sheets too during print).
+Fidelity on all five fixtures passes on this layout (P4-18).
