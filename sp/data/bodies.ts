@@ -8,11 +8,12 @@ import { joinBody, splitBody, type Chunk } from "../lib/chunks";
 import { bodyKeyFor } from "../lib/library";
 import { lockState } from "../lib/locks";
 import { can, capsFor, docSubject } from "../lib/policy";
-import type { Actor, AnchorUpdate, DocSetup, Head, LockView, ThreadView } from "../lib/types";
+import type { Actor, AnchorUpdate, DocSetup, Head, LockView } from "../lib/types";
 import { validateBody, validateRev } from "../lib/validate";
 import { pruneAuto, snapshotReason, type SnapRow } from "../lib/versions";
 import * as audit from "./audit";
 import { factsFor, loadFor, memberName, type DocRow } from "./documents";
+import { viewsFor } from "./threads";
 
 // The body stored under bodyKey, joined in seq order. A missing seq throws Invalid (chunk_gap).
 export async function readChunks(bodyKey: string): Promise<string> {
@@ -201,7 +202,7 @@ export async function readHead(actor: Actor, id: number, nowMs: number): Promise
   if (!can(actor, "doc.read", docSubject(loaded.facts))) throw new NotFound("document");
   const row = loaded.row;
   const body = await readChunks(row.bodyKey);
-  const threads: ThreadView[] = [];
+  const threads = await viewsFor(actor, loaded.facts, row.id);
   return {
     body: body,
     rev: row.rev,
