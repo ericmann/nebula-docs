@@ -3,13 +3,13 @@
 // are exported for the rest of sp/data/ only; nothing outside sp/data/ may import this file's helpers.
 import { db } from "spacepress/server";
 import { config } from "../lib/config";
-import { Conflict, Invalid, NotFound } from "../lib/errors";
+import { Conflict, Forbidden, Invalid, NotFound } from "../lib/errors";
 import { joinBody, splitBody, type Chunk } from "../lib/chunks";
 import { bodyKeyFor } from "../lib/library";
 import { lockState } from "../lib/locks";
 import { can, capsFor, docSubject } from "../lib/policy";
 import type { Actor, AnchorUpdate, DocSetup, Head, LockView } from "../lib/types";
-import { validateBody, validateRev } from "../lib/validate";
+import { validateBody, validateRev, validateTitle } from "../lib/validate";
 import { pruneAuto, snapshotReason, type SnapRow } from "../lib/versions";
 import * as audit from "./audit";
 import { factsFor, loadFor, memberName, type DocRow } from "./documents";
@@ -194,6 +194,65 @@ export async function save(
   await audit.record(actor.memberId, "doc.save", "doc", row.id, "rev " + String(newRev), nowMs);
   // (9) refreshed anchors, for this document's open threads only.
   await applyAnchors(row.id, anchors);
+  return { rev: newRev };
+}
+
+// The version label of an import (docs/SPEC.md 6.6 "Import"), within the label column's length.
+function importLabel(fileName: string): string {
+  const label = "Imported from " + fileName.trim();
+  if (label.length > config.limits.titleMax) return label.slice(0, config.limits.titleMax);
+  return label;
+}
+
+// Fills a freshly created document with an imported body (docs/SPEC.md 6.6 "Import"): doc.edit, the owner only, and
+// only while the document is still at rev 1 (Conflict not_new otherwise). The body goes under the rev 2 key; a second
+// copy under that key plus "i" backs the import snapshot, so a later save that drops the head's chunks cannot take the
+// import version with it. The empty first body goes, the documents row flips last, and one audit row is written.
+export async function importBody(
+  actor: Actor,
+  id: number,
+  body: string,
+  wordCount: number,
+  fileName: string,
+  nowMs: number,
+): Promise<{ rev: number }> {
+  const loaded = await loadFor(actor, id, "doc.edit", nowMs);
+  const row = loaded.row;
+  if (row.ownerId !== actor.memberId) throw new Forbidden("doc.import");
+  const codes: string[] = [];
+  for (const c of validateBody(body, config.body.maxBytes, config.body.schemaVersion)) codes.push(c);
+  for (const c of wordCountCodes(wordCount)) codes.push(c);
+  for (const c of validateTitle(fileName, config.limits.titleMax)) codes.push(c);
+  if (codes.length > 0) throw new Invalid(codes);
+  if (row.rev !== 1) throw new Conflict("not_new", null);
+  const nowSec = Math.floor(nowMs / 1000);
+  const newRev = row.rev + 1;
+  const newKey = bodyKeyFor(row.id, newRev);
+  const importKey = newKey + "i";
+  await writeChunks(newKey, body);
+  await writeChunks(importKey, body);
+  await db.system.snapshots.create({
+    documentId: row.id,
+    rev: newRev,
+    bodyKey: importKey,
+    kind: "import",
+    label: importLabel(fileName),
+    authorId: actor.memberId,
+    sizeBytes: body.length,
+    wordCount: wordCount,
+    createdAt: nowSec,
+  });
+  if (row.bodyKey !== newKey) await deleteChunks(row.bodyKey);
+  await db.system.documents.update(row.id, {
+    bodyKey: newKey,
+    rev: newRev,
+    sizeBytes: body.length,
+    wordCount: wordCount,
+    lastEditedBy: actor.memberId,
+    updatedAt: nowSec,
+    lastSnapshotAt: nowSec,
+  });
+  await audit.record(actor.memberId, "doc.import", "doc", row.id, "rev " + String(newRev), nowMs);
   return { rev: newRev };
 }
 

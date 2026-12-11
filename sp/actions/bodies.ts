@@ -52,6 +52,16 @@ export const docSave = mutation({ access: "authenticated", rateLimit: config.rat
   }
 });
 
+// doc.importBody (save protocol "single": the whole body in one call, so no doc.appendPart)
+export const docImportBody = mutation({ access: "authenticated", rateLimit: config.rate.save }, async (ctx, input: { id: number; body: string; wordCount: number; fileName: string }) => {
+  try {
+    const actor = await requireActor(ctx);
+    return await bodies.importBody(actor, idFrom(input.id), String(input.body), Number(input.wordCount), String(input.fileName), nowMs());
+  } catch (e) {
+    return toHttpError(e);
+  }
+});
+
 // doc.lockAcquire
 export const docLockAcquire = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { id: number }) => {
   try {
