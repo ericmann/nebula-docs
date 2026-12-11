@@ -111,7 +111,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-22 Phase 4 publish, live walk and repagination measurement
 - [x] P4-23 Phase 4 end: push and manual check
 - [x] P5-01 Phase 5 wiring: the snapshot seam
-- [ ] P5-02 Data: snapshot list, read and pruning on save
+- [x] P5-02 Data: snapshot list, read and pruning on save
 - [ ] P5-03 Data: name, restore, copy to new
 - [ ] P5-04 History actions and endpoint
 - [ ] P5-05 Client: read-only preview mount
@@ -941,3 +941,9 @@ Manual check: NOT VERIFIED (human)
 Server.readSnapshot(docId, rev): Promise<{body, rev, title, setup}>; real impl = query docSnapshot {id, rev} (P5-04 must export `docSnapshot` query with input {id: string, rev: string}-style query params, since queries send input[k]=String(v)).
 memoryServer: Doc.versions Map<rev, {body, rev, title, setup}> filled at creation, setHead and each save; readSnapshot -> 404 not_found for unknown rev.
 Tests: server.spec.ts +2 (8 in file). test:editor 178 green.
+
+### P5-02 — d9c4fe8
+
+sp/data/snapshots.ts: list(actor, id, page, nowMs): VersionRow[] (doc.history via loadFor; head first kind "current" current:true, then snapshots createdAt desc/rev desc/id desc; page 1-based, config.limits.pageSize); read(actor, id, rev, nowMs): {body, rev, title, setup} (head or snapshot by (documentId, rev); NotFound otherwise).
+sp/data/bodies.ts: pruneAutoSnapshots(documentId, headKey) (exported) called right after an auto snapshot insert in save; keeps config.snapshot.keepAuto autos; deletes rows + chunks unless shared with head or a surviving snapshot.
+Interpretation: nowMs added as last param to list/read.
