@@ -100,7 +100,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-11 Ruler
 - [x] P4-12 Zoom
 - [x] P4-13 Data, endpoint and route for page setup
-- [ ] P4-14 Page setup panel
+- [x] P4-14 Page setup panel
 - [ ] P4-15 Print
 - [ ] P4-16 Page numbers in the outline and status bar
 - [ ] P4-17 Fidelity fixtures
@@ -870,3 +870,11 @@ sp/data/documents.ts: saveSetup(actor, id, setup: DocSetup, nowMs) -> {ok}: doc.
 sp/actions/bodies.ts: docSaveSetup mutation (rate.write) input {id, setup: {page{paper, orientation, margin*Mil}, headerText, footerKind, firstPageDifferent}} (matches client realServer.saveSetup -> doc-save-setup).
 sp/app/d/[id]/setup/page.tsx: same shell/mount as /d/[id]/ plus data-open-panel="setup" (P4-14 reads it).
 Tests: validate.test.ts +2.
+
+### P4-14 — 03c3a7f
+
+client/ui/setupPanel.ts: OPEN_PANEL_EVENT "nebula-open-panel" (bubbling, detail "setup"), formatMil, parseMil, paperLine(setup), buildSetupPanel({frame, docId, setup, canEdit}) -> {element, open, close, isOpen}: aside[aria-label="Page setup"] appended to the frame row after the desk; fields Paper (select letter/a4), Orientation (Portrait/Landscape aria-pressed), Top/Bottom/Left/Right, Header, Footer (select), checkbox "No header on the first page"; Export buttons data-export="print"|"docx" (disabled; P4-15/P7-07 enable+wire). change -> validate -> applyPageSetup + setDocSetup -> save via getServer().saveSetup after config.save.idleMs. Guides: sheet.nebula-guides + --nebula-guide-* vars.
+main.ts: builds the panel on head load (applies head.setup incl. furniture); data-open-panel="setup" opens it.
+toolbar.ts: "Page setup" button last in rove. statusBar.ts: .nebula-paper-line button (text from sheet data-page-setup, updates on PAGE_SETUP_EVENT) opens the panel.
+Changed tests/editor/toolbar-marks.spec.ts (End -> Page setup). P4-15 adding Print to the toolbar will move End again.
+Tests: setup-panel.spec.ts (8). test:editor 165 green.
