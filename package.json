@@ -19,7 +19,8 @@
     "test:editor": "node tools/test-editor.mjs",
     "video:check": "node video/tools/lint.mjs && node video/tools/hf.mjs lint video",
     "video:render": "node video/tools/render.mjs",
-    "video:verify": "node video/tools/verify.mjs"
+    "video:verify": "node video/tools/verify.mjs",
+    "video:build": "node video/tools/facts.mjs && node video/tools/build.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
