@@ -218,6 +218,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] R1-04 Links test: control characters are refused
 - [x] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
 - [x] R1-06 Republish and smoke-check after the round-1 fixes
+- [ ] R2-01 Delivery: record the rendered film, upload it privately, and correct the Phase 10 manual checks
 
 ## Log
 
