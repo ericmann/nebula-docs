@@ -21,7 +21,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P0-14 Spike digest
 - [x] P0-15 Gate
 - [x] P0-16 Tune body.maxBytes and image.maxBytes from S2 and S3
-- [ ] P0-17 Phase 0 end: push and manual check
+- [x] P0-17 Phase 0 end: push and manual check
 - [ ] P1-01 Schema: every table, deny-all
 - [ ] P1-02 Policy: effective role and helpers
 - [ ] P1-03 Policy: can and capsFor, the whole truth table
@@ -332,3 +332,8 @@ Verdict: GO. Transport (b) static bundle + abilities endpoint with X-WP-Nonce; s
 
 Measurement: body.maxBytes before 2000000 / measured >=16 MB intact (S2 single) / after 2000000. image.maxBytes before 5000000 / measured recipe storage (S3) / after 5000000.
 Values unchanged; config.ts comments note the tuning; docs/tuning.md created (table key, before, measured, after, why).
+
+### P0-17 — 53d3438
+
+docs/manual-checks.md created with section "Phase 0" (read digest + gate; confirm spike tables incl. bucket spike3Images). Push: origin build/2026-12-10 at 53d3438.
+Manual check: NOT VERIFIED (human)
