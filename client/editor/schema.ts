@@ -9,6 +9,8 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { config } from "../../sp/lib/config";
 import { safeHref } from "../lib/links";
+import { getServer } from "../platform/server";
+import { Footnote, FootnoteRef, Footnotes, FootnoteSync, Image } from "./footnotes";
 
 // Block types that carry an id (P3-18 fills it), and the text blocks that carry align.
 export const BLOCK_TYPES: string[] = [
@@ -28,6 +30,9 @@ export const BLOCK_TYPES: string[] = [
   "tableRow",
   "tableHeader",
   "tableCell",
+  "image",
+  "footnotes",
+  "footnote",
 ];
 export const TEXT_BLOCK_TYPES: string[] = ["title", "heading", "paragraph"];
 const ALIGNS = ["left", "center", "right", "justify"];
@@ -35,7 +40,7 @@ const ALIGNS = ["left", "center", "right", "justify"];
 export const NebulaDocument = Node.create({
   name: "doc",
   topNode: true,
-  content: "title? block+",
+  content: "title? block+ footnotes?",
   addAttributes() {
     return {
       bodyFont: { default: config.docDefaults.bodyFont },
@@ -83,6 +88,17 @@ export const NebulaHeading = Heading.extend({
     return [`h${level + 1}`, mergeAttributes(HTMLAttributes, { "data-level": String(level) }), 0];
   },
 }).configure({ levels: [1, 2, 3, 4] });
+
+// An image stores imageId, alt and widthPx; its src is derived from imageId and never stored.
+export const DocImage = Image.extend({
+  renderHTML({ node, HTMLAttributes }) {
+    const id = node.attrs.imageId;
+    const attrs: Record<string, string> = { "data-image-id": id === null ? "" : String(id), alt: String(node.attrs.alt ?? ""), class: "doc-image" };
+    if (id !== null) attrs.src = getServer().imageUrl(Number(id));
+    if (node.attrs.widthPx) attrs.width = String(node.attrs.widthPx);
+    return ["img", mergeAttributes(HTMLAttributes, attrs)];
+  },
+});
 
 export const BlockAttributes = Extension.create({
   name: "blockAttributes",
@@ -147,6 +163,11 @@ export function documentExtensions(): AnyExtension[] {
     TableRow,
     TableHeader,
     TableCell,
+    DocImage,
+    FootnoteRef,
+    Footnotes,
+    Footnote,
+    FootnoteSync,
     BlockAttributes,
   ];
 }

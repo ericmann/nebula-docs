@@ -2,3 +2,17 @@
 [data-nebula-mount][data-nebula-ready="1"] {
   --nebula-ready: 1;
 }
+
+/* Footnote numbers are derived from order, never stored (docs/SPEC.md 6.4). */
+.nebula-editor {
+  counter-reset: footnote;
+}
+.nebula-editor sup.footnote-ref::after {
+  counter-increment: footnote;
+  content: counter(footnote);
+}
+.nebula-editor ol.footnotes {
+  border-top: 1px solid #e4e6ea;
+  padding-top: 6px;
+  font-size: 0.85em;
+}
