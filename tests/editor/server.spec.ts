@@ -107,3 +107,34 @@ test("saveSetup refuses a margin under the minimum", async ({ page }) => {
   expect(result.codes.length).toBeGreaterThan(0);
   expect(result.kept).toBe(true);
 });
+
+test("readSnapshot returns the body saved at that revision", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const s = window.nebulaHarness!.server;
+    await s.acquireLock(1);
+    const head = await s.readHead(1);
+    const one = '{"schemaVersion":1,"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"first"}]}]}';
+    const two = '{"schemaVersion":1,"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"second"}]}]}';
+    const a = await s.save(1, one, head.rev, 1, []);
+    const b = await s.save(1, two, a.rev, 1, []);
+    return { a: await s.readSnapshot(1, a.rev), b: await s.readSnapshot(1, b.rev), first: await s.readSnapshot(1, head.rev), revs: [head.rev, a.rev, b.rev], one, two, original: head.body };
+  });
+  expect(result.a.body).toBe(result.one);
+  expect(result.a.rev).toBe(result.revs[1]);
+  expect(result.b.body).toBe(result.two);
+  expect(result.first.body).toBe(result.original);
+  expect(result.a.title).toBe("Harness document");
+  expect(result.a.setup.page.paper).toBe("letter");
+});
+
+test("an unknown revision is not_found", async ({ page }) => {
+  const code = await page.evaluate(async () => {
+    try {
+      await window.nebulaHarness!.server.readSnapshot(1, 999);
+      return "found";
+    } catch (e) {
+      return (e as { code: string }).code;
+    }
+  });
+  expect(code).toBe("not_found");
+});

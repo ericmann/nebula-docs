@@ -2,11 +2,21 @@
 // API, so editor tests can force stale, no_lock and network failures without a publish.
 import { ServerError, type Server } from "../../client/platform/server";
 import { config } from "../../sp/lib/config";
-import type { AnchorUpdate, Head, LockView } from "../../sp/lib/types";
+import type { AnchorUpdate, DocSetup, Head, LockView } from "../../sp/lib/types";
 import { validatePageSetup } from "../../sp/lib/pagesetup";
 import { validateBody, validateHeaderText } from "../../sp/lib/validate";
 
-type Doc = { head: Head; lockHolder: string | null; lastEditor: string };
+// versions: every revision the document has had (the body, title and setup at that rev), for readSnapshot.
+type Version = { body: string; rev: number; title: string; setup: DocSetup };
+type Doc = { head: Head; lockHolder: string | null; lastEditor: string; versions: Map<number, Version> };
+
+function versionOf(head: Head): Version {
+  return { body: head.body, rev: head.rev, title: head.title, setup: { ...head.setup, page: { ...head.setup.page } } };
+}
+
+function newDoc(head: Head): Doc {
+  return { head, lockHolder: null, lastEditor: "", versions: new Map([[head.rev, versionOf(head)]]) };
+}
 
 export type MemoryServer = Server & {
   failNext(method: string, code: string): void;
@@ -45,7 +55,7 @@ export function createMemoryServer(): MemoryServer {
   const imageUrls = new Map<number, string>();
   let nextDoc = 2;
   let nextImage = 1;
-  docs.set(1, { head: emptyHead("Harness document"), lockHolder: null, lastEditor: "" });
+  docs.set(1, newDoc(emptyHead("Harness document")));
 
   function doc(id: number): Doc {
     const d = docs.get(id);
@@ -89,6 +99,7 @@ export function createMemoryServer(): MemoryServer {
         void wordCount;
         void anchors;
         d.head = { ...d.head, body, rev: d.head.rev + 1 };
+        d.versions.set(d.head.rev, versionOf(d.head));
         d.lastEditor = ME;
         return { rev: d.head.rev };
       }),
@@ -130,10 +141,16 @@ export function createMemoryServer(): MemoryServer {
         if (codes.length > 0) throw new ServerError(422, "invalid_input", codes.join(","), codes);
         d.head = { ...d.head, setup: { ...setup, page: { ...setup.page } } };
       }),
+    readSnapshot: (docId, rev) =>
+      call("readSnapshot", () => {
+        const v = doc(docId).versions.get(rev);
+        if (v === undefined) throw new ServerError(404, "not_found", "No such version.");
+        return { body: v.body, rev: v.rev, title: v.title, setup: { ...v.setup, page: { ...v.setup.page } } };
+      }),
     createDocument: (title) =>
       call("createDocument", () => {
         const id = nextDoc++;
-        docs.set(id, { head: emptyHead(title || "Untitled document"), lockHolder: null, lastEditor: "" });
+        docs.set(id, newDoc(emptyHead(title || "Untitled document")));
         return { id };
       }),
     putImage: (docId, mime, bytes) =>
@@ -161,8 +178,10 @@ export function createMemoryServer(): MemoryServer {
     },
     setHead: (docId, head) => {
       const d = docs.get(docId);
-      if (d) d.head = head;
-      else docs.set(docId, { head, lockHolder: null, lastEditor: "" });
+      if (d) {
+        d.head = head;
+        d.versions.set(head.rev, versionOf(head));
+      } else docs.set(docId, newDoc(head));
     },
     setLockHolder: (docId, name) => {
       const d = doc(docId);

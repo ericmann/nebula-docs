@@ -11,6 +11,7 @@ export type Server = {
   releaseLock(docId: number): Promise<void>;
   rename(docId: number, title: string): Promise<void>;
   saveSetup(docId: number, setup: DocSetup): Promise<void>;
+  readSnapshot(docId: number, rev: number): Promise<{ body: string; rev: number; title: string; setup: DocSetup }>;
   createDocument(title: string, folderId: number | null): Promise<{ id: number }>;
   putImage(docId: number, mime: string, bytes: Uint8Array): Promise<{ imageId: number }>;
   imageUrl(imageId: number): string;
@@ -177,6 +178,8 @@ export const realServer: Server = {
   saveSetup: async (docId, setup) => {
     await callMutation("docSaveSetup", { id: docId, setup });
   },
+  readSnapshot: async (docId, rev) =>
+    (await callQuery("docSnapshot", { id: docId, rev })) as { body: string; rev: number; title: string; setup: DocSetup },
   createDocument: async (title, folderId) => (await callMutation("docCreate", { title, folderId })) as { id: number },
   putImage: async (docId, mime, bytes) => {
     const fileId = await uploadImage(mime, bytes);
