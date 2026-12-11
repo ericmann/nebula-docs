@@ -186,7 +186,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-08 Run the daily cron once
 - [x] P9-09 Phase 9 end: push and manual check
 - [x] P10-01 Read the HyperFrames references; storylines and film spec
-- [ ] P10-02 Scaffold video/: init, fonts, config, lint and scripts
+- [x] P10-02 Scaffold video/: init, fonts, config, lint and scripts
 - [ ] P10-03 The script
 - [ ] P10-04 Facts and build tools
 - [ ] P10-05 Shot list and capture tool
@@ -1416,3 +1416,10 @@ Manual check: NOT VERIFIED (human)
 
 Read all listed HyperFrames/media-use references and docs/platform/sextant-video. video/STORYLINES.md: A "One plan, from a blank page to print" (PICKED), B "The printout comes first", C "Twelve attachments, one document". video/SPEC.md: spec.md template plus a full restatement of SPEC 6.9 (viewer, 10 chapters, owner decisions, script/narration/capture/look/motion/sound/structure/captions/review/render/delivery).
 Tools: hyperframes 0.10.34 via ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs (no project-local install); ffmpeg and ffprobe present. ELEVENLABS_API_KEY NOT present in the run environment, so narration (later task) will block per the owner decision unless the operator provides it.
+
+### P10-02 — e9dcc49
+
+video/ scaffold: index.html (root "main", desk, @font-face Geist 400/500/600 + Source Serif 4 400/600 from @fontsource, colour/font variables, GSAP from video/vendor/gsap.min.js = devDependency gsap@3.15.0), hyperframes.json and meta.json from `hyperframes init` (run in scratch; its package.json with preview/share scripts and CLAUDE.md/AGENTS.md dropped), film.config.json with exactly the SPEC 5 keys.
+video/tools/hf.mjs: runs the CLI via ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.10.34 and refuses preview/publish/cloud/feedback/open/events/share/auth login. Later tools should call hyperframes() from it.
+video/tools/lint.mjs: determinism, ease stated, move/scale tween >= 0.3 s (literal duration required), app imports only sp/lib/config.ts; self-tests on every run. Exports lintText/tweens for growth.
+Scripts: video:check = lint.mjs && hf.mjs lint video; video:render / video:verify are stubs (exit 1) until P10-25. Gotcha: an import-like string literal in video/ trips the video-imports-only-config constraint, so lint.mjs builds its fixture imports with a joined "from".
