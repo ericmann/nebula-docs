@@ -36,3 +36,10 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 
 - In a "Flight sandbox" document with a few saved versions, open History, restore an earlier version, and find a "Before restore" version above it in the list (and the restored text in the editor). NOT VERIFIED (human)
 - Name a version and find the name in the list (kind "Named"); its read-only preview shows that version's text on pages. NOT VERIFIED (human)
+
+## Phase 6
+
+- As Dev Okafor (through "View as", on a "Flight sandbox" document shared with him as Can comment), select a phrase and comment on it; the editor stays read-only for him. NOT VERIFIED (human)
+- As the owner, type before and around the commented phrase and see the highlight follow it; rewrite the phrase and see the paragraph tint with the attached-to-paragraph line; delete the paragraph and find the thread under "detached". NOT VERIFIED (human)
+- A guest (Priya Raman through "View as") never sees a document whose general access is "Can view" for everyone unless it is shared with her by name. NOT VERIFIED (human)
+- With a second real account (not "View as"), a comment or share by one person delivers a notification to the other, and opening it marks it read and goes to the document. NOT VERIFIED (human)
