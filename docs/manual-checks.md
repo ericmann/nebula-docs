@@ -24,3 +24,10 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 
 - In a document in "Flight sandbox", type about 3,000 words with a table, an image and two footnotes; wait for "Saved · version N"; reload, and nothing is lost (text, table, image, both footnotes). NOT VERIFIED (human)
 - With that document open as yourself, open it as a second editor through "View as" (a demo member with edit access, in another browser profile or after sharing it with them) and see the read-only line "<name> is editing. You can read and comment." NOT VERIFIED (human)
+
+## Phase 4
+
+- The editor matches `docs/mock/Editor.dc.html`: pages on the desk with the edge and shadow, the ruler, the outline with page numbers, the status bar ("Page X of Y", words, paper line, zoom). NOT VERIFIED (human)
+- In a "Flight sandbox" document of a few pages, open Page setup, change the left margin to 1.5 in and watch the page count change; set it back. NOT VERIFIED (human)
+- Print to PDF from Chromium (Print, or Mod+P) and compare three pages with the screen by eye: same first and last lines, header, footer, footnotes at the foot. NOT VERIFIED (human)
+- Known open item: a table that crosses two page breaks prints one blank page in Chromium (P4-18 is blocked on it); check a long table's printout. NOT VERIFIED (human)
