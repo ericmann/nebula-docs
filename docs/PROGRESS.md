@@ -61,7 +61,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-05 Document schema: text blocks and marks
 - [x] P3-06 Document schema: lists and tables
 - [x] P3-07 Document schema: images and footnotes
-- [ ] P3-08 Core: chunks and locks {stream: server}
+- [~] P3-08 Core: chunks and locks {stream: server}
 - [ ] P3-09 Core: versions {stream: server}
 - [ ] P3-10 Data: reading the head {stream: server}
 - [ ] P3-11 Data: bodies.save {stream: server}
@@ -69,7 +69,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P3-13 Data and route: images {stream: server}
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
-- [ ] P3-16 Client core: ascii and words {stream: client}
+- [x] P3-16 Client core: ascii and words {stream: client}
 - [ ] P3-17 Client core: outline and find {stream: client}
 - [ ] P3-18 Block ids {stream: client}
 - [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
@@ -562,3 +562,10 @@ client/editor/footnotes.ts: FootnoteRef (inline atom noteId, sup.footnote-ref[da
 schema.ts: DocImage (attrs imageId, alt, widthPx; src from getServer().imageUrl), doc content "title? block+ footnotes?"; BLOCK_TYPES += image, footnotes, footnote. Schema complete (schemaVersion 1).
 CSS counters number footnotes (editor.css).
 Tests: 6 specs. HARNESS: history groups changes within ~500ms; tests that undo wait 700 ms between steps.
+
+### P3-16 — 6b3ad2c
+
+client/lib/ascii.ts: toAsciiJson(value) = JSON.stringify then every UTF-16 code unit > 0x7E written as lowercase \uXXXX (astral -> two surrogate escapes; 0x7F DEL escaped too). fromAsciiJson = JSON.parse. Key order = insertion order.
+client/lib/words.ts: countWords(text) = count of /\S+/g matches (JS whitespace incl. NBSP).
+Tests: tests/client/ascii.test.ts (7 named tests), tests/client/words.test.ts (4 named tests).
+Interpretation: hex digits lowercase, fixed and tested ("é", "😀").
