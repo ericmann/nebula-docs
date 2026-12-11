@@ -116,7 +116,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-04 History actions and endpoint
 - [x] P5-05 Client: read-only preview mount
 - [x] P5-06 Pages: version list and preview
-- [ ] P5-07 Phase 5 walk
+- [x] P5-07 Phase 5 walk
 - [ ] P5-08 Phase 5 publish and live walk
 - [ ] P5-09 Phase 5 end: push and manual check
 - [ ] P6-01 Phase 6 wiring: the thread seam
@@ -970,3 +970,8 @@ sp/components/versionList.tsx (not sp/ui: F1003): HistoryPage({docId, title, ver
 Pages: sp/app/d/[id]/history/page.tsx (selected = current), sp/app/d/[id]/history/[rev]/page.tsx (selected by rev across list pages; 404 if unknown). 404 unless meta.caps.history. Lock held -> restore hidden with sentence.
 app.css: .history, .version-list, .version-row, .history-* styles.
 Codebase note: sf check rejects namespace-qualified types (documents.DocMeta) in pages too; import the type by name.
+
+### P5-07 — ce44c94
+
+tools/walks/phase5.mjs: 8 steps: doc with text A; restore current -> "Before restore" (beforeRev); text B; name beforeRev "Walk checkpoint" via form.history-name + preview holds A, not editable; Make a copy -> "<title> (copy)" on /home/; restore checkpoint -> new "Before restore" above "Walk checkpoint", editor holds A at higher version; View as Dev Okafor -> /d/<id>/history/ 404; trash doc + copy, return to self.
+Not yet run live (P5-08).
