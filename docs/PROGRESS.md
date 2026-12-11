@@ -215,7 +215,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
 - [x] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
 - [x] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
-- [ ] R1-04 Links test: control characters are refused
+- [x] R1-04 Links test: control characters are refused
 - [ ] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
 - [ ] R1-06 Republish and smoke-check after the round-1 fixes
 
@@ -1583,3 +1583,8 @@ Codebase note: SpacePress compiles server JSX to PHP; values holding functions c
 
 tests/client/paging.test.ts: new describe "paginate continuation pages" with the three named cases (100 px page, 10 px lines; table [20 header, 8x10] after 50 px; 21-line and 20-line paragraphs).
 Mutation check by hand on client/lib/paging.ts (restored each time): used = 0 (:180), kept = fit (:147), rest < textHeightPx (:141) each fail exactly their new case. paging.ts unchanged.
+
+### R1-04 — 9845dbb
+
+tests/client/links.test.ts: "a href with a control character is dropped" (https with \n, https with \u0000, mailto with \t -> null).
+Mutation check by hand: deleting the < 0x20 guard in client/lib/links.ts fails the new case; file restored, unchanged.
