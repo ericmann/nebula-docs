@@ -129,7 +129,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-08 Maintenance tick and the cron route {stream: server}
 - [x] P6-09 Data: admin counts and document lists {stream: server}
 - [x] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
-- [ ] P6-11 Pages: share, and folder sharing {stream: server}
+- [x] P6-11 Pages: share, and folder sharing {stream: server}
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
@@ -1093,3 +1093,11 @@ sp/actions/documents.ts: adminRestoreDocument {documentId}, adminTransferDocumen
 sp/actions/threads.ts (abilities transport, for P6-22 client/platform/server.ts): query threadList {documentId}; mutations threadCreate {documentId, blockId, start, end, quote, body}, threadReply {documentId, threadId, body}, commentEdit {documentId, commentId, body}, commentDelete {documentId, commentId}, threadResolve / threadReopen {documentId, threadId}; each returns ThreadView[]. Kebab names: thread-list, thread-create, thread-reply, comment-edit, comment-delete, thread-resolve, thread-reopen.
 Interpretation: no sp/app/api/doc/ (digest transport is abilities); thread mutations do op + threads.list (two data calls) to return fresh threads; local grantRoleFrom (guard.ts not in files); no sp/actions/notifications.ts (no page needs one).
 compiler-mem peak rose to 226 MB (was 41) with these actions; still far under 3300.
+
+### P6-11 — 20befc0
+
+/d/[id]/share/ (sp/app/d/[id]/share/page.tsx): 404 unless caps.share; own bar (Back to document + title), h1 Share "<title>"; sections aria-label "General access" (h2 "Everyone at <org>", select name=access, Save), "People with access" (AccessTable + AddPerson), "Ownership" (select name=memberId "Transfer to", button "Transfer ownership"); transfer success redirects to /d/<id>/.
+sp/components/accessTable.tsx (not sp/ui: F1003): AccessTable{kind, targetId, rows, meId, empty} table.access-table rows tr[data-member-id][data-source]; direct rows: select aria-label "Role for <name>" + Save (aria "Save the role for <name>") and Remove (aria "Remove <name>"); AddPerson{kind,targetId,choices} (select name=memberId "Add a person", select name=role default commenter, Add); FolderSharing section "Share this folder".
+/folder/[id]/: owner sees FolderSharing via new optional FolderView prop `sharing` (sp/components/folderView.tsx edited additively - Interpretation).
+Interpretation: role labels Can view/comment/edit (SPEC over mock); owner row note "Owner"; add list = active people not listed with "(member)"/"(guest)"; transfer list = active non-guests except owner.
+Codebase note: avoid `row.source === "owner"` style comparisons in sp/ - "owner" is a policy literal for policy-literals-in-policy.
