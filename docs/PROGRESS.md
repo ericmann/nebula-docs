@@ -156,7 +156,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-10 Phase 7 walk
 - [x] P7-11 Phase 7 publish and live walk
 - [x] P7-12 Phase 7 end: push and manual check
-- [ ] P8-01 Phase 8 wiring: dependencies and the shortcut map
+- [x] P8-01 Phase 8 wiring: dependencies and the shortcut map
 - [ ] P8-02 Keyboard shortcuts and their dialog
 - [ ] P8-03 Accessibility: server pages
 - [ ] P8-04 Accessibility: editor
@@ -1255,3 +1255,9 @@ Walks on v22 all green: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase
 docs/manual-checks.md "## Phase 7": import a real Word file; export and open in LibreOffice comparing headings, lists, tables, footnotes; known limits (alignment, page breaks) to inspect. Each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed to origin.
 Manual check: NOT VERIFIED (human)
+
+### P8-01 — 130b537
+
+client/lib/shortcuts.ts: SHORTCUTS: {id, group, label, keys: string[]}[] (34 entries; Redo keys ["Mod+Shift+Z","Mod+Y"]); ids: bold italic underline strike superscript subscript code link paragraph heading1-4 quote codeBlock orderedList bulletList taskList indent outdent alignLeft alignCenter alignRight alignJustify undo redo find replace comment footnote pageBreak print save shortcuts. Groups contiguous: Text, Paragraph, Lists, Alignment, Editing, Insert, Document. displayKeys(keys, mac): Mod->Ctrl / U+2318, Alt->Option on Mac, joined with "+".
+devDependencies: @axe-core/playwright ^4.14.1, markdown-it ^15.0.3, markdown-it-footnote ^4.0.0. licenses ok.
+Tests: shortcuts.test.ts (4).
