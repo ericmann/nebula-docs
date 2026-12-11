@@ -329,6 +329,9 @@ export const steps = [
       await page.waitForFunction(() => (document.querySelector(".nebula-comment-resolved-count")?.textContent ?? "").trim() === "1 resolved", null, {
         timeout: 20000,
       });
+      // The panel lies over the right edge of the desk, the count line included: close it first.
+      await detachedPanel.getByRole("button", { name: "Close detached comments" }).click();
+      await detachedPanel.waitFor({ state: "detached", timeout: 10000 });
       await page.locator(".nebula-comment-counts .nebula-comment-resolved-count").first().click();
       const panel = page.getByRole("region", { name: "Resolved comments" });
       await panel.waitFor({ timeout: 10000 });
