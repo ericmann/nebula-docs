@@ -49,7 +49,7 @@
       const onPeople = P.view(image, people, 1.2);
       H.glide(tl, "#c5-share-cam", image, TOP, [{ at: S.cue(ID, "share page"), state: onPeople }], TOP, end);
       H.ring(tl, "#c5-share-ring", S.cue(ID, "lists"), end - 1.3, people, onPeople.scale);
-      H.label(tl, "#c5-share-label", ID, "with which role", S.cue(ID, "which role"), end - 1.3, "words");
+      H.label(tl, "#c5-share-label", ID, "with which role", S.cue(ID, "which role"), end - 0.3, "words");
       window.__timelines[ID] = tl;
     })();
   </script>
