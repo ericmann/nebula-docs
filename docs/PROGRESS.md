@@ -85,7 +85,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-29 Images in the editor {stream: client}
 - [x] P3-30 Wire the real transport into server.ts
 - [x] P3-31 Phase 3 walk
-- [ ] P3-32 Phase 3 publish and live walk
+- [x] P3-32 Phase 3 publish and live walk
 - [ ] P3-33 Phase 3 end: push and manual check
 - [ ] P4-01 Phase 4 wiring: dependencies and the setup seam
 - [ ] P4-02 Paging: types, hard breaks, whole blocks, pageOf
@@ -756,3 +756,11 @@ tools/walks/phase3.mjs: 8 steps (create+rename in sandbox; type Title/H1/paragra
 Selectors: #nebula-root .ProseMirror, [data-nebula-save-state], combobox "Paragraph style", button "Bulleted list", menu "Insert", sup.footnote-ref, img[data-image-id].
 Interpretation: title typed with the Title style AND document renamed via the folder row (unique name for the draft notice).
 Not yet run live (P3-32).
+
+### P3-32 — 5874f8a
+
+Publishes: v16 (phase3 walk failed at image upload), v17 activated. 2 of 3 publishes used. compiler-mem 30 MB.
+Bundle v17: 499,877 B raw, 158,758 B gzip. Walks on v17: phase1 7/7, phase2 10/10, phase3 8/8.
+Fixes found by the walk (outside Files touched, per publish protocol): server.ts uploadImage reads {data:{id}} from /wp-json/spacepress/v1/files/imageFiles; toolbar.ts applyStyle("title") inserts an empty paragraph after the only block (schema "title? block+" made setNode fail silently). New harness test "Title applies to the only line of a new document".
+Walk notes: after a stale save + Reload the draft stays buffered (SPEC: only a successful save clears it), so the next open offers "Unsaved text on this device" dialog; walk discards it.
+Codebase note: spacepress files endpoint wraps its answer in {data: ...}; abilities endpoint does not.
