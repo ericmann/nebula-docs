@@ -93,7 +93,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-04 Paging: tables, images and oversized blocks
 - [x] P4-05 Paging: footnotes
 - [x] P4-06 Document fonts
-- [ ] P4-07 Measuring blocks
+- [x] P4-07 Measuring blocks
 - [ ] P4-08 Pagination plugin: pages on the desk
 - [ ] P4-09 Header, footer and page numbers
 - [ ] P4-10 Footnotes at the page foot and repeated table headers
@@ -812,3 +812,10 @@ main.ts mountEditor: sheet pending until fontsReady; root data-nebula-fonts="1";
 app.css: Geist @font-face from /nebula/fonts/.
 Codebase note: tiptap's focus() command is rAF-delayed; a font finishing mid-test made outline.spec's immediate hasFocus() check flaky, hence loaded waits for fonts. Use opacity (not visibility:hidden) to hide a focusable editor.
 Tests: fonts.spec.ts (3). test:editor 119 green.
+
+### P4-07 — b7719b8
+
+client/editor/measure.ts: measureBlocks(view): Measurement {blocks, footnoteHeights, order}. Units start at line tops (merged Range.getClientRects of text nodes, skipping [data-paging]); unit height = next unit start - start (last: flow end = last leaf bottom + margin), divided by scale (view.dom rect width / offsetWidth), rounded 0.01 px. First leaf in a container starts at the container top. Kinds: textblocks -> text (title/heading keepWithNext), table -> table (rows = tr, headerRows = leading all-tableHeader rows), image AND horizontalRule -> image, pageBreak -> break (no units). footnotes container skipped; rule = first note top - container margin-box top; note height keyed "<blockId>:<unit index>" of the unit holding its sup.footnote-ref (summed).
+[data-paging] elements are display:none during measuring (P4-08 must mark its widget with data-paging).
+Block ids come from node.attrs.id (blockIds plugin rewrites ids given in setContent; tests read ids back). Fallback "pos-<n>" if missing.
+Tests: measure.spec.ts injects an esbuild bundle of measure.ts (globalName nebulaMeasure).
