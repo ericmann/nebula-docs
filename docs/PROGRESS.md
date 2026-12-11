@@ -57,7 +57,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
 - [x] P3-02 Core: page setup
 - [x] P3-03 Shared types for the editor
-- [ ] P3-04 Server seam: client/platform/server.ts and the in-memory server
+- [x] P3-04 Server seam: client/platform/server.ts and the in-memory server
 - [ ] P3-05 Document schema: text blocks and marks
 - [ ] P3-06 Document schema: lists and tables
 - [ ] P3-07 Document schema: images and footnotes
@@ -536,3 +536,10 @@ sp/lib/pagesetup.ts (imports nothing): types PageSetup, PageBox; pageBox(setup, 
 ### P3-03 — f98a629
 
 sp/lib/types.ts adds FooterKind, DocSetup {page: PageSetup, headerText, footerKind, firstPageDifferent}, LockState, LockView {state, holderName}, Anchor, AnchorUpdate {threadId, start, end}, CommentView, ThreadView, Head {body, rev, title, caps, setup, lock, threads}, StaleDetail, VersionRow. Imports type PageSetup from ./pagesetup.
+
+### P3-04 — 846d0b6
+
+client/platform/server.ts: type Server {readHead, save(docId, body, baseRev, wordCount, anchors), acquireLock, heartbeat, breakLock, releaseLock, rename, createDocument(title, folderId), putImage(docId, mime, bytes), imageUrl}; class ServerError(status, code, message, codes=[], detail=null); getServer()/setServer(). Default rejects not_wired.
+tools/harness/memoryServer.ts: createMemoryServer() -> MemoryServer (doc 1 "Harness document" empty body; caller "You"; failNext(method, code), setHead(docId, head), setLockHolder(docId, name|null) (also last editor), calls(), saved(docId), images); emptyHead(title).
+harness.ts: setServer before mount; window.nebulaHarness {mounted, server, failNext, setHead, setLockHolder, calls, emptyHead, getServer}.
+Specs use page.goto("harness/index.html") then waitForFunction(nebulaHarness.mounted).
