@@ -68,7 +68,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-12 Data: locks {stream: server}
 - [x] P3-13 Data and route: images {stream: server}
 - [x] P3-14 Editor endpoints on the S1 transport {stream: server}
-- [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
+- [x] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
 - [x] P3-18 Block ids {stream: client}
@@ -639,3 +639,10 @@ sp/actions/images.ts: imgPut ({documentId, fileId}) reads ctx.files.imageFiles.g
 Ability URLs (kebab): doc-head, doc-save, doc-lock-acquire, doc-lock-heartbeat, doc-lock-release, doc-lock-break, doc-rename, doc-create, img-put.
 Footguns (sf check F4001): an optional array input must be read with `?? []` first; a type from a namespace import (images.ImageFileMeta) is "unknown type", so import the type by name.
 For P3-30: the client's putImage(docId, mime, bytes) must upload to /wp-json/spacepress/v1/files/imageFiles first (multipart field "file"), then call img-put with the returned id. Errors: Invalid codes comma-joined in message; stale detail JSON {text, headRev, editorName} in message.
+
+### P3-15 — 5281353
+
+sp/app/d/[id]/page.tsx: metadata.scripts /nebula/nebula-editor.js (defer), links /nebula/nebula-editor.css; hidden nonce form `form[data-nebula-nonce]` bound to docLockHeartbeat (never submitted); mount div #nebula-root.editor-root with data-nebula-mount="editor", data-doc-id, data-caps (JSON of Caps), data-title. documents.meta errors / bad id / trashed -> notFound(); stars.recordOpen on render. No body inlined.
+Interpretation: sp/ui/topbar.tsx is sp/components/topbar.tsx (sf check F1003: JSX only under sp/components/, decided in P1-10). The save-state span keeps id="save-state" and adds data-nebula-save-state="" and role="status", empty on the server.
+Read-only is decided in the bundle from caps.edit + doc.head's lock (no server-side flag on the page).
+app.css: .topbar-save, .editor-host (desk background), .editor-root (min-height 100vh minus bar).
