@@ -95,7 +95,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-06 Document fonts
 - [x] P4-07 Measuring blocks
 - [x] P4-08 Pagination plugin: pages on the desk
-- [ ] P4-09 Header, footer and page numbers
+- [x] P4-09 Header, footer and page numbers
 - [ ] P4-10 Footnotes at the page foot and repeated table headers
 - [ ] P4-11 Ruler
 - [ ] P4-12 Zoom
@@ -829,3 +829,11 @@ pages.css: sheet transparent, page boxes with edge/shadow, editor flow-root z-in
 For P4-09/10: header/footer/footnotes can go in the breaker divs or the page layer; page k content top = (k-1)*(heightPx+gapPx) from editor top.
 Interpretation: full re-measure + paginate each run (deterministic); table header repeat not drawn yet.
 Tests: pages.spec.ts (8). test:editor 134 green.
+
+### P4-09 — 8325295
+
+client/editor/pageFurniture.ts: PAGE_SETUP_EVENT (moved here, re-exported by pagination.ts), Furniture type, furnitureOf(sheet) (sheet data-doc-setup JSON or config.docDefaults), setDocSetup(sheet, DocSetup) (writes data-page-setup + data-doc-setup, fires event), drawFurniture(pageEl, n, count, box, f): .nebula-page-header / .nebula-page-footer at round(margin/2 - 4) px, left/right = box margins; FOOTERS/ALIGN lookups by FooterKind.
+pagination.ts drawPages draws furniture per page box.
+pages.css: furniture Geist 11px/16px #5f646d.
+NEEDS WIRING: main.ts should call setDocSetup(frame.sheet, head.setup) (P4-14 touches main.ts); until then defaults apply in the app.
+Tests: furniture.spec.ts (7). test:editor 141 green.
