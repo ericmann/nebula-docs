@@ -229,3 +229,38 @@ test("setViewer decides mine, canDelete and canResolve", async ({ page }) => {
   expect(result.asViewer.canResolve).toBe(false);
   expect(result.refused).toBe("forbidden");
 });
+
+test("importBody fills a new document and records an import version", async ({ page }) => {
+  const result = await page.evaluate(async (body) => {
+    const s = window.nebulaHarness!.server;
+    const { id } = await s.createDocument("Report", null);
+    const before = await s.readHead(id);
+    const done = await s.importBody(id, body, 0, "Report.docx");
+    const after = await s.readHead(id);
+    return { before: before.rev, rev: done.rev, after: after.rev, body: after.body, versions: s.versions(id) };
+  }, ENV);
+  expect(result.rev).toBe(result.before + 1);
+  expect(result.after).toBe(result.rev);
+  expect(result.body).toBe(ENV);
+  expect(result.versions[result.versions.length - 1]).toEqual({ rev: result.rev, kind: "import", label: "Imported from Report.docx" });
+});
+
+test("importBody is refused on a document that already has saves", async ({ page }) => {
+  const result = await page.evaluate(async (body) => {
+    const s = window.nebulaHarness!.server;
+    await s.acquireLock(1);
+    const head = await s.readHead(1);
+    await s.save(1, body, head.rev, 0, []);
+    const saved = await s.readHead(1);
+    try {
+      await s.importBody(1, body, 0, "Late.docx");
+      return { code: "accepted", rev: saved.rev, after: -1, kinds: [] as string[] };
+    } catch (e) {
+      const after = await s.readHead(1);
+      return { code: (e as { code: string }).code, rev: saved.rev, after: after.rev, kinds: s.versions(1).map((v) => v.kind) };
+    }
+  }, ENV);
+  expect(result.code).toBe("not_new");
+  expect(result.after).toBe(result.rev);
+  expect(result.kinds).not.toContain("import");
+});

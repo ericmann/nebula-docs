@@ -6,8 +6,9 @@ import type { Anchor, AnchorUpdate, Caps, DocSetup, Head, LockView, ThreadView }
 import { validatePageSetup } from "../../sp/lib/pagesetup";
 import { validateBody, validateComment, validateHeaderText } from "../../sp/lib/validate";
 
-// versions: every revision the document has had (the body, title and setup at that rev), for readSnapshot.
-type Version = { body: string; rev: number; title: string; setup: DocSetup };
+// versions: every revision the document has had (the body, title and setup at that rev), for readSnapshot, with
+// the kind and label the version list would show ("import" / "Imported from <file>" for importBody).
+type Version = { body: string; rev: number; title: string; setup: DocSetup; kind: string; label: string };
 // Threads as stored (who wrote what); mine, canDelete and canResolve are computed for the current viewer on read.
 type StoredComment = { id: number; authorName: string; body: string; createdAt: number; edited: boolean; deleted: boolean };
 type StoredThread = { id: number; anchor: Anchor; open: boolean; authorName: string; createdAt: number; comments: StoredComment[] };
@@ -17,8 +18,8 @@ type Doc = { head: Head; lockHolder: string | null; lastEditor: string; versions
 // owner is the one who may break the lock (lock.break is the owner's), and may delete anyone's comment.
 export type Viewer = { name: string; caps: Caps };
 
-function versionOf(head: Head): Version {
-  return { body: head.body, rev: head.rev, title: head.title, setup: { ...head.setup, page: { ...head.setup.page } } };
+function versionOf(head: Head, kind = "save", label = ""): Version {
+  return { body: head.body, rev: head.rev, title: head.title, setup: { ...head.setup, page: { ...head.setup.page } }, kind, label };
 }
 
 function storedFrom(threads: ThreadView[]): StoredThread[] {
@@ -45,6 +46,8 @@ export type MemoryServer = Server & {
   images: Map<number, { mime: string; bytes: Uint8Array }>;
   setViewer(viewer: Viewer): void;
   seedThreads(docId: number, threads: ThreadView[]): void;
+  // The document's versions, ascending rev.
+  versions(docId: number): { rev: number; kind: string; label: string }[];
 };
 
 const ME = "You";
@@ -282,6 +285,22 @@ export function createMemoryServer(): MemoryServer {
         t.open = true;
         return threadViews(d);
       }),
+    // Only a document still at its first revision takes an imported body (docs/SPEC.md 6.6 "Import").
+    importBody: (docId, body, wordCount, fileName) =>
+      call("importBody", () => {
+        const d = doc(docId);
+        if (viewer.caps.edit !== true) forbidden();
+        const codes = validateBody(body, config.body.maxBytes, config.body.schemaVersion);
+        if (codes.length > 0) throw new ServerError(422, codes[0] === "too_large" ? "too_large" : "invalid_input", "Invalid body.", codes);
+        let first = d.head.rev;
+        for (const rev of d.versions.keys()) if (rev < first) first = rev;
+        if (d.head.rev !== first) throw new ServerError(409, "not_new", "This document already has saves.");
+        void wordCount;
+        d.head = { ...d.head, body, rev: d.head.rev + 1 };
+        d.versions.set(d.head.rev, versionOf(d.head, "import", `Imported from ${fileName}`));
+        d.lastEditor = ME;
+        return { rev: d.head.rev };
+      }),
     readSnapshot: (docId, rev) =>
       call("readSnapshot", () => {
         const v = doc(docId).versions.get(rev);
@@ -341,6 +360,10 @@ export function createMemoryServer(): MemoryServer {
       d.lockHolder = name;
       if (name !== null && name !== ME) d.lastEditor = name;
     },
+    versions: (docId) =>
+      Array.from(doc(docId).versions.values())
+        .sort((a, b) => a.rev - b.rev)
+        .map((v) => ({ rev: v.rev, kind: v.kind, label: v.label })),
     calls: () => log.slice(),
     saved: (docId) => doc(docId).head.body,
     images,

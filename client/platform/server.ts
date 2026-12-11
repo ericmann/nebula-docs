@@ -21,6 +21,9 @@ export type Server = {
   deleteComment(docId: number, commentId: number): Promise<ThreadView[]>;
   resolveThread(docId: number, threadId: number): Promise<ThreadView[]>;
   reopenThread(docId: number, threadId: number): Promise<ThreadView[]>;
+  // doc.importBody: fills a document still at its first revision with an imported body and records a version of
+  // kind "import" labeled "Imported from <fileName>" (docs/SPEC.md 6.6 "Import").
+  importBody(docId: number, body: string, wordCount: number, fileName: string): Promise<{ rev: number }>;
   createDocument(title: string, folderId: number | null): Promise<{ id: number }>;
   putImage(docId: number, mime: string, bytes: Uint8Array): Promise<{ imageId: number }>;
   imageUrl(imageId: number): string;
@@ -214,6 +217,8 @@ export const realServer: Server = {
   },
   readSnapshot: async (docId, rev) =>
     (await callQuery("docSnapshot", { id: docId, rev })) as { body: string; rev: number; title: string; setup: DocSetup },
+  importBody: async (docId, body, wordCount, fileName) =>
+    (await callMutation("docImportBody", { id: docId, body, wordCount, fileName })) as { rev: number },
   createDocument: async (title, folderId) => (await callMutation("docCreate", { title, folderId })) as { id: number },
   putImage: async (docId, mime, bytes) => {
     const fileId = await uploadImage(mime, bytes);
