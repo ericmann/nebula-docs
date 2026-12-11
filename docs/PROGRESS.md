@@ -187,7 +187,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-09 Phase 9 end: push and manual check
 - [x] P10-01 Read the HyperFrames references; storylines and film spec
 - [x] P10-02 Scaffold video/: init, fonts, config, lint and scripts
-- [ ] P10-03 The script
+- [x] P10-03 The script
 - [ ] P10-04 Facts and build tools
 - [ ] P10-05 Shot list and capture tool
 - [ ] P10-06 Capture
@@ -1423,3 +1423,9 @@ video/ scaffold: index.html (root "main", desk, @font-face Geist 400/500/600 + S
 video/tools/hf.mjs: runs the CLI via ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.10.34 and refuses preview/publish/cloud/feedback/open/events/share/auth login. Later tools should call hyperframes() from it.
 video/tools/lint.mjs: determinism, ease stated, move/scale tween >= 0.3 s (literal duration required), app imports only sp/lib/config.ts; self-tests on every run. Exports lintText/tweens for growth.
 Scripts: video:check = lint.mjs && hf.mjs lint video; video:render / video:verify are stubs (exit 1) until P10-25. Gotcha: an import-like string literal in video/ trips the video-imports-only-config constraint, so lint.mjs builds its fixture imports with a joined "from".
+
+### P10-03 — b8cd06a
+
+video/script.json: top-level array, 53 scenes over chapters 1-10, 1000 spoken words, 5360 chars, est. ~427 s (lint: 2.5 words/s + 0.5 s per scene). Scene ids cN-topic; shot ids chN-state (P10-05 must define exactly these: ch2-new-doc, ch2-ruler, ch2-type-title/-heading/-paragraph, ch2-style-menu, ch2-list, ch2-table, ch2-insert-menu, ch2-zoom-two, ch2-zoom-back, ch2-last-line, ch3-plan, ch3-outline, ch3-page4, ch3-footnote, ch3-header, ch3-wordcount, ch3-find, ch3-replace, ch4-saved-a/-b, ch4-editing-line, ch4-recovered, ch4-history, ch4-preview, ch4-restore, ch5-share, ch5-org, ch5-aiko-add, ch5-aiko-added, ch5-priya, ch5-renee, ch6-dev-select, ch6-dev-comment, ch6-maya-card, ch6-reply, ch6-rewrite, ch6-detached, ch6-resolve, ch6-notifications, ch7-import, ch7-imported, ch7-setup, ch7-repaginated, ch7-pdf, ch7-download, ch8-people, ch8-wren-pending, ch8-wren-approved, ch8-transfer, ch8-audit). Chapters 1 and 9 name no shots; ch10 reuses ch2-last-line.
+Optional key "fallback" (number-free text) required when text carries {fact:...}; only c9-facts uses tokens: tasksDone, tasksTotal, testsPassing.
+lint.mjs: lintScriptData (schema, budget, banned words incl. superlatives/dates/prices/customer, 12-30 words, chapters 1-10, length estimate, no question after ch1, tracked changes only negated, no digits in ch9) with self-tested faults.
