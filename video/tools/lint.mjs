@@ -131,6 +131,9 @@ export function lintText(rel, text) {
       findings.push(`${rel}:${i + 1}: imports: only sp/lib/config.ts may be imported from the application: ${imp[1]}`);
     }
   });
+  if (/^compositions[\\/].*\.html$/.test(rel) && /assets\/captures\//.test(text) && !/NDCamera\.follow\(|\.drift\(|\.glide\(/.test(text)) {
+    findings.push(`${rel}:1: camera: a scene that shows a capture attaches a camera move (NDCamera.follow, drift or glide)`);
+  }
   if (!inTools && /\.(html|js|mjs)$/.test(rel)) {
     for (const tw of tweens(text)) {
       if (!tw.vars.has("ease")) findings.push(`${rel}:${tw.line}: ease: .${tw.method}() states no ease`);
@@ -147,7 +150,9 @@ export function lintText(rel, text) {
         else if (!NAMED_EASE.test(m[1])) findings.push(`${rel}:${tw.line}: ease: ${m[1]} is not a named ease`);
       }
       // dur(...) is the shared floor of video/lib/paper.js: Math.max(MIN_MOVE, seconds), MIN_MOVE = 0.3.
-      const guarded = dur !== undefined && /^dur\(/.test(dur) && /function dur\(\w+\)\s*\{\s*return Math\.max\(MIN_MOVE,/.test(text) && /MIN_MOVE = 0\.3;/.test(text);
+      const localFloor = /function dur\(\w+\)\s*\{\s*return Math\.max\(MIN_MOVE,/.test(text) && /MIN_MOVE = 0\.3;/.test(text);
+      const guarded =
+        dur !== undefined && ((/^dur\(/.test(dur) && localFloor) || (/^(?:P|NDPaper|window\.NDPaper)\.dur\(/.test(dur) && /window\.NDPaper/.test(text) && paperFloor.ok));
       if (moves && dur !== undefined && !/^[\d.]+$/.test(dur) && !guarded) {
         findings.push(`${rel}:${tw.line}: duration: a position or scale tween must state its duration as a number, not ${dur}`);
       }
@@ -329,8 +334,14 @@ export function lintShots(videoDir) {
   return lintShotsData(scenes, file, steps);
 }
 
+/** Whether video/lib/paper.js defines the 0.3 s floor its dur() promises (set by lintDir). */
+export const paperFloor = { ok: false };
+
 export function lintDir(dir) {
   const root = resolve(dir);
+  const paperPath = join(root, "lib", "paper.js");
+  const paper = existsSync(paperPath) ? readFileSync(paperPath, "utf8") : "";
+  paperFloor.ok = /function dur\(\w+\)\s*\{\s*return Math\.max\(MIN_MOVE,/.test(paper) && /MIN_MOVE = 0\.3;/.test(paper);
   const findings = [];
   for (const file of walk(root)) {
     findings.push(...lintText(relative(root, file), readFileSync(file, "utf8")));
@@ -358,6 +369,7 @@ export function selfTest() {
     ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: 0.6, ease: \"wobble\" });", "ease"],
     ["compositions/a.html", "tl.to(\"#p\", { y: 10, duration: dur(0.1), ease: \"expo.out\" });", "duration"],
     // The import lines are assembled so this file does not itself trip the repository's import constraint.
+    ["compositions/c2.html", '<img src="assets/captures/ch2-ruler.png" />', "camera"],
     ["build.mjs", `import { TOKENS } ${FROM} "../client/ui/tokens.js";`, "imports"],
     ["tools/x.mjs", `import { a } ${FROM} "../../tests/editor/lib/a.js";`, "imports"],
   ];
@@ -367,6 +379,7 @@ export function selfTest() {
     ["compositions/a.html", "tl.set(\"#hit\", { opacity: 1 }, 3.2);"],
     ["lib/paper.js", "var MIN_MOVE = 0.3;\nfunction dur(seconds) {\n  return Math.max(MIN_MOVE, seconds);\n}\ntl.fromTo(s, { y: 9 }, { y: 0, duration: dur(seconds || 0.9), ease: \"expo.out\" }, at);"],
     ["compositions/a.html", "// Date and Math.random are banned here"],
+    ["compositions/c2.html", '<img src="assets/captures/ch2-ruler.png" />\nNDCamera.follow(tl, "#cam", img, cues, 0, 9, 2.5);'],
     ["tools/build.mjs", "const stamp = new Date().toISOString();"],
     ["tools/narrate.mjs", `import { CONFIG } ${FROM} "../../sp/lib/config.ts";`],
     ["vendor/gsap.min.js", "setTimeout(f, 0); Date.now();"],

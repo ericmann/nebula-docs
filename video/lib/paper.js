@@ -6,6 +6,8 @@
 //     box, and a slow drift.
 //   - The highlight ring around a box.
 // Eases are fixed by role: arrive expo.out, camera and page power2.inOut, exit power3.in.
+// Tweens that start after time 0 carry immediateRender: false, so their start state never leaks back to the
+// first frame (a fromTo renders its start at once by default).
 // No tween on position or scale is shorter than MIN_MOVE seconds; dur() enforces it. Nothing overshoots.
 (function () {
   var MIN_MOVE = 0.3;
@@ -22,7 +24,7 @@
 
   /** A sheet leaves the desk upward; exits are about half as long as entrances. */
   function slideOff(tl, sheet, at, seconds) {
-    tl.fromTo(sheet, { y: 0 }, { y: -1180, duration: dur(seconds || 0.5), ease: "power3.in" }, at);
+    tl.fromTo(sheet, { y: 0 }, { y: -1180, duration: dur(seconds || 0.5), ease: "power3.in", immediateRender: false }, at);
   }
 
   /** A page turns over its left edge, showing its greyer back (0.8 s by default). */
@@ -54,7 +56,7 @@
 
   /** The camera glides from one state to another (1.1 s by default). */
   function glide(tl, cam, at, from, to, seconds) {
-    tl.fromTo(cam, { x: from.x, y: from.y, scale: from.scale }, { x: to.x, y: to.y, scale: to.scale, duration: dur(seconds || 1.1), ease: "power2.inOut" }, at);
+    tl.fromTo(cam, { x: from.x, y: from.y, scale: from.scale }, { x: to.x, y: to.y, scale: to.scale, duration: dur(seconds || 1.1), ease: "power2.inOut", immediateRender: false }, at);
   }
 
   /** A slow push of 4% about the frame's centre, so a captured screen is never static. */
@@ -65,7 +67,7 @@
     var to = { x: FRAME.w / 2 - cx * s, y: FRAME.h / 2 - cy * s, scale: s };
     to.x = Math.min(0, Math.max(FRAME.w - img.width * s, to.x));
     to.y = Math.min(0, Math.max(FRAME.h - img.height * s, to.y));
-    tl.fromTo(cam, { x: from.x, y: from.y, scale: from.scale }, { x: to.x, y: to.y, scale: to.scale, duration: dur(seconds), ease: "power2.inOut" }, at);
+    tl.fromTo(cam, { x: from.x, y: from.y, scale: from.scale }, { x: to.x, y: to.y, scale: to.scale, duration: dur(seconds), ease: "power2.inOut", immediateRender: false }, at);
     return to;
   }
 
@@ -83,8 +85,8 @@
   function highlight(tl, ring, at, until, box, state) {
     var b = ringBox(box, state);
     tl.set(ring, { left: b.left, top: b.top, width: b.width, height: b.height }, at);
-    tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, at);
-    if (until !== undefined) tl.fromTo(ring, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power3.in" }, until);
+    tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out", immediateRender: false }, at);
+    if (until !== undefined) tl.fromTo(ring, { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power3.in", immediateRender: false }, until);
   }
 
   window.NDPaper = { MIN_MOVE: MIN_MOVE, FRAME: FRAME, dur: dur, slideOn: slideOn, slideOff: slideOff, turn: turn, view: view, place: place, glide: glide, drift: drift, ringBox: ringBox, highlight: highlight };
