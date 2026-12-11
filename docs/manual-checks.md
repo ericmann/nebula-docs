@@ -31,3 +31,8 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - In a "Flight sandbox" document of a few pages, open Page setup, change the left margin to 1.5 in and watch the page count change; set it back. NOT VERIFIED (human)
 - Print to PDF from Chromium (Print, or Mod+P) and compare three pages with the screen by eye: same first and last lines, header, footer, footnotes at the foot. NOT VERIFIED (human)
 - Known open item: a table that crosses two page breaks prints one blank page in Chromium (P4-18 is blocked on it); check a long table's printout. NOT VERIFIED (human)
+
+## Phase 5
+
+- In a "Flight sandbox" document with a few saved versions, open History, restore an earlier version, and find a "Before restore" version above it in the list (and the restored text in the editor). NOT VERIFIED (human)
+- Name a version and find the name in the list (kind "Named"); its read-only preview shows that version's text on pages. NOT VERIFIED (human)
