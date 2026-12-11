@@ -3,6 +3,7 @@
 // (P4-16). createElement and textContent only (rule 11).
 import type { Editor } from "@tiptap/core";
 import { countWords } from "../lib/words";
+import { ZOOM_EVENT } from "./zoomControl";
 
 const GROUPED = new Intl.NumberFormat("en-US");
 
@@ -42,5 +43,14 @@ export function buildStatusBar(bar: HTMLElement, editor: Editor): StatusBar {
     });
   });
   count();
+  // The zoom the control last applied ("100%", "Two pages · 56%"), announced on the desk.
+  const desk = (editor.view.dom as HTMLElement).closest<HTMLElement>(".nebula-desk");
+  if (desk !== null) {
+    zoom.textContent = desk.dataset.zoomLabel ?? "100%";
+    desk.addEventListener(ZOOM_EVENT, (e) => {
+      const detail = (e as CustomEvent<{ label: string }>).detail;
+      zoom.textContent = detail.label;
+    });
+  }
   return { page, words, paper, zoomSlot: zoom };
 }

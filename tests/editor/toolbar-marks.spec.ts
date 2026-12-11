@@ -191,6 +191,8 @@ test("arrow keys move between toolbar controls", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   expect(await focusedName()).toBe("Redo");
   await page.keyboard.press("ArrowRight");
+  expect(await focusedName()).toBe("Zoom");
+  await page.keyboard.press("ArrowRight");
   expect(await focusedName()).toBe("Paragraph style");
   await page.keyboard.press("ArrowRight");
   expect(await focusedName()).toBe("Font");

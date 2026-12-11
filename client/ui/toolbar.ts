@@ -11,6 +11,7 @@ import { button, menu, select, separator, setChecked, setDisabled, setPressed, t
 import { chooseImage, enableImages } from "./imageInsert";
 import { openLinkDialog } from "./linkDialog";
 import { buildTableMenu, openTableDialog } from "./tableMenu";
+import { createZoomControl } from "./zoomControl";
 
 export type Toolbar = {
   element: HTMLElement;
@@ -184,6 +185,8 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   const redo = button({ label: "Redo", icon: REDO, onPress: () => editor.chain().focus().redo().run() });
   const zoomSlot = document.createElement("span");
   zoomSlot.className = "nebula-zoom-slot";
+  const zoom = createZoomControl(editor);
+  if (zoom !== null) zoomSlot.appendChild(zoom.select);
   const styleSelect = select("Paragraph style", PARAGRAPH_STYLES, (value) => {
     applyStyle(editor, value);
     refresh();
@@ -255,6 +258,7 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   const settle = rove(element, [
     undo,
     redo,
+    ...(zoom !== null ? [zoom.select] : []),
     styleSelect,
     fontSelect,
     sizeSelect,
