@@ -76,7 +76,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [x] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [x] P3-22 Font and size controls {stream: client}
-- [ ] P3-23 Save state machine and the title bar {stream: client}
+- [x] P3-23 Save state machine and the title bar {stream: client}
 - [ ] P3-24 Draft buffer {stream: client}
 - [ ] P3-25 Editing lock in the client {stream: client}
 - [ ] P3-26 Conflict and failure flows {stream: client}
@@ -680,3 +680,11 @@ client/editor/docAttrs.ts: setBodyFont(editor, font), setBodySize(editor, pt) ->
 client/ui/toolbar.ts: Font and "Size in points" selects after Paragraph style, options from config only; synced from doc attrs in refresh(); Toolbar type gains fontSelect, sizeSelect; rove order now Undo, Redo, style, Font, Size, B, I, U, S, More, Link, Align, lists, Insert, Table.
 Interpretation: sheet custom properties are updated by main.ts's transaction listener (covers undo), not by docAttrs itself. Edited tests/editor/toolbar-marks.spec.ts (outside Files touched) for the new arrow order.
 Tests: tests/editor/font-size.spec.ts (5).
+
+### P3-23 — 774e86d
+
+client/lib/saveState.ts: nextSaveAt, retryDelay, saveLabel, type SaveState. client/ui/saveStatus.ts: bindSaveStatus(fallbackHost) -> (state, rev) => void (writes [data-nebula-save-state]; creates one in the status bar if the page has none).
+client/editor/saver.ts: createSaver(editor, docId, startRev, {onState,onStale,onNoLock,onGiveUp}) -> {saveNow, resume, setBaseRev, baseRev, state, dirty, dispose}; bodyOf(editor). stale/no_lock hold the saver until resume(). main.ts: saver only when caps.edit; Mod+S on document.
+Interpretation: "Saving" covers the idle wait and the flight; "Not saved" after any failure; retries timed by retryMs only (not the min interval); Mod+S bypasses idle/interval. No lock acquisition yet: real saves get no_lock until P3-26.
+HARNESS: saving tests call setLockHolder(1, "You") in the init setter and wrap server.save to record start times; they run in real time with config.save values (~22 s for the spec).
+Tests: tests/client/saveState.test.ts (4), tests/editor/saving.spec.ts (6).
