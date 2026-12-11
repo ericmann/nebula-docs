@@ -3,11 +3,11 @@
 import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Forbidden, Invalid, NotFound } from "../lib/errors";
-import { bodyKeyFor, emptyBody } from "../lib/library";
-import { purgeDue } from "../lib/trash";
+import { bodyKeyFor, emptyBody, orderDocs, type LibraryDoc } from "../lib/library";
+import { daysLeft, purgeDue } from "../lib/trash";
 import * as audit from "./audit";
-import { can, capsFor, docSubject, folderSubject, orgSubject } from "../lib/policy";
-import type { Access, Actor, Caps, DocFacts, GrantRole } from "../lib/types";
+import { can, capsFor, docSubject, effectiveRole, folderSubject, orgSubject, roleLabel } from "../lib/policy";
+import type { Access, Actor, Caps, DocFacts, DocRole, GrantRole } from "../lib/types";
 import { validateTitle } from "../lib/validate";
 import { allFolders, folderGrantMap, grantsAlong, type Crumb, type FolderRow } from "./folders";
 
@@ -299,4 +299,241 @@ export async function deleteForever(actor: Actor, id: number, nowMs: number): Pr
   if (loaded.row.trashedAt === null) throw new Invalid(["not_trashed"]);
   await removeEverything(loaded.row);
   return { ok: true };
+}
+
+// ---- Library lists (docs/SPEC.md 6.2 "Library", 6.3). ----
+
+export type ListRow = {
+  id: number;
+  title: string;
+  location: string;
+  ownerName: string;
+  access: string;
+  role: DocRole;
+  openThreads: number;
+  updatedAt: number;
+  starred: boolean;
+  daysLeft: number;
+};
+
+export type ListPage = { rows: ListRow[]; page: number; pages: number; total: number };
+
+type ListContext = {
+  folders: FolderRow[];
+  folderGrants: Map<number, GrantRole>;
+  docGrants: Map<number, GrantRole>;
+  starred: Set<number>;
+};
+
+async function listContext(actor: Actor): Promise<ListContext> {
+  const folders = await allFolders();
+  const folderGrants = await folderGrantMap(actor.memberId);
+  const docGrants = new Map<number, GrantRole>();
+  const grants = await db.system.grants.list({ where: { targetKind: "doc", memberId: actor.memberId } });
+  for (const g of grants) docGrants.set(g.targetId, g.role);
+  const starred = new Set<number>();
+  const stars = await db.system.stars.list({ where: { memberId: actor.memberId } });
+  for (const st of stars) starred.add(st.documentId);
+  return { folders: folders, folderGrants: folderGrants, docGrants: docGrants, starred: starred };
+}
+
+function folderPath(folders: FolderRow[], folderId: number | null): string {
+  if (folderId === null) return "Home";
+  const names: string[] = [];
+  let current: number | null = folderId;
+  for (let guard = 0; guard <= folders.length; guard++) {
+    if (current === null) break;
+    let found: FolderRow | null = null;
+    for (const f of folders) {
+      if (f.id === current) found = f;
+    }
+    if (found === null) break;
+    names.push(found.name);
+    current = found.parentId;
+  }
+  const ordered: string[] = [];
+  for (let i = names.length - 1; i >= 0; i--) ordered.push(names[i] as string);
+  return ordered.join(" / ");
+}
+
+// Readable, untrashed (unless trash) rows as LibraryDoc, with the actor's role.
+function readable(actor: Actor, ctx: ListContext, rows: DocRow[], nowMs: number, trash: boolean): LibraryDoc[] {
+  const out: LibraryDoc[] = [];
+  for (const row of rows) {
+    if (isGone(row, nowMs)) continue;
+    if (trash) {
+      if (row.trashedAt === null) continue;
+      if (row.ownerId !== actor.memberId) continue;
+    } else {
+      if (row.trashedAt !== null) continue;
+    }
+    let grant: GrantRole | null = null;
+    const g = ctx.docGrants.get(row.id);
+    if (g !== undefined) grant = g;
+    const facts = factsFromRow(row, grant, ctx.folders, ctx.folderGrants);
+    let role: DocRole | null = null;
+    if (trash) {
+      role = "owner";
+    } else {
+      if (!can(actor, "doc.read", docSubject(facts))) continue;
+      role = effectiveRole(actor, facts);
+    }
+    if (role === null) continue;
+    let location = "Shared with me";
+    if (row.ownerId === actor.memberId) location = folderPath(ctx.folders, row.folderId);
+    out.push({
+      id: row.id,
+      title: row.title,
+      updatedAt: row.updatedAt,
+      ownerId: row.ownerId,
+      ownerName: "",
+      folderId: row.folderId,
+      location: location,
+      role: role,
+      openThreads: 0,
+      starred: ctx.starred.has(row.id),
+      trashedAt: row.trashedAt,
+      sizeBytes: row.sizeBytes,
+    });
+  }
+  return out;
+}
+
+// Owner names and open thread counts for one page of rows: two `in` queries, no per-row queries.
+async function decorate(actor: Actor, docs: LibraryDoc[], nowMs: number): Promise<ListRow[]> {
+  const ids: number[] = [];
+  const ownerIds: number[] = [];
+  for (const d of docs) {
+    ids.push(d.id);
+    if (!ownerIds.includes(d.ownerId)) ownerIds.push(d.ownerId);
+  }
+  const names = new Map<number, string>();
+  const counts = new Map<number, number>();
+  if (ids.length > 0) {
+    const owners = await db.system.members.list({ where: { id: { in: ownerIds } } });
+    for (const m of owners) names.set(m.id, m.displayName);
+    const threads = await db.system.threads.list({ where: { documentId: { in: ids }, status: "open" } });
+    for (const t of threads) {
+      const c = counts.get(t.documentId);
+      counts.set(t.documentId, (c === undefined ? 0 : c) + 1);
+    }
+  }
+  const out: ListRow[] = [];
+  for (const d of docs) {
+    let ownerName = "";
+    const n = names.get(d.ownerId);
+    if (n !== undefined) ownerName = n;
+    if (d.ownerId === actor.memberId) ownerName = "You";
+    let open = 0;
+    const c = counts.get(d.id);
+    if (c !== undefined) open = c;
+    let left = 0;
+    if (d.trashedAt !== null) left = daysLeft(nowMs, d.trashedAt, config.trash.keepDays);
+    out.push({
+      id: d.id,
+      title: d.title,
+      location: d.location,
+      ownerName: ownerName,
+      access: roleLabel(d.role),
+      role: d.role,
+      openThreads: open,
+      updatedAt: d.updatedAt,
+      starred: d.starred,
+      daysLeft: left,
+    });
+  }
+  return out;
+}
+
+async function pageOf(actor: Actor, docs: LibraryDoc[], page: number, nowMs: number): Promise<ListPage> {
+  const size = config.limits.pageSize;
+  const total = docs.length;
+  const pages = Math.max(1, Math.ceil(total / size));
+  let p = Math.floor(page);
+  if (p < 1) p = 1;
+  const slice = docs.slice((p - 1) * size, p * size);
+  return { rows: await decorate(actor, slice, nowMs), page: p, pages: pages, total: total };
+}
+
+async function rowsByIds(ids: number[]): Promise<DocRow[]> {
+  if (ids.length === 0) {
+    const none: DocRow[] = [];
+    return none;
+  }
+  return await db.system.documents.list({ where: { id: { in: ids } } });
+}
+
+// Documents the actor owns or has opened, newest edit first (PLAN.md Decisions, open question 9).
+export async function listHome(actor: Actor, page: number, nowMs: number): Promise<ListPage> {
+  const ctx = await listContext(actor);
+  const owned = await db.system.documents.list({ where: { ownerId: actor.memberId, trashedAt: null } });
+  const opens = await db.system.opens.list({ where: { memberId: actor.memberId } });
+  const openedIds: number[] = [];
+  for (const o of opens) openedIds.push(o.documentId);
+  const opened = await rowsByIds(openedIds);
+  const all: DocRow[] = [];
+  const seen = new Set<number>();
+  for (const r of owned) {
+    seen.add(r.id);
+    all.push(r);
+  }
+  for (const r of opened) {
+    if (!seen.has(r.id)) all.push(r);
+  }
+  return await pageOf(actor, orderDocs(readable(actor, ctx, all, nowMs, false), "edited"), page, nowMs);
+}
+
+// The five most recently opened readable documents, most recent first.
+export async function listRecent(actor: Actor, nowMs: number): Promise<ListRow[]> {
+  const ctx = await listContext(actor);
+  const opens = await db.system.opens.list({ where: { memberId: actor.memberId }, orderBy: { openedAt: "desc", id: "desc" } });
+  const ids: number[] = [];
+  for (const o of opens) ids.push(o.documentId);
+  const rows = await rowsByIds(ids);
+  const docs = readable(actor, ctx, rows, nowMs, false);
+  const ordered: LibraryDoc[] = [];
+  for (const id of ids) {
+    for (const d of docs) {
+      if (d.id === id && ordered.length < 5) ordered.push(d);
+    }
+  }
+  return await decorate(actor, ordered, nowMs);
+}
+
+// Readable documents directly in a readable folder. The page checks the folder first (folders.get).
+export async function listFolder(actor: Actor, folderId: number, page: number, nowMs: number): Promise<ListPage> {
+  const ctx = await listContext(actor);
+  const rows = await db.system.documents.list({ where: { folderId: folderId, trashedAt: null } });
+  return await pageOf(actor, orderDocs(readable(actor, ctx, rows, nowMs, false), "title"), page, nowMs);
+}
+
+// Readable documents the actor does not own: through a named grant, a folder grant, or the company-wide level
+// (never for a guest; can() decides). Every candidate passes can(doc.read).
+export async function listShared(actor: Actor, page: number, nowMs: number): Promise<ListPage> {
+  const ctx = await listContext(actor);
+  const rows = await db.system.documents.list({ where: { ownerId: { ne: actor.memberId }, trashedAt: null } });
+  return await pageOf(actor, orderDocs(readable(actor, ctx, rows, nowMs, false), "edited"), page, nowMs);
+}
+
+export async function listStarred(actor: Actor, page: number, nowMs: number): Promise<ListPage> {
+  const ctx = await listContext(actor);
+  const ids: number[] = [];
+  for (const id of ctx.starred) ids.push(id);
+  const rows = await rowsByIds(ids);
+  return await pageOf(actor, orderDocs(readable(actor, ctx, rows, nowMs, false), "edited"), page, nowMs);
+}
+
+// The actor's own trashed documents, with daysLeft; purge-due ones are gone.
+export async function listTrash(actor: Actor, page: number, nowMs: number): Promise<ListPage> {
+  const ctx = await listContext(actor);
+  const rows = await db.system.documents.list({ where: { ownerId: actor.memberId } });
+  return await pageOf(actor, orderDocs(readable(actor, ctx, rows, nowMs, true), "edited"), page, nowMs);
+}
+
+// How many readable documents the actor does not own, and how many of their own are in the trash (the rail).
+export async function railCounts(actor: Actor, nowMs: number): Promise<{ shared: number; trash: number }> {
+  const ctx = await listContext(actor);
+  const others = await db.system.documents.list({ where: { ownerId: { ne: actor.memberId }, trashedAt: null } });
+  const mine = await db.system.documents.list({ where: { ownerId: actor.memberId } });
+  return { shared: readable(actor, ctx, others, nowMs, false).length, trash: readable(actor, ctx, mine, nowMs, true).length };
 }
