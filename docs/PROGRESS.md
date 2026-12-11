@@ -119,7 +119,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-07 Phase 5 walk
 - [x] P5-08 Phase 5 publish and live walk
 - [x] P5-09 Phase 5 end: push and manual check
-- [ ] P6-01 Phase 6 wiring: the thread seam
+- [x] P6-01 Phase 6 wiring: the thread seam
 - [ ] P6-02 Core: notifications {stream: server}
 - [ ] P6-03 Data: notifications {stream: server}
 - [ ] P6-04 Data: grants and general access {stream: server}
@@ -985,3 +985,10 @@ Publish v20 activated (1 of 3). Bundle 541,792 B raw / 172,103 gzip; compiler-me
 docs/manual-checks.md "Phase 5": restore earlier version -> "Before restore" above; named version in list + preview. Each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed (090bba4).
 Manual check: NOT VERIFIED (human)
+
+### P6-01 — 2da539a
+
+client/platform/server.ts: Server gains listThreads/createThread(docId, anchor, body)/reply(docId, threadId, body)/editComment(docId, commentId, body)/deleteComment(docId, commentId)/resolveThread/reopenThread -> Promise<ThreadView[]> (full list, ascending id). realServer: not_wired (ServerError code "not_wired") until P6-22.
+tools/harness/memoryServer.ts: per-doc StoredThread[]; Viewer {name, caps} (default "You", emptyHead caps); mine = author == viewer.name; canDelete = !deleted && (mine || caps.breakLock); canResolve = caps.edit || (author && caps.comment); writes 403 forbidden / 422 invalid_input (validateComment, config.limits.commentMax); delete keeps row deleted:true body ""; only-comment delete removes thread; save applies AnchorUpdate to that doc's threads; readHead.threads fresh; createdAt counter.
+harness.ts: nebulaHarness.setViewer(viewer), seedThreads(docId, threads).
+Tests: server.spec.ts +5 (13). test:editor 187 green.
