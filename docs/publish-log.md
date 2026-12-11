@@ -17,3 +17,6 @@ One line per publish: task, version, outcome, note.
 - P0-12 v13 activated: spike S6 removed.
 - P1-17 v14 activated: Phase 1 (identity, setup, admin, demo members, View as). Walk phase1: 7 passed, 0 failed.
 - P2-13 v15 activated: Phase 2 (library, folders, lists, title filter). Walk phase1: 7 passed; walk phase2: 10 passed, 0 failed.
+- P3-32 v16 activated: Phase 3 (editor, real transport, saving, lock, drafts, images). Bundle 499,591 bytes raw, 158,641 gzip. Walk phase1: 7 passed; phase2: 10 passed; phase3: 3 passed, 1 failed (image upload: the files endpoint answers {data: {id}}, the client read a bare id).
+- P3-32 v17 activated: image upload reads data.data.id; Title on the only line of a document adds a paragraph below. Bundle 499,877 bytes raw, 158,758 gzip. Walk phase3: 8 passed, 0 failed (after a walk-only fix: discard the draft offer the stale step leaves); phase1 and phase2 re-run below.
+- P3-32 v17 walks: phase1 7 passed, 0 failed; phase2 10 passed, 0 failed; phase3 8 passed, 0 failed.

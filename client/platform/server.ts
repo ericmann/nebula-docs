@@ -151,8 +151,10 @@ async function uploadImage(mime: string, bytes: Uint8Array): Promise<number> {
     credentials: "same-origin",
     headers: { accept: "application/json", "x-wp-nonce": nonce() },
     body: form,
-  })) as { id?: unknown } | null;
-  const id = data !== null && typeof data === "object" ? Number(data.id) : NaN;
+  })) as { id?: unknown; data?: { id?: unknown } } | null;
+  // The files endpoint answers {data: {id, ...}}; a bare {id} is accepted too.
+  let id = NaN;
+  if (data !== null && typeof data === "object") id = Number(data.data !== undefined && data.data !== null ? data.data.id : data.id);
   if (!Number.isInteger(id) || id < 1) throw new ServerError(0, "network", "The upload did not return a file id.");
   return id;
 }

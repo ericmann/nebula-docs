@@ -105,7 +105,22 @@ export function applyStyle(editor: Editor, style: string): boolean {
   }
   if (inQuote(editor)) chain.lift("blockquote");
   if (style === "body") return chain.setParagraph().run();
-  if (style === "title") return chain.setNode("title").run();
+  if (style === "title") {
+    // The schema is "title? block+": a title needs a block after it, so the only line of a new document gets an
+    // empty paragraph below before it becomes the title (otherwise setNode silently fails).
+    return chain
+      .command(({ tr, state }) => {
+        const { $from } = tr.selection;
+        if ($from.depth < 1 || $from.index(0) !== 0) return true;
+        const next = tr.doc.childCount > 1 ? tr.doc.child(1) : null;
+        const paragraph = state.schema.nodes.paragraph;
+        if (paragraph === undefined) return false;
+        if (next === null || next.type.name === "footnotes") tr.insert($from.after(1), paragraph.create());
+        return true;
+      })
+      .setNode("title")
+      .run();
+  }
   if (style === "code") return chain.setCodeBlock().run();
   const level = Number(style.slice(1));
   if (level === 1 || level === 2 || level === 3 || level === 4) return chain.setHeading({ level }).run();

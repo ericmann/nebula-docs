@@ -211,3 +211,12 @@ test("arrow keys move between toolbar controls", async ({ page }) => {
   await page.keyboard.press("Tab");
   expect(await page.evaluate(() => document.querySelector(".nebula-toolbar")!.contains(document.activeElement))).toBe(false);
 });
+
+test("Title applies to the only line of a new document", async ({ page }) => {
+  await openDoc(page, [p("Only")]);
+  await selectWord(page, "Only");
+  await page.getByRole("combobox", { name: "Paragraph style" }).selectOption({ label: "Title" });
+  const doc = await json(page);
+  expect(doc.content!.map((n) => n.type)).toEqual(["title", "paragraph"]);
+  expect(JSON.stringify(doc.content![0])).toContain("Only");
+});

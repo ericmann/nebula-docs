@@ -70,6 +70,20 @@ async function cursorAfter(page, needle) {
   await page.keyboard.press("End");
 }
 
+/** The stale step leaves its text in the draft buffer (only a successful save clears it), so opening the document
+ * again offers it back: discard that offer. */
+async function discardDraftOffer(page) {
+  const dialog = page.getByRole("dialog", { name: "Unsaved text on this device" });
+  try {
+    await dialog.waitFor({ timeout: 5000 });
+  } catch {
+    return false;
+  }
+  await dialog.getByRole("button", { name: "Discard" }).click();
+  await dialog.waitFor({ state: "hidden", timeout: 5000 });
+  return true;
+}
+
 async function is404(page, path) {
   const r = await get(page, path);
   const heading = ((await page.locator("h1").first().textContent().catch(() => "")) || "").trim();
@@ -100,13 +114,17 @@ export const steps = [
       await openDoc(page);
       await waitEditable(page);
       await page.locator(SHEET).first().click();
-      await setStyle(page, "Title");
-      await page.locator(SHEET).first().focus();
+      // Each style is set with the cursor in its typed line, then Enter starts the next block.
       await page.keyboard.type(text.title);
-      await page.keyboard.press("Enter");
+      await setStyle(page, "Title");
+      // A Title on the only line adds an empty paragraph below it: move into that one.
+      await page.locator(SHEET).first().focus();
+      await page.keyboard.press("End");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.type(text.heading);
       await setStyle(page, "Heading 1");
       await page.locator(SHEET).first().focus();
-      await page.keyboard.type(text.heading);
+      await page.keyboard.press("End");
       await page.keyboard.press("Enter");
       await setStyle(page, "Body text");
       await page.locator(SHEET).first().focus();
@@ -128,9 +146,11 @@ export const steps = [
       state.rev = await waitSaved(page, 0);
       const counts = await page.evaluate((sel) => {
         const root = document.querySelector(sel);
-        return { ul: root.querySelectorAll("ul").length, table: root.querySelectorAll("table").length, h: root.querySelectorAll("h1, h2").length };
+        return { ul: root.querySelectorAll("ul").length, table: root.querySelectorAll("table").length, h: root.querySelectorAll("[data-level]").length };
       }, SHEET);
-      if (counts.ul < 1 || counts.table < 1) throw new Error(`structure missing: ${JSON.stringify(counts)}`);
+      if (counts.ul < 1 || counts.table < 1 || counts.h < 1) throw new Error(`structure missing: ${JSON.stringify(counts)}`);
+      const titled = ((await page.locator(`${SHEET} [data-type=title]`).first().textContent().catch(() => "")) || "").trim();
+      if (titled !== text.title) throw new Error(`the title line is not a Title block ("${titled}")`);
       return `Saved · version ${state.rev}`;
     },
   },
@@ -155,6 +175,7 @@ export const steps = [
       await cursorAfter(page, text.paragraph);
       await pickFrom(page, "Insert", "Footnote");
       await page.locator(`${SHEET} sup.footnote-ref`).first().waitFor({ timeout: 10000 });
+      await page.locator(`${SHEET} li[data-type=footnote]`).first().click();
       await page.keyboard.type(text.note);
       await cursorAfter(page, text.paragraph);
       const png = await page.evaluate(() => {
@@ -179,7 +200,8 @@ export const steps = [
       await openDoc(page);
       const refs = await page.locator(`${SHEET} sup.footnote-ref`).count();
       if (refs < 1) throw new Error("footnote reference missing after reload");
-      if (!(await sheetText(page)).includes(text.note)) throw new Error("footnote text missing after reload");
+      const noteText = (await page.locator(`${SHEET} li[data-type=footnote]`).first().textContent()) || "";
+      if (!noteText.includes(text.note)) throw new Error("footnote text missing after reload");
       const img = page.locator(`${SHEET} img[data-image-id]`).first();
       if ((await img.count()) === 0) throw new Error("image missing after reload");
       state.imageId = Number(await img.getAttribute("data-image-id"));
@@ -240,6 +262,7 @@ export const steps = [
       const writer = await context.newPage();
       await openDoc(writer);
       await waitEditable(writer);
+      await discardDraftOffer(writer);
       await cursorAfter(writer, text.paragraph);
       await writer.keyboard.type(text.unsaved);
       // Let the draft buffer write (one animation frame), but close before the idle save fires.
