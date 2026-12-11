@@ -165,7 +165,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-07 Narrow layout: read and comment below 900 px
 - [x] P8-08 Demo document source: the operating plan
 - [x] P8-09 Demo document sources: the other nine
-- [ ] P8-10 Demo generator: Markdown to bodies
+- [x] P8-10 Demo generator: Markdown to bodies
 - [ ] P8-11 Demo loader: folders, documents, access
 - [ ] P8-12 Demo loader: threads, versions, stars and notifications
 - [ ] P8-13 Demo plan page-count test
@@ -1310,3 +1310,9 @@ Placeholders filled with fictional figures; ~2,350 body words; no capitalized "D
 ### P8-09 — 1be8625
 
 docs/fixtures/demo-docs/: supplier-onboarding-policy (supplier-policy, 1 open by maya), checkout-incident-review (checkout-review, 9 open by dev/maya), warehouse-lease-renewal-letter (lease-letter), peak-season-staffing-memo (staffing-memo, 2 open by maya/renee), returns-handbook, board-update-november (board-update), returns-carrier-contract-notes (carrier-notes), vendor-scorecard-template (vendor-scorecard), holiday-shipping-cutoffs. Same front matter as P8-08 (threads may be YAML flow maps; versions []). Mock thumbnail sentences verbatim as the first two paragraphs. Each has at least one GFM table; some numbered/bulleted lists. Note: demo-org.json says plan openThreads 3 but the mock and P8-08 have 4 open (incl. detached) - P8-10 should follow the md.
+
+### P8-10 — 15038db
+
+tools/gen-demo.mjs now also reads docs/fixtures/demo-docs/*.md (js-yaml from eslint's tree + markdown-it + footnote) -> sp/data/demoContent.ts: types DemoAnchor, DemoReply, DemoThread {authorKey, open, anchor, daysAgo, time, body, replies}, DemoVersion {rev, kind, label, authorKey, daysAgo, time, blocks}, DemoContent {key, headerText, blocks: string[], footnotes: string|null, threads, versions}; DEMO_CONTENT: DemoContent[]; demoBody(content, count) -> stored body string (first count blocks, 0 = all, + footnotes). Also docs/fixtures/demo-docs/bodies.json {key: {body, threads[{authorKey, open, anchor, expect}]}}.
+Ids: keyPrefix(key) (FNV-1a base36, 8 chars) + index base36 pad 4. Headings: ## -> level 1. Title node from front matter. Plan: 66 body blocks + footnotes; version blocks updated 33/45/51/57/61/63/65/0.
+Module ~100 KB, one module; compiler-mem 251 MB. Tests: demo-bodies.spec.ts (4). test:editor 316 green. Regeneration diff clean.
