@@ -130,14 +130,14 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-09 Data: admin counts and document lists {stream: server}
 - [x] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [x] P6-11 Pages: share, and folder sharing {stream: server}
-- [~] P6-12 Pages: notifications and the rail count {stream: server}
+- [x] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
 - [x] P6-16 Comment highlights {stream: client}
 - [x] P6-17 Starting a thread {stream: client}
 - [x] P6-18 Comment cards in the margin {stream: client}
-- [ ] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
+- [~] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
 - [ ] P6-21 Refreshed anchors on save {stream: client}
 - [ ] P6-22 Wire the thread transport into server.ts
@@ -1109,3 +1109,10 @@ client/ui/commentCard.ts: buildCommentCard({thread, state, selected, nowMs}) -> 
 main.ts (outside Files touched, 2 lines): margin built before composer; composer onThreads -> margin.setThreads. P6-19 actions should call composer.setThreads(list) (composer is not yet kept in a variable in main.ts) so highlights, warning and cards all refresh.
 Interpretation: frame.ts unchanged (stack not re-centred with margin: zoomControl owns sheet margins/fit width). "N open" includes detached. Count line at page top margin; first-line anchors' cards pushed below it.
 Tests: tests/editor/comment-cards.spec.ts (6). test:editor 206 green.
+
+### P6-12 — 3c17d12
+
+/notifications/ and /notifications/page/[n]/ (n>=2; added for paging, shared loader sp/app/notifications/load.ts notificationsData(ctx, page) -> null past the end -> 404). View sp/components/notificationList.tsx NotificationList: ul.notification-list > li[data-notification-id].notification(.unread) > a.notification-link href /notifications/<id>/ with span.notification-new "New" (unread only), sentence, whenLabel time; empty state p.empty-state; pager nav[aria-label=Pages].
+/notifications/[id]/: notifications.open during render then redirect(href); NotFound/foreign -> 404.
+sp/data/shell.ts railData.unreadCount = notifications.unreadCount(actor); rail component already renders the badge (no rail.tsx change).
+CSS for the list appended to sp/app/app.css.
