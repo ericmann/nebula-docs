@@ -33,8 +33,9 @@ async function toPerson(m: MemberRecord): Promise<Person> {
   return { id: m.id, displayName: m.displayName, orgRole: m.orgRole, status: m.status, isDemo: m.isDemo, createdAt: m.createdAt, ownedDocs: owned };
 }
 
-// A visitor joins with the organization's join code; the member waits as pending (stored as guest) until approved.
-export async function createPending(userId: number, displayName: string, joinCode: string, nowMs: number): Promise<{ memberId: number }> {
+// Joining is open: any signed-in visitor becomes an active member at once, with no join code and no approval.
+// (docs/SPEC.md 6.7 describes a join code and a pending state; the operator removed both for this deployment.)
+export async function createJoined(userId: number, displayName: string, nowMs: number): Promise<{ memberId: number }> {
   const existing = await db.system.accounts.get({ userId: userId });
   if (existing) throw new Conflict("already_joined", null, "You have already joined.");
   const codes: string[] = [];
@@ -42,13 +43,12 @@ export async function createPending(userId: number, displayName: string, joinCod
   const orgs = await db.system.org.list({ orderBy: { id: "asc" }, limit: 1 });
   const org = orgs[0];
   if (!org) throw new Conflict("not_set_up", null, "The organization is not set up.");
-  if (joinCode.trim() !== org.joinCode) codes.push("code_wrong");
   if (codes.length > 0) throw new Invalid(codes);
   const nowSec = Math.floor(nowMs / 1000);
   const member = await db.system.members.create({
     displayName: displayName.trim(),
-    orgRole: "guest",
-    status: "pending",
+    orgRole: "member",
+    status: "active",
     isDemo: false,
     createdAt: nowSec,
   });

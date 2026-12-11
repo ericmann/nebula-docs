@@ -7,11 +7,11 @@ import { nowMs } from "../platform/clock";
 import * as members from "../data/members";
 import { idFrom, orgRoleFrom, toHttpError } from "./guard";
 
-export const join = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { displayName: string; joinCode: string }) => {
+export const join = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { displayName: string }) => {
   try {
     const v = await visitor(ctx);
     if (v.userId === null) throw new Forbidden("sign_in");
-    return await members.createPending(v.userId, String(input.displayName), String(input.joinCode), nowMs());
+    return await members.createJoined(v.userId, String(input.displayName), nowMs());
   } catch (e) {
     return toHttpError(e);
   }
