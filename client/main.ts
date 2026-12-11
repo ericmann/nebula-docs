@@ -22,6 +22,7 @@ import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
 import { buildOutlineRail } from "./ui/outlineRail";
 import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
+import { mountPreview } from "./ui/preview";
 import { buildSetupPanel } from "./ui/setupPanel";
 import { buildStatusBar } from "./ui/statusBar";
 import { mountThumbnails } from "./ui/thumbs";
@@ -245,6 +246,7 @@ export function mount(root: HTMLElement): MountHandle {
     void mountThumbnails(root);
   }
   if (kind === "editor") handle.editor = mountEditor(root);
+  if (kind === "preview") handle.editor = mountPreview(root)?.editor ?? null;
   handles.set(root, handle);
   root.dataset.nebulaReady = "1";
   return handle;
