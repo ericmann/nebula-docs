@@ -166,7 +166,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-08 Demo document source: the operating plan
 - [x] P8-09 Demo document sources: the other nine
 - [x] P8-10 Demo generator: Markdown to bodies
-- [ ] P8-11 Demo loader: folders, documents, access
+- [x] P8-11 Demo loader: folders, documents, access
 - [ ] P8-12 Demo loader: threads, versions, stars and notifications
 - [ ] P8-13 Demo plan page-count test
 - [ ] P8-14 Tune lock.heartbeatMs and lock.ttlMs
@@ -1316,3 +1316,11 @@ docs/fixtures/demo-docs/: supplier-onboarding-policy (supplier-policy, 1 open by
 tools/gen-demo.mjs now also reads docs/fixtures/demo-docs/*.md (js-yaml from eslint's tree + markdown-it + footnote) -> sp/data/demoContent.ts: types DemoAnchor, DemoReply, DemoThread {authorKey, open, anchor, daysAgo, time, body, replies}, DemoVersion {rev, kind, label, authorKey, daysAgo, time, blocks}, DemoContent {key, headerText, blocks: string[], footnotes: string|null, threads, versions}; DEMO_CONTENT: DemoContent[]; demoBody(content, count) -> stored body string (first count blocks, 0 = all, + footnotes). Also docs/fixtures/demo-docs/bodies.json {key: {body, threads[{authorKey, open, anchor, expect}]}}.
 Ids: keyPrefix(key) (FNV-1a base36, 8 chars) + index base36 pad 4. Headings: ## -> level 1. Title node from front matter. Plan: 66 body blocks + footnotes; version blocks updated 33/45/51/57/61/63/65/0.
 Module ~100 KB, one module; compiler-mem 251 MB. Tests: demo-bodies.spec.ts (4). test:editor 316 green. Regeneration diff clean.
+
+### P8-11 — 10a8afa
+
+sp/data/demo.ts load(): members -> loadFolders (by name+parent among demo folders; ids map) -> loadDocuments (by title among demo docs; rev = newest fixture version rev or 1; body demoBody(c,0) via bodies.writeChunks under bodyKeyFor(id, rev), then documents row bodyKey/size/wordCount; trashedAt for trashedDaysAgo; doc grants + home account homeRole grant via ensureGrant (skips when the member already has a grant on the target)) -> folder grants. Times nowSec - days*86400. status(): stateOf(members, folders, docs-with-body) -> empty|partial|loaded.
+Admin page: partial reads "Demo data: partly loaded. Load demo data again to finish."
+demoContent.ts gains blockWords, footnoteWords, demoWordCount(content, n) (generator change).
+Compiler footgun: a `let x: {id:number}` assigned in if/else branches reads as possibly undefined (F4001); assign plain numbers inside each branch instead.
+compiler-mem 257 MB; sf check ok. Not run live yet (P9-05 seeds).
