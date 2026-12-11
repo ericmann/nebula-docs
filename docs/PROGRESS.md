@@ -185,7 +185,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-07 Persona walk and fixes
 - [x] P9-08 Run the daily cron once
 - [x] P9-09 Phase 9 end: push and manual check
-- [ ] P10-01 Read the HyperFrames references; storylines and film spec
+- [x] P10-01 Read the HyperFrames references; storylines and film spec
 - [ ] P10-02 Scaffold video/: init, fonts, config, lint and scripts
 - [ ] P10-03 The script
 - [ ] P10-04 Facts and build tools
@@ -1411,3 +1411,8 @@ Outcome: Cron: NOT RUN (human) - no .flight/env / CRON_KEY in this checkout. Not
 docs/manual-checks.md "## Phase 9": Tidewater with ten documents; plan nine pages, 4 open/1 detached/11 resolved, eight versions; View as each persona vs docs/persona-walk.md; cron with CRON_KEY (may need a cron declaration in spacefast.config.ts); drop spike tables; decide whether to open the Space. Each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed to origin.
 Manual check: NOT VERIFIED (human)
+
+### P10-01 — a4a0b6c
+
+Read all listed HyperFrames/media-use references and docs/platform/sextant-video. video/STORYLINES.md: A "One plan, from a blank page to print" (PICKED), B "The printout comes first", C "Twelve attachments, one document". video/SPEC.md: spec.md template plus a full restatement of SPEC 6.9 (viewer, 10 chapters, owner decisions, script/narration/capture/look/motion/sound/structure/captions/review/render/delivery).
+Tools: hyperframes 0.10.34 via ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs (no project-local install); ffmpeg and ffprobe present. ELEVENLABS_API_KEY NOT present in the run environment, so narration (later task) will block per the owner decision unless the operator provides it.
