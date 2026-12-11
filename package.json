@@ -13,6 +13,7 @@
     "space:status": "node tools/sf.mjs versions list --json",
     "space:logs": "node tools/sf.mjs logs runtime --limit 100 --json",
     "space:session": "node tools/session.mjs",
+    "space:seed": "node tools/seed.mjs",
     "build:client": "node tools/build-client.mjs",
     "test:editor": "node tools/test-editor.mjs"
   },
