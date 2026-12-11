@@ -123,7 +123,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-02 Core: notifications {stream: server}
 - [x] P6-03 Data: notifications {stream: server}
 - [x] P6-04 Data: grants and general access {stream: server}
-- [ ] P6-05 Data: ownership transfer and people with access {stream: server}
+- [x] P6-05 Data: ownership transfer and people with access {stream: server}
 - [ ] P6-06 Data: threads — create, reply, list {stream: server}
 - [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [ ] P6-08 Maintenance tick and the cron route {stream: server}
@@ -1029,3 +1029,11 @@ Access: doc via documents.loadFor(doc.share) (NotFound if unreadable, Forbidden 
 Errors: Invalid not_active (missing or inactive member), is_owner, bad_role, bad_access, bad_target.
 Audit actions: doc.share/folder.share, doc.unshare/folder.unshare, doc.general_access. shareSet always audits + notifies "shared" (folder: documentId 0, folderId set). shareRemove of a missing grant is a no-op without audit.
 Rules test "admin, manage, share and transfer functions write an audit row" passes. sf check verified with a temporary uncommitted probe mutation (sf check does real type checking of reachable modules).
+
+### P6-05 — 79b5efa
+
+sp/data/grants.ts adds transferOwnership(actor, documentId, newOwnerId, nowMs) -> { ok }; listAccess(actor, documentId, nowMs) -> AccessRow[]; listFolderAccess(actor, folderId, nowMs) -> AccessRow[]. Exports AccessRow { memberId, name, orgRoleLabel, roleLabel, grantRole: GrantRole|null, source: "owner"|"direct"|"folder", from, editable } and AccessSource.
+Transfer: loadFor(doc.transfer) (works trashed), Invalid not_active / is_owner, deletes new owner's doc grant, previous owner gets editor grant only when actor === previous owner and still active; audit "doc.transfer"; notify "ownership".
+listAccess order: owner, direct grants, folder-derived; each group name lower-cased then memberId. from: "Created the document" / "Added by <name|you>, Dec 2[, yyyy]" / Folder "<root / ... / folder>" (folder giving the highest role, nearest on ties).
+Interpretation: nowMs added to both list functions; date helper duplicated locally (sp/data may not import sp/components/when.ts); null effective role falls back to the grant's label.
+Codebase note: sf check loses null-narrowing of a row property across an await (doc.folderId); copy it into a local const first.
