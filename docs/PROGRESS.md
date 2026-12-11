@@ -202,7 +202,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-15 Chapter 5: share with the people you choose
 - [x] P10-16 Chapter 6: review
 - [x] P10-17 Chapter 7: Word in, paper out
-- [ ] P10-18 Chapter 8: who runs it
+- [x] P10-18 Chapter 8: who runs it
 - [ ] P10-19 Chapter 9: how it is built
 - [ ] P10-20 Chapter 10: close
 - [ ] P10-21 Sound and the mix
@@ -1757,3 +1757,13 @@ Interpretation:
 - Round trip: there is no Word capture, so the outline is ringed.
 - The Download button is only hovered, since the download shows no visible change.
 Chapter seam ch7 to ch8: a page turn onto ch8-people.png at the top-wide view (a full page, 3200x9416), so c8-people starts at H.wide(img, true) with the turned back sliding away.
+
+### P10-18 — 618feb0
+
+Four scenes in video/compositions/ch08/: c8-people, c8-wren, c8-transfer, c8-audit. The admin captures are full pages (about 9400 px), so the camera travels from the top to each measured section.
+Interpretation:
+- Approve sits at the right end of Wren's measured row.
+- The transfer controls were not measured. The first recovery row sat where the measured status line stands, with its select and button at 42% and 53% across the recovery section.
+- The point that admins see titles and owners, never the text, is made by ringing that measured note (ch8-audit "note") with the label "without opening or reading them".
+Also fixed here (ch05/ch07, outside Files touched): hyperframes check craft warnings for labels leaving too early, and a gsap_tween_tail on a too-short ring window. `node tools/hf.mjs check --json` now reports only the expected dead_stretch over unbuilt ch9/ch10 and the first-host lint warning.
+Chapter seam ch8 to ch9: an ink sheet (#16181D, full 1920x1080) slides up over everything (expo.out 0.9 s, ending at scene end), so ch9's first frame must be full ink ground.
