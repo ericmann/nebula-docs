@@ -17,7 +17,7 @@
   },
   "usage": {
     "source": "usage.jsonl",
-    "records": 16,
+    "records": 17,
     "superseded": 4,
     "unread": {
       "unparsed": 0,
@@ -42,16 +42,16 @@
   },
   "wall": {
     "startedAt": "2026-12-10T16:03:18.712Z",
-    "endedAt": "2026-12-11T18:13:47.098Z",
-    "seconds": 94228,
+    "endedAt": "2026-12-11T18:14:03.650Z",
+    "seconds": 94245,
     "stageSeconds": {
       "plan": 2646,
       "implement": 64765,
       "review": 2782,
-      "summarize": 115
+      "summarize": 131
     },
     "activateSeconds": {},
-    "idleSeconds": 23920
+    "idleSeconds": 23921
   },
   "rounds": [
     {
@@ -175,24 +175,25 @@
       "runner": "anthropic",
       "locality": "remote",
       "family": "claude",
-      "usage": null,
-      "reported": null,
-      "requests": null,
-      "input": null,
-      "output": null,
-      "cacheRead": null,
-      "cacheWrite": null,
-      "activeSeconds": null,
-      "outputPerActiveSecond": null,
-      "stageSeconds": null,
-      "toolSeconds": null,
-      "longestToolSeconds": null,
-      "otherSeconds": null,
-      "toolCalls": null,
-      "toolErrors": null,
-      "apiErrors": null,
-      "cost": null,
-      "costSource": null
+      "reported": [
+        "claude-opus-5-5"
+      ],
+      "requests": 11,
+      "input": 22,
+      "output": 13341,
+      "cacheRead": 564826,
+      "cacheWrite": 89917,
+      "activeSeconds": 105,
+      "outputPerActiveSecond": 127.4,
+      "stageSeconds": 131,
+      "toolSeconds": 22,
+      "longestToolSeconds": 13,
+      "otherSeconds": 4,
+      "toolCalls": 33,
+      "toolErrors": 2,
+      "apiErrors": 0,
+      "cost": 1.099209,
+      "costSource": "rates"
     },
     "controller": {
       "model": null,
@@ -222,15 +223,13 @@
     }
   },
   "totals": {
-    "requests": 2752,
-    "input": 5566,
-    "cacheRead": 944813476,
-    "cacheWrite": 11399799,
-    "output": 2578222,
-    "cost": 348.991865,
-    "missing": [
-      "summarizer"
-    ]
+    "requests": 2763,
+    "input": 5588,
+    "cacheRead": 945378302,
+    "cacheWrite": 11489716,
+    "output": 2591563,
+    "cost": 350.091074,
+    "missing": []
   },
   "tasks": {
     "total": 214,
@@ -259,9 +258,9 @@
     "repeatRefusals": 0
   },
   "tree": {
-    "commits": 481,
+    "commits": 482,
     "filesChanged": 464,
-    "insertions": 93941,
+    "insertions": 93987,
     "deletions": 261
   }
 }
