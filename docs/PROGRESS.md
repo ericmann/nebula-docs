@@ -120,7 +120,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-08 Phase 5 publish and live walk
 - [x] P5-09 Phase 5 end: push and manual check
 - [x] P6-01 Phase 6 wiring: the thread seam
-- [ ] P6-02 Core: notifications {stream: server}
+- [x] P6-02 Core: notifications {stream: server}
 - [ ] P6-03 Data: notifications {stream: server}
 - [ ] P6-04 Data: grants and general access {stream: server}
 - [ ] P6-05 Data: ownership transfer and people with access {stream: server}
@@ -132,7 +132,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P6-11 Pages: share, and folder sharing {stream: server}
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
-- [ ] P6-14 Client core: anchors {stream: client}
+- [~] P6-14 Client core: anchors {stream: client}
 - [ ] P6-15 Client core: card layout {stream: client}
 - [ ] P6-16 Comment highlights {stream: client}
 - [ ] P6-17 Starting a thread {stream: client}
@@ -992,3 +992,10 @@ client/platform/server.ts: Server gains listThreads/createThread(docId, anchor, 
 tools/harness/memoryServer.ts: per-doc StoredThread[]; Viewer {name, caps} (default "You", emptyHead caps); mine = author == viewer.name; canDelete = !deleted && (mine || caps.breakLock); canResolve = caps.edit || (author && caps.comment); writes 403 forbidden / 422 invalid_input (validateComment, config.limits.commentMax); delete keeps row deleted:true body ""; only-comment delete removes thread; save applies AnchorUpdate to that doc's threads; readHead.threads fresh; createdAt counter.
 harness.ts: nebulaHarness.setViewer(viewer), seedThreads(docId, threads).
 Tests: server.spec.ts +5 (13). test:editor 187 green.
+
+### P6-02 — 216423c
+
+sp/lib/notify.ts: exports type NotifyFacts, dedupeKey(kind: string, documentId, threadId: number | null, actorId) -> "<kind>:<doc>:<thread or 0>:<actor>", recipients(kind: string, facts): number[].
+recipients: candidates per kind via plain ifs, sorted ascending numerically, deduplicated, actor removed; unknown kind -> [].
+Tests: tests/lib/notify.test.ts, 9 named tests from the task.
+Interpretation: editorIds is assumed to be already only editors with a named grant (data layer filters); kind is a plain string; zero ids are not filtered, so callers must fill only the fields for the kind (others default 0 is harmless only if no member has id 0).
