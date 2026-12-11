@@ -137,7 +137,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-16 Comment highlights {stream: client}
 - [x] P6-17 Starting a thread {stream: client}
 - [x] P6-18 Comment cards in the margin {stream: client}
-- [~] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
+- [x] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [ ] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
 - [ ] P6-21 Refreshed anchors on save {stream: client}
 - [ ] P6-22 Wire the thread transport into server.ts
@@ -1121,3 +1121,12 @@ CSS for the list appended to sp/app/app.css.
 
 /admin/: sp/components/counts.tsx (not sp/ui: F1003) Counts (section aria-label "Counts", four .count-block: People "N members, N guests, N pending"; Documents "N in the trash"; Storage "Text N MB, images N MB"; "Saves, last <countDays> days" "N conflicts") and Recovery (section aria-label "Document recovery", li.recovery-row[data-doc-id]; orphaned: select aria-label "New owner of <title>" + button "Transfer ownership" aria "Transfer ownership of <title>" -> adminTransferDocument; trashed: button "Restore" aria "Restore <title>" -> adminRestoreDocument; detail lines per task).
 Interpretation: rendered via AdminPage's single `extra` slot (div.admin-extra: counts, recovery, demo) above People, since adminPage.tsx is not in the files; MB decimal; today/yesterday as words; owners = active non-guests. Each view writes admin.counts + admin.list_documents audit rows.
+
+### P6-19 — 32b8d56
+
+commentCard.ts: buildCommentCard({thread, state, selected, nowMs, canComment, actions?: CardActions{reply, edit, remove, resolve, reopen, relayout}}). Actions only on the selected card, each from a server boolean: textarea "Reply to <author>" (caps.comment && open; Enter sends, Shift+Enter newline, Escape leaves), "Edit comment" (mine; textarea "Edit comment" + Save/Cancel), "Delete comment" (canDelete; confirm "Delete this comment?" + Delete/Cancel), "Resolve thread"/"Reopen thread" (canResolve). role=alert sentence on refusal; "edited" span (.nebula-card-edited).
+commentsMargin.ts: reads docId/caps from the mount root's data-doc-id/data-caps (page writes them from the server; main.ts untouched); actions call getServer().reply/editComment/deleteComment/resolveThread/reopenThread then setCommentThreads + re-render. Refusal sentences mapped by code (forbidden/not_found/rate_limited/network). Cards rebuilt only when threads/selection/states change (key), else re-placed in place (keeps reply drafts).
+Known gap: the composer's openThreadsMax warning does not refresh after margin actions (composer not reachable without main.ts).
+Also changed tests/editor/comment-cards.spec.ts (P6-18) to poll positions (race with late re-placement).
+Inline styles for new controls (comments.css not in Files touched). Reopen is only reachable once P6-20 shows resolved threads with buildCommentCard.
+Tests: tests/editor/comment-actions.spec.ts (7). test:editor 213 green.
