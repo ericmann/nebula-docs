@@ -122,7 +122,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-01 Phase 6 wiring: the thread seam
 - [x] P6-02 Core: notifications {stream: server}
 - [x] P6-03 Data: notifications {stream: server}
-- [ ] P6-04 Data: grants and general access {stream: server}
+- [~] P6-04 Data: grants and general access {stream: server}
 - [ ] P6-05 Data: ownership transfer and people with access {stream: server}
 - [ ] P6-06 Data: threads — create, reply, list {stream: server}
 - [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
@@ -133,7 +133,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [ ] P6-12 Pages: notifications and the rail count {stream: server}
 - [ ] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
-- [~] P6-15 Client core: card layout {stream: client}
+- [x] P6-15 Client core: card layout {stream: client}
 - [ ] P6-16 Comment highlights {stream: client}
 - [ ] P6-17 Starting a thread {stream: client}
 - [ ] P6-18 Comment cards in the margin {stream: client}
@@ -1014,3 +1014,10 @@ sp/data/notifications.ts: notify(actor, kind: NotifyKind, target {documentId, fo
 Exports types NotifyKind, NotifyTarget, NotificationRow, NotificationPage.
 Interpretation: list takes nowMs (factsFor needs it). Unreadable/gone target -> title null, sentence uses "a document"/"a folder". Folder shares: pass folderId (documentId 0), key is dedupeKey(kind+"_folder", folderId, ...), href /folder/<id>/. Inactive actor: notify/list Forbidden, open NotFound, unreadCount 0.
 Codebase note: tsc does not include sp/data and sf check only compiles modules reachable from an action/page/route, so an unreferenced sp/data file is unchecked; I checked it with a temporary uncommitted mutation calling all four functions (sf check ok).
+
+### P6-15 — 84389ed
+
+client/lib/cards.ts exports stackCards(cards, gapPx) and types CardBox {id, anchorTop, height}, CardTop {id, top}.
+Tests: tests/client/cards.test.ts (5 named tests; the collision test also asserts the input is not mutated).
+Interpretation: result is in sorted order (anchorTop asc, then id asc), not input order. gapPx is a caller argument; there is no card-gap key in config (stream may not edit config.ts) - the UI task should add/choose one.
+Note: tests/editor/outline.spec.ts "choosing a row moves the selection to that heading" flaked once (focused:false) under parallel-stream load; passed 3/3 alone and on the re-run of the full suite.
