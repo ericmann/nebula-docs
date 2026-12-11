@@ -1,0 +1,22 @@
+/* Comment highlights (client/editor/commentDecorations.ts; docs/SPEC.md 6.6 "Comments"; docs/mock/README.md
+   tokens: comment highlight #FFE58A, paragraph tint #FFF6D6, accent #3D4EE8). Decorations only: none of this
+   enters the document. */
+.nebula-editor .nebula-comment-highlight {
+  background-color: #ffe58a;
+}
+.nebula-editor .nebula-comment-block {
+  background-color: #fff6d6;
+}
+.nebula-editor .nebula-comment-highlight.nebula-comment-selected,
+.nebula-editor .nebula-comment-block.nebula-comment-selected {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+
+@media print {
+  html.nebula-printing .nebula-comment-highlight,
+  html.nebula-printing .nebula-comment-block {
+    background: none !important;
+    outline: none !important;
+  }
+}
