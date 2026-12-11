@@ -66,13 +66,13 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-10 Data: reading the head {stream: server}
 - [x] P3-11 Data: bodies.save {stream: server}
 - [x] P3-12 Data: locks {stream: server}
-- [~] P3-13 Data and route: images {stream: server}
+- [x] P3-13 Data and route: images {stream: server}
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
 - [ ] P3-15 Page: /d/[id]/ with the mount element {stream: server}
 - [x] P3-16 Client core: ascii and words {stream: client}
 - [x] P3-17 Client core: outline and find {stream: client}
 - [x] P3-18 Block ids {stream: client}
-- [ ] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
+- [~] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [ ] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
 - [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [ ] P3-22 Font and size controls {stream: client}
@@ -622,3 +622,11 @@ Tests: tests/client/blockId.test.ts (4), tests/editor/block-ids.spec.ts (7).
 Interpretation: also edited tests/editor/schema-text.spec.ts (outside Files touched): its exact round-trip used id null, impossible once ids are filled; now uses valid ids.
 HARNESS: Tiptap chain().focus() lands next animation frame; wait for view.hasFocus() before keyboard presses (helper focused() in block-ids.spec.ts).
 Note: the footnotes container is recreated by FootnoteSync when note order changes, so its own id is not stable (notes keep theirs).
+
+### P3-13 — b3176d5
+
+Digest Image recipe (storage) overrides the task signature.
+sp/data/images.ts: type ImageFileMeta {id, mime, size, ownerId, url}; put(actor, documentId, file: ImageFileMeta|null, uploaderUserId, nowMs): {imageId} (loadFor doc.edit; NotFound if file null; Forbidden unless file.ownerId === uploaderUserId; Invalid bad_type/too_large from config.image; images row storageRef = String(file.id)). get(actor, imageId, nowMs): {storageRef, mime} (image.read via factsFor, else NotFound).
+sp/app/api/img/[id]/route.ts: access "authenticated", GET: requireActor -> images.get -> ctx.files.imageFiles.get(Number(storageRef)) -> 302 to meta.url, cache-control private, no-store; any failure 404.
+Footgun: sf check refuses passing ctx.files.imageFiles as a function argument (F4001 "expects { get: a function }"), so bucket calls live in the handler (route / action), and the data layer gets metadata.
+For P3-29: the imagePut action must read file = await ctx.files.imageFiles.get(fileId) and uploaderUserId = (await visitor(ctx)).userId, then call images.put.
