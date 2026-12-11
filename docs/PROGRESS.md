@@ -44,7 +44,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-02 Core: library ordering and trash
 - [x] P2-03 Data: folders
 - [x] P2-04 Data: documents — facts, create, rename, move
-- [ ] P2-05 Data: trash, restore, delete forever, stars, opens
+- [x] P2-05 Data: trash, restore, delete forever, stars, opens
 - [ ] P2-06 Data: library lists
 - [ ] P2-07 Actions: folders and documents
 - [ ] P2-08 Pages: home with the document table
@@ -467,3 +467,9 @@ Trashed folders read as NotFound. Invalid codes from validateFolderName / valida
 sp/data/documents.ts: type DocRow (all columns), Loaded {facts, row}, DocMeta {id, title, folderId, crumbs, ownerId, ownerName, rev, caps, trashed}. factsFor(actor, id) -> Loaded (NotFound if missing); loadFor(actor, id, action in doc.read|edit|trash|share|history|comment) (NotFound if can't read & can't act, else Forbidden); factsFromRow(row, docGrant, folders, folderGrants); docGrantFor(memberId, docId); getRow(id); memberName(id).
 create(actor, title, folderId|null, nowMs) -> {id} (doc.create; folder.manage on folder; org default access; rev 1; chunk seq 0 emptyBody under bodyKeyFor(id,1); "Untitled document"); rename(actor, id, title, nowMs) (doc.edit); move(actor, id, folderId|null, nowMs) (doc.trash + folder.manage); meta(actor, id).
 Select defaults (paper etc.) come from schema defaults (config values are typed string by compiler).
+
+### P2-05 — 4cd2129
+
+SIGNATURE CHANGE: documents.factsFor(actor, id, nowMs), loadFor(actor, id, action, nowMs) (actions now also doc.restore_trash|doc.delete|doc.transfer), meta(actor, id, nowMs). isGone(row, nowMs) (purgeDue).
+documents.trash(actor, id, nowMs) (doc.trash; clears lock), restoreFromTrash(actor, id, nowMs) (doc.restore_trash; folder trashed/missing -> root; audit doc.restore_trash when not owner), deleteForever(actor, id, nowMs) (doc.delete; Invalid not_trashed), removeEverything(row) (chunks head+snapshots, snapshots, grants, threads+comments, stars, opens, image rows, notifications, doc) for cron reuse.
+sp/data/stars.ts: star/unstar(actor, docId, nowMs) (doc.read; idempotent), isStarred(actor, docId), recordOpen(actor, docId, nowMs) (read-first upsert; render-safe).
