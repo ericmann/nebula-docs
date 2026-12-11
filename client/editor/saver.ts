@@ -28,6 +28,7 @@ export type SaverOptions = { title?: () => string; reacquire?: () => Promise<boo
 
 export type Saver = {
   saveNow: () => void;
+  reset: (rev: number) => void;
   resume: () => void;
   setBaseRev: (rev: number) => void;
   baseRev: () => number;
@@ -44,6 +45,21 @@ function wordsOf(editor: Editor): number {
 export function bodyOf(editor: Editor): string {
   const json = editor.getJSON();
   return toAsciiJson({ schemaVersion: config.body.schemaVersion, ...json });
+}
+
+// "Save as a copy": a new document titled "<title> (copy)" holding the local body, saved at the new document's
+// rev under its own lock. Resolves to the new document's id.
+export function saveAsCopy(editor: Editor, title: string): Promise<number> {
+  const server = getServer();
+  const body = bodyOf(editor);
+  const words = wordsOf(editor);
+  return server.createDocument(`${title} (copy)`, null).then(({ id }) =>
+    server
+      .acquireLock(id)
+      .then(() => server.readHead(id))
+      .then((head) => server.save(id, body, head.rev, words, []))
+      .then(() => id),
+  );
 }
 
 function asServerError(e: unknown): ServerError {
@@ -196,6 +212,18 @@ export function createSaver(
       }
       clear();
       fire();
+    },
+    // After the editor was replaced with the head (Reload on a stale save): nothing is unsaved, the base is the
+    // head's rev, and saving starts again from the next change. The draft buffer is left as it is.
+    reset: (next: number) => {
+      clear();
+      rev = next;
+      dirty = false;
+      held = false;
+      again = false;
+      attempt = 0;
+      lockRetried = false;
+      setState("saved");
     },
     resume: () => {
       held = false;

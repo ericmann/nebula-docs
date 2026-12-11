@@ -5,14 +5,17 @@ import type { Editor } from "@tiptap/core";
 import type { Caps, Head } from "../sp/lib/types";
 import { createEditor, loadBody } from "./editor/editor";
 import { createLock } from "./editor/lock";
-import { createSaver, type Saver } from "./editor/saver";
+import { createSaver, saveAsCopy, type Saver } from "./editor/saver";
+import { documentToHtml, htmlFileName } from "./editor/toHtml";
 import { fromAsciiJson } from "./lib/ascii";
 import { clearDraft, getDraft } from "./platform/draftBuffer";
-import { getServer } from "./platform/server";
+import { getServer, type ServerError } from "./platform/server";
+import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
 import { showDraftNotice } from "./ui/draftNotice";
 import { offerDraft } from "./ui/draftPrompt";
+import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
 import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
 import { buildToolbar, type Toolbar } from "./ui/toolbar";
@@ -86,12 +89,15 @@ function startEditing(
   status: SaveStatus,
 ): Promise<void> {
   let saver: Saver | null = null;
+  let stale: NoticeHandle | null = null;
+  let failure: NoticeHandle | null = null;
   const line = createLockLine(frame.desk, frame.sheet, () => {
     void lock.takeOver();
   });
   const lock = createLock(docId, {
     onMine: () => {
       line.hide();
+      if (stale !== null) return;
       setEditing(editor, toolbar, true);
       saver?.resume();
     },
@@ -100,12 +106,51 @@ function startEditing(
       line.show(holderName, caps.breakLock === true);
     },
   });
+  // stale: read-only with the newer-version notice; Reload replaces the text with the head, Save as a copy moves
+  // the local text into a new document. The draft stays in the buffer until one of them succeeds or is chosen.
+  const onStale = (error: ServerError) => {
+    setEditing(editor, toolbar, false);
+    stale?.remove();
+    stale = showConflictNotice(frame.desk, frame.sheet, error.detail?.editorName ?? "", {
+      reload: () => {
+        void getServer()
+          .readHead(docId)
+          .then((fresh) => {
+            loadBody(editor, fromAsciiJson(fresh.body));
+            saver?.reset(fresh.rev);
+            stale?.remove();
+            stale = null;
+            setEditing(editor, toolbar, lock.mine());
+          });
+      },
+      saveCopy: () => {
+        void saveAsCopy(editor, head.title).then((id) => {
+          window.location.assign(`/d/${id}/`);
+        });
+      },
+    });
+  };
+  // After the last retry: a persistent "Not saved" notice with Download a copy, until a save gets through.
+  const onGiveUp = () => {
+    if (failure !== null) return;
+    failure = showFailureNotice(frame.desk, frame.sheet, () => {
+      downloadFile(htmlFileName(head.title), documentToHtml(editor, head.title), "text/html");
+    });
+  };
   saver = createSaver(
     editor,
     docId,
     head.rev,
     {
-      onState: status,
+      onState: (state, rev) => {
+        status(state, rev);
+        if (state === "saved" && failure !== null) {
+          failure.remove();
+          failure = null;
+        }
+      },
+      onStale,
+      onGiveUp,
       onNoLock: () => {
         void lock.reacquire();
       },
@@ -126,8 +171,8 @@ function syncDocType(frame: Frame, editor: Editor): void {
 
 // Builds the frame, the editor and the toolbar at once (blank, read-only, toolbar hidden), then loads the head:
 // the body, the page setup, and, when caps.edit is true, the lock, the saver and the draft offer; editing (with
-// the toolbar) is on only while the lock is ours. Without data-doc-id (the
-// bare harness page) there is nothing to load and the blank sheet stays editable.
+// the toolbar) is on only while the lock is ours. Without data-doc-id (the bare harness page) there is nothing to
+// load and the blank sheet stays editable.
 function mountEditor(root: HTMLElement): Editor {
   const frame = buildFrame(root);
   const docId = readDocId(root);
