@@ -206,7 +206,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-19 Chapter 9: how it is built
 - [x] P10-20 Chapter 10: close
 - [x] P10-21 Sound and the mix
-- [ ] P10-22 Captions
+- [x] P10-22 Captions
 - [x] P10-23 Film README
 - [ ] P10-24 Review before render
 - [ ] P10-25 Render and verify
@@ -1792,3 +1792,12 @@ Interface sounds come from media-use's bundled set: click-soft on pointer presse
 video/tools/mix.mjs renders video/out/nebula-docs-walkthrough.mix.wav (narration plus sfx, master gain, limiter), solves the master gain (+5.4 dB) and writes masterGainDb and measured into sound.json. `mix.mjs --measure` reports -16.1 LUFS and -2.3 dBTP, exit 0. Sound files go in the ignored video/assets/sound/ (video/.gitignore line added).
 For P10-25: render.mjs should run video:build, then mix.mjs (the mix must follow the final timeline), and mux the mix wav as the audio track. Rerun mix.mjs whenever the timeline changes, for example after re-narrating c9-facts.
 lint.mjs check 7 (sound.json and <audio> ids) has self-tests.
+
+### P10-22 — 1682164
+
+video/tools/captions.mjs and the npm script video:captions write video/out/nebula-docs-walkthrough.vtt: 108 cues, at most 2 lines, about 42 characters (max 45).
+- Built from timeline text (facts filled, never `say`); a sentence end always closes a cue, and lines break at clause ends where possible.
+- Every cue is clamped inside its scene, and cues never overlap.
+- Self-check (WEBVTT, order, no overlap, at most 2 lines, joined text equals the scenes' text joined) runs on every write; exit 1 on failure.
+Timing when the spoken and shown word counts differ (the Kukulu respelling, ".docx", c9-facts' stale spoken numbers): proportional index mapping.
+For P10-25: rerun captions after the final video:build, then mux the vtt as a soft subtitle stream (mov_text in mp4).
