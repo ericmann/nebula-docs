@@ -106,8 +106,8 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-17 Fidelity fixtures
 - [!] P4-18 Page-fidelity test
 - [x] P4-19 Thumbnails on home
-- [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
-- [ ] P4-21 Phase 4 walk
+- [-] P4-20 Tune paging.debounceMs and paging.budgetMs
+- [x] P4-21 Phase 4 walk
 - [ ] P4-22 Phase 4 publish, live walk and repagination measurement
 - [ ] P4-23 Phase 4 end: push and manual check
 - [ ] P5-01 Phase 5 wiring: the snapshot seam
@@ -910,3 +910,13 @@ BLOCKED: Tried: tests/editor/fidelity.spec.ts as specified (pageReport vs pdfjs 
 client/ui/thumbs.ts: mountThumbnails(root) (called on library mounts in main.ts): sequential after fontsReady; renderThumb: readHead -> hidden .nebula-thumb-work (fixed, visibility hidden) with .nebula-sheet (+ .nebula-pages), createEditor(editable false), loadBody, doc type vars, setDocSetup -> wait 3 debounce + 2 frames -> clone sheet into .thumb-sheet as .nebula-thumb-sheet (inert, scale(frame.clientWidth / box.widthPx), origin 0 0), frame data-thumb="1"; editor destroyed, work area removed; errors keep the placeholder.
 Note: the thumbnail editors' pagination plugins call installPageReport, so window.nebulaDocs points at the last laid-out editor (fine on /home/, which has no main editor).
 Tests: thumbs.spec.ts (3). test:editor 176 green.
+
+### P4-20 — skipped
+
+SKIPPED: depends on P4-18
+
+### P4-21 — 32a6bee
+
+tools/walks/phase4.mjs: 7 steps (3 pages via synthetic paste + Mod+S; /d/<id>/setup/ panel, Left 1.5 in changes count and back; footer x_of_y_right reads "Page 2 of N"; pageReport same at zoom 50/200; Print (window.print stubbed) + emulateMedia print + page.pdf page count == editor; /home/ .thumb-sheet[data-thumb='1']; trash walk docs).
+export measureRepagination(page): new sandbox doc + plain-50 body via doc-save, 20 mid-document keystrokes timed keydown -> next data-page-count mutation; returns {medianMs, maxMs, pages}.
+Not run live (P4-20/P4-22 publish tasks are skipped behind blocked P4-18).
