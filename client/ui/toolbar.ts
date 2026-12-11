@@ -1,9 +1,11 @@
 // The formatting toolbar (docs/mock/Editor.dc.html, in its order): Undo, Redo; a slot for Zoom; Paragraph style;
-// Bold, Italic, Underline, Strikethrough; "More formatting" (Subscript, Superscript, Inline code); Link; Align;
-// Bulleted list, Numbered list, Checklist; Insert; and the Table menu while the selection is in a table.
+// Font and Size in points (document-level attributes, client/editor/docAttrs.ts); Bold, Italic, Underline,
+// Strikethrough; "More formatting" (Subscript, Superscript, Inline code); Link; Align; Bulleted list, Numbered list, Checklist; Insert; and the Table menu while the selection is in a table.
 // Toggles carry aria-pressed and follow the selection; the style select shows the current block's style.
 // The toolbar is one tab stop with arrow-key movement inside it (the toolbar pattern).
 import type { Editor } from "@tiptap/core";
+import { config } from "../../sp/lib/config";
+import { setBodyFont, setBodySize } from "../editor/docAttrs";
 import { TEXT_BLOCK_TYPES } from "../editor/schema";
 import { button, menu, select, separator, setChecked, setDisabled, setPressed, type Menu } from "./controls";
 import { openLinkDialog } from "./linkDialog";
@@ -13,6 +15,8 @@ export type Toolbar = {
   element: HTMLElement;
   zoomSlot: HTMLElement;
   styleSelect: HTMLSelectElement;
+  fontSelect: HTMLSelectElement;
+  sizeSelect: HTMLSelectElement;
   setVisible: (visible: boolean) => void;
   refresh: () => void;
 };
@@ -166,6 +170,23 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     applyStyle(editor, value);
     refresh();
   });
+  // The lists come from config and are written nowhere else (rule 9).
+  const fontSelect = select(
+    "Font",
+    config.fonts.document.map((f) => ({ value: f, label: f })),
+    (value) => {
+      setBodyFont(editor, value);
+      editor.commands.focus();
+    },
+  );
+  const sizeSelect = select(
+    "Size in points",
+    config.fonts.sizesPt.map((n) => ({ value: String(n), label: String(n) })),
+    (value) => {
+      setBodySize(editor, Number(value));
+      editor.commands.focus();
+    },
+  );
   const marks = MAIN_MARKS.map((m) => ({
     mark: m.mark,
     el: button({ label: m.label, text: m.text, textClass: m.cls, toggle: true, onPress: () => m.run(editor) }),
@@ -199,6 +220,8 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   element.appendChild(zoomSlot);
   element.appendChild(separator());
   element.appendChild(styleSelect);
+  element.appendChild(fontSelect);
+  element.appendChild(sizeSelect);
   element.appendChild(separator());
   for (const m of marks) element.appendChild(m.el);
   element.appendChild(more.root);
@@ -215,6 +238,8 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     undo,
     redo,
     styleSelect,
+    fontSelect,
+    sizeSelect,
     ...marks.map((m) => m.el),
     more.trigger,
     link,
@@ -234,6 +259,9 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     });
     const style = currentStyle(editor);
     if (styleSelect.value !== style) styleSelect.value = style;
+    const docAttrs = editor.state.doc.attrs;
+    if (fontSelect.value !== String(docAttrs.bodyFont)) fontSelect.value = String(docAttrs.bodyFont);
+    if (sizeSelect.value !== String(docAttrs.bodySizePt)) sizeSelect.value = String(docAttrs.bodySizePt);
     setPressed(link, editor.isActive("link"));
     const blockAlign = String(editor.state.selection.$from.parent.attrs.align ?? "left");
     ALIGNMENTS.forEach((a, i) => {
@@ -253,6 +281,8 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     element,
     zoomSlot,
     styleSelect,
+    fontSelect,
+    sizeSelect,
     setVisible: (visible: boolean) => {
       element.hidden = !visible;
     },
