@@ -6,6 +6,7 @@
 import type { Editor } from "@tiptap/core";
 import { config } from "../../sp/lib/config";
 import { setBodyFont, setBodySize } from "../editor/docAttrs";
+import { setShortcutHandler } from "../editor/keymap";
 import { TEXT_BLOCK_TYPES } from "../editor/schema";
 import { button, menu, select, separator, setChecked, setDisabled, setPressed, type Menu } from "./controls";
 import { chooseImage, enableImages } from "./imageInsert";
@@ -16,6 +17,7 @@ import type { PageSetup } from "../../sp/lib/pagesetup";
 import { printDocument } from "../platform/print";
 import { notifyThenContinue, OPEN_PANEL_EVENT } from "./setupPanel";
 import { createZoomControl } from "./zoomControl";
+import { bindShortcutsDialog, openShortcutsDialog, SHORTCUTS_TITLE } from "./shortcutsDialog";
 
 export type Toolbar = {
   element: HTMLElement;
@@ -187,6 +189,83 @@ function rove(element: HTMLElement, controls: HTMLElement[]): () => void {
   return settle;
 }
 
+// The toolbar control that is in the tab order (the roving one).
+function focusToolbar(element: HTMLElement, controls: HTMLElement[], settle: () => void): boolean {
+  if (element.closest("[hidden]") !== null) return false;
+  settle();
+  const target = controls.find((c) => c.tabIndex === 0 && c.closest("[hidden]") === null);
+  if (target === undefined) return false;
+  target.focus();
+  return true;
+}
+
+// Focuses the first thing a person can act on in a region, or the region itself.
+function focusRegion(region: HTMLElement): boolean {
+  if (region.closest("[hidden]") !== null || region.getClientRects().length === 0) return false;
+  const inner = region.querySelector<HTMLElement>(
+    'button:not([disabled]):not([hidden]), [tabindex="0"], a[href], input:not([type=hidden]), select, textarea',
+  );
+  if (inner !== null && inner.getClientRects().length > 0) {
+    inner.focus();
+    return document.activeElement === inner;
+  }
+  if (!region.hasAttribute("tabindex")) region.tabIndex = -1;
+  region.focus();
+  return document.activeElement === region;
+}
+
+// Keyboard movement between the editor's regions (docs/SPEC.md 6.6 "fully usable from the keyboard"): Alt+F10 from
+// the text moves to the toolbar and Escape on a toolbar control returns to the text; F6 (Shift+F6 backwards) cycles
+// toolbar, outline, pages, comments and status bar.
+function bindRegionKeys(element: HTMLElement, editor: Editor, controls: HTMLElement[], settle: () => void): void {
+  const frame = element.closest<HTMLElement>(".nebula-frame");
+  const regions = (): { name: string; el: HTMLElement | null; focus: () => boolean }[] => {
+    const outline = frame?.querySelector<HTMLElement>(".nebula-outline") ?? null;
+    const comments = frame?.querySelector<HTMLElement>(".nebula-comment-margin") ?? null;
+    const status = frame?.querySelector<HTMLElement>(".nebula-status") ?? null;
+    const pages = editor.view.dom as HTMLElement;
+    return [
+      { name: "toolbar", el: element, focus: () => focusToolbar(element, controls, settle) },
+      { name: "outline", el: outline, focus: () => (outline === null ? false : focusRegion(outline)) },
+      {
+        name: "pages",
+        el: pages,
+        focus: () => {
+          editor.view.focus();
+          return true;
+        },
+      },
+      { name: "comments", el: comments, focus: () => (comments === null ? false : focusRegion(comments)) },
+      { name: "status", el: status, focus: () => (status === null ? false : focusRegion(status)) },
+    ];
+  };
+  editor.view.dom.addEventListener("keydown", (e) => {
+    if (e.key === "F10" && e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (focusToolbar(element, controls, settle)) e.preventDefault();
+    }
+  });
+  element.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !controls.includes(e.target as HTMLElement)) return;
+    e.preventDefault();
+    editor.view.focus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "F6" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (frame === null || !frame.isConnected) return;
+    const list = regions();
+    const active = document.activeElement;
+    let at = list.findIndex((r) => r.el !== null && active instanceof Node && r.el.contains(active));
+    if (at < 0) at = e.shiftKey ? 0 : list.length - 1;
+    for (let step = 1; step <= list.length; step++) {
+      const next = list[(at + (e.shiftKey ? -step : step) + list.length * 2) % list.length];
+      if (next !== undefined && next.el !== null && next.focus()) {
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+}
+
 export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
   enableImages(editor);
   const undo = button({ label: "Undo", icon: UNDO, onPress: () => editor.chain().focus().undo().run() });
@@ -220,11 +299,17 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     mark: m.mark,
     el: button({ label: m.label, text: m.text, textClass: m.cls, toggle: true, onPress: () => m.run(editor) }),
   }));
-  const more: Menu = menu(
-    "More formatting",
-    "More",
-    MORE_MARKS.map((m) => ({ label: m.label, checkable: true, onPick: () => m.run(editor) })),
-  );
+  // The marks, then "Keyboard shortcuts" at the end (docs/SPEC.md 6.6).
+  const more: Menu = menu("More formatting", "More", [
+    ...MORE_MARKS.map((m) => ({ label: m.label, checkable: true, onPick: () => m.run(editor) })),
+    { label: SHORTCUTS_TITLE, onPick: () => openShortcutsDialog() },
+  ]);
+  bindShortcutsDialog();
+  // Mod+K opens the link dialog (client/editor/keymap.ts takes the handler from here).
+  setShortcutHandler(editor, "link", (e) => {
+    openLinkDialog(e);
+    return true;
+  });
 
   const link = button({ label: "Link", icon: LINK, toggle: true, onPress: () => openLinkDialog(editor) });
   const align: Menu = menu(
@@ -292,7 +377,7 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     }
   });
 
-  const settle = rove(element, [
+  const roving = [
     undo,
     redo,
     ...(zoom !== null ? [zoom.select] : []),
@@ -309,7 +394,9 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     table.menu.trigger,
     pageSetup,
     print,
-  ]);
+  ];
+  const settle = rove(element, roving);
+  bindRegionKeys(element, editor, roving, settle);
 
   function refresh(): void {
     setDisabled(undo, !editor.can().undo());

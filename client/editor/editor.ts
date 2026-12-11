@@ -3,6 +3,7 @@
 import { Editor, type JSONContent } from "@tiptap/core";
 import "../ui/comments.css";
 import { BlockIds } from "./blockIds";
+import { NebulaKeymap } from "./keymap";
 import { CommentHighlights } from "./commentDecorations";
 import { Pagination } from "./pagination";
 import { documentExtensions } from "./schema";
@@ -12,7 +13,7 @@ export type EditorOptions = { content?: JSONContent; editable?: boolean };
 export function createEditor(element: HTMLElement, options: EditorOptions = {}): Editor {
   return new Editor({
     element,
-    extensions: [...documentExtensions(), BlockIds, Pagination, CommentHighlights],
+    extensions: [...documentExtensions(), BlockIds, Pagination, CommentHighlights, NebulaKeymap],
     content: options.content ?? emptyDoc(),
     editable: options.editable ?? true,
     editorProps: { attributes: { class: "nebula-editor", spellcheck: "true" } },
