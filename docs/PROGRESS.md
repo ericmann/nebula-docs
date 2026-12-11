@@ -126,7 +126,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-05 Data: ownership transfer and people with access {stream: server}
 - [x] P6-06 Data: threads — create, reply, list {stream: server}
 - [x] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
-- [ ] P6-08 Maintenance tick and the cron route {stream: server}
+- [x] P6-08 Maintenance tick and the cron route {stream: server}
 - [ ] P6-09 Data: admin counts and document lists {stream: server}
 - [ ] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [ ] P6-11 Pages: share, and folder sharing {stream: server}
@@ -1061,3 +1061,10 @@ Codebase note: in harness specs, ed.chain().focus().setTextSelection() loses the
 sp/data/threads.ts adds editComment(actor, documentId, commentId, body, nowMs) -> { ok }; deleteComment(actor, documentId, commentId, nowMs) -> { ok, threadRemoved }; resolve(actor, documentId, threadId, nowMs) and reopen(...) -> { ok }; applyAnchors(documentId, anchors) used by bodies.save step 9.
 Each loads with doc.read (NotFound), checks the comment/thread belongs to the document (NotFound), then its action (Forbidden): comment.edit_own; edit_own or comment.delete_any; thread.resolve with the thread author.
 Interpretation: soft delete uses removedAt (schema name for deletedAt); when no undeleted comment remains the thread and its comment rows are deleted. Editing a deleted comment is NotFound. resolve/reopen are idempotent; only a real resolve notifies "resolved" to the thread author. reopen sets resolvedBy null, resolvedAt 0. applyAnchors updates open threads of the saved document only, skipping unchanged offsets; others ignored silently.
+
+### P6-08 — 392d545
+
+sp/data/maintenance.ts: tick(nowMs) -> { purged, pruned, unlocked } (no actor). Purge: trashedAt lt boundary+1, rechecked with purgeDue, oldest first, <= config.limits.pageSize, via documents.removeEverything. Prune: day-rotating window of pageSize docs in id order (offset = (utcDay % ceil(total/pageSize)) * pageSize), bodies.pruneAutoSnapshots each. Locks: lockMemberId gt 0 and lockAt older than config.lock.ttlMs, rechecked via lockState "expired", set lockMemberId null.
+sp/app/api/cron/daily/scheduled/route.ts: access "anyone", GET only; 404 unless request.headers["authorization"] === "Bearer " + CRON_KEY or CRON_SECRET (only when the variable is set and non-empty); runs tick(nowMs()) and returns 204. Secret never logged/echoed.
+Not done (out of scope, file closed to streams): the crons entry in spacefast.config.ts (path /api/cron/daily/scheduled) - a later serial task must add it.
+Codebase note: where filters `{ lt: n }` / `{ gt: 0 }` are used to skip null columns (trashedAt, lockMemberId); verify live in P9-08.
