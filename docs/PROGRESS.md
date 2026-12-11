@@ -173,7 +173,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
 - [x] P8-16 Tune limits.commentMax and limits.quoteMax
 - [x] P8-17 Repository README
-- [ ] P8-18 Phase 8 walk
+- [x] P8-18 Phase 8 walk
 - [ ] P8-19 Phase 8 publish and live walk
 - [ ] P8-20 Phase 8 end: push and manual check
 - [ ] P9-01 Seed tool
@@ -1354,3 +1354,7 @@ docs/tuning.md now covers every SPEC 5 assumption except the film's (added pagin
 ### P8-17 — 1ec038d
 
 README.md: what it is / is not (SPEC 2 goals and non-goals as two paragraphs, film omitted), requirements, deploying (link private Space, CRON_KEY set by the operator, npm ci, build:client, check, space:publish, status, first-run setup, Load demo data), development command table + harness, architecture (module map + request flow; sp/components as in code), how it was built (Kūkulu flight; docs/spikes/README.md, docs/tuning.md, docs/manual-checks.md), license policy (rule 24 list; pandoc-wasm GPL-2.0-or-later), spike tables to drop (spike1Blobs, spike2Texts, spike2Atomic, spike3Chunks, bucket spike3Images). No secrets, Space address or emoji.
+
+### P8-18 — 2083359
+
+tools/walks/phase8.mjs: 8 steps (sandbox doc; axe on 7 id-less routes; axe on /d/<id>/, setup, share, history; keyboard-only: skip link first, Tab to rail "Flight sandbox", Tab to folder's own New document (href /d/new/<folder>/ - not the rail's, to stay in the sandbox), type, Ctrl+/ dialog, Ctrl+S; 390 px: Menu on /home/, reading line, no toolbar, read-only, same page box size; 404 for unknown path and /d/987654321/ with one h1; empty states /starred/ (if empty) and a fresh subfolder; tidy). stopOnFailure=false. Uses @axe-core/playwright (dev dependency). node --check OK; live in P8-19.
