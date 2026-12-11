@@ -114,7 +114,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P5-02 Data: snapshot list, read and pruning on save
 - [x] P5-03 Data: name, restore, copy to new
 - [x] P5-04 History actions and endpoint
-- [ ] P5-05 Client: read-only preview mount
+- [x] P5-05 Client: read-only preview mount
 - [ ] P5-06 Pages: version list and preview
 - [ ] P5-07 Phase 5 walk
 - [ ] P5-08 Phase 5 publish and live walk
@@ -957,3 +957,9 @@ Helpers: loadForRestore, versionBody(loaded, rev).
 
 sp/actions/snapshots.ts: query docSnapshot {id, rev} -> snapshots.read; mutations (rate.write) nameVersion {documentId, rev, label}, restoreVersion {documentId, rev} -> {rev}, copyVersion {documentId, rev} -> {id}. All guard + requireActor + nowMs. rev parsed with idFrom (>= 1).
 For P5-06: forms must use exactly these field names; copy result {id} to link "/d/<id>/" via useFormState result.
+
+### P5-05 — 2d43cc3
+
+client/ui/preview.ts: mountPreview(root) for data-nebula-mount="preview" (data-doc-id, data-rev): .nebula-preview > p.nebula-preview-line "Read-only preview" (role status) + .nebula-desk.nebula-preview-desk > .nebula-sheet (+ .nebula-pages); createEditor(editable false); readSnapshot -> loadBody, doc type vars, sizeSheet(pageBox), setDocSetup; root data-nebula-loaded "1"/"error" after fonts. main.ts dispatches kind "preview".
+Tests: preview.spec.ts (4). test:editor 182 green.
+For P5-06: the /d/[id]/history/[rev]/ page renders <div data-nebula-mount="preview" data-doc-id data-rev> and loads the bundle + nonce form (readSnapshot uses the abilities query with X-WP-Nonce from form[data-nebula-nonce]).
