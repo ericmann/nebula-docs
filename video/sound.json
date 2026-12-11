@@ -1,0 +1,372 @@
+{
+  "note": "The film's sound besides the voice (SPEC 6.9 \"Sound\"). video/tools/mix.mjs places every event from video/timeline.json (a scene, then a cue phrase from its word timings plus an offset in seconds, the same times the scene's own pointer and caret use), writes the clips into video/index.html between the sound markers, copies the bundled files into the ignored video/assets/sound/, renders the mix to video/out/, and records the master gain that brings it to loudness.targetLufs. Each sound peaks one frame after its picture.",
+  "bed": {
+    "present": false,
+    "reason": "npx hyperframes auth status: not signed in, so no music (SPEC 6.9: never sign in)"
+  },
+  "source": {
+    "dir": "~/.claude/skills/media-use/audio/assets/sfx",
+    "license": "Pixabay Content License (media-use bundled set, see its CREDITS.md)"
+  },
+  "takes": {
+    "click": [
+      {
+        "file": "click-soft.mp3",
+        "volume": 0.3,
+        "rate": 1
+      },
+      {
+        "file": "click-soft.mp3",
+        "volume": 0.26,
+        "rate": 0.94
+      },
+      {
+        "file": "click-soft.mp3",
+        "volume": 0.28,
+        "rate": 1.06
+      }
+    ],
+    "key": [
+      {
+        "file": "key-press.mp3",
+        "volume": 0.18,
+        "rate": 1
+      },
+      {
+        "file": "key-press.mp3",
+        "volume": 0.15,
+        "rate": 1.08
+      },
+      {
+        "file": "key-press.mp3",
+        "volume": 0.17,
+        "rate": 0.93
+      }
+    ]
+  },
+  "events": [
+    {
+      "scene": "c2-type",
+      "sound": "key",
+      "run": {
+        "from": [
+          "type",
+          0
+        ],
+        "until": [
+          "heading",
+          -0.1
+        ],
+        "count": 3
+      }
+    },
+    {
+      "scene": "c2-type",
+      "sound": "key",
+      "run": {
+        "from": [
+          "heading",
+          0
+        ],
+        "until": [
+          "paragraph",
+          -0.1
+        ],
+        "count": 4
+      }
+    },
+    {
+      "scene": "c2-type",
+      "sound": "key",
+      "run": {
+        "from": [
+          "paragraph",
+          0
+        ],
+        "until": [
+          "@voiceEnd",
+          -0.3
+        ],
+        "count": 12
+      }
+    },
+    {
+      "scene": "c2-type",
+      "sound": "click",
+      "run": {
+        "from": [
+          "type",
+          0
+        ],
+        "until": [
+          "heading",
+          -0.1
+        ],
+        "count": 3,
+        "pick": [
+          2
+        ]
+      }
+    },
+    {
+      "scene": "c2-type",
+      "sound": "click",
+      "run": {
+        "from": [
+          "heading",
+          0
+        ],
+        "until": [
+          "paragraph",
+          -0.1
+        ],
+        "count": 4,
+        "pick": [
+          3
+        ]
+      }
+    },
+    {
+      "scene": "c2-styles",
+      "sound": "click",
+      "at": [
+        null,
+        0.9
+      ]
+    },
+    {
+      "scene": "c2-list-table",
+      "sound": "click",
+      "at": [
+        "bulleted",
+        0.35
+      ]
+    },
+    {
+      "scene": "c2-list-table",
+      "sound": "key",
+      "run": {
+        "from": [
+          "bulleted",
+          0.35
+        ],
+        "until": [
+          "table",
+          -0.1
+        ],
+        "count": 12
+      }
+    },
+    {
+      "scene": "c2-list-table",
+      "sound": "click",
+      "at": [
+        "table",
+        0.35
+      ]
+    },
+    {
+      "scene": "c2-list-table",
+      "sound": "key",
+      "run": {
+        "from": [
+          "table",
+          0.35
+        ],
+        "until": [
+          "@voiceEnd",
+          -0.3
+        ],
+        "count": 9
+      }
+    },
+    {
+      "scene": "c2-more",
+      "sound": "click",
+      "at": [
+        null,
+        0.9
+      ]
+    },
+    {
+      "scene": "c2-zoom",
+      "sound": "click",
+      "at": [
+        "Zoom",
+        0.75
+      ]
+    },
+    {
+      "scene": "c2-zoom",
+      "sound": "click",
+      "at": [
+        "back",
+        0
+      ]
+    },
+    {
+      "scene": "c3-jump",
+      "sound": "click",
+      "at": [
+        "in the outline",
+        0
+      ]
+    },
+    {
+      "scene": "c3-replace",
+      "sound": "click",
+      "at": [
+        "everywhere",
+        0
+      ]
+    },
+    {
+      "scene": "c4-saved",
+      "sound": "key",
+      "at": [
+        "as you type",
+        0
+      ]
+    },
+    {
+      "scene": "c4-preview",
+      "sound": "click",
+      "at": [
+        null,
+        0.9
+      ]
+    },
+    {
+      "scene": "c5-aiko",
+      "sound": "click",
+      "at": [
+        "Aiko",
+        0.3
+      ]
+    },
+    {
+      "scene": "c5-aiko",
+      "sound": "click",
+      "at": [
+        "commenter",
+        0.3
+      ]
+    },
+    {
+      "scene": "c6-dev",
+      "sound": "click",
+      "at": [
+        "leaves",
+        0
+      ]
+    },
+    {
+      "scene": "c6-reply",
+      "sound": "click",
+      "at": [
+        "reply",
+        0.6
+      ]
+    },
+    {
+      "scene": "c6-reply",
+      "sound": "key",
+      "at": [
+        "rewrite",
+        0
+      ]
+    },
+    {
+      "scene": "c6-reply",
+      "sound": "key",
+      "run": {
+        "from": [
+          "rewrite",
+          0.6
+        ],
+        "until": [
+          "highlight",
+          -0.1
+        ],
+        "count": 3
+      }
+    },
+    {
+      "scene": "c6-resolve",
+      "sound": "click",
+      "at": [
+        "resolve",
+        0.2
+      ]
+    },
+    {
+      "scene": "c7-import",
+      "sound": "click",
+      "at": [
+        "import",
+        0.4
+      ]
+    },
+    {
+      "scene": "c7-setup",
+      "sound": "click",
+      "at": [
+        null,
+        0.9
+      ]
+    },
+    {
+      "scene": "c7-setup",
+      "sound": "click",
+      "at": [
+        "margin,",
+        0.3
+      ]
+    },
+    {
+      "scene": "c8-wren",
+      "sound": "click",
+      "at": [
+        "approves",
+        0.3
+      ]
+    },
+    {
+      "scene": "c8-transfer",
+      "sound": "click",
+      "at": [
+        "owner",
+        0.2
+      ]
+    },
+    {
+      "scene": "c8-transfer",
+      "sound": "click",
+      "at": [
+        "colleague,",
+        0
+      ]
+    },
+    {
+      "scene": "c10-last",
+      "sound": "key",
+      "run": {
+        "from": [
+          "type",
+          0.2
+        ],
+        "until": [
+          "share",
+          -0.2
+        ],
+        "count": 8
+      }
+    }
+  ],
+  "masterGainDb": 5.4,
+  "measured": {
+    "lufs": -16.1,
+    "truePeak": -2.3,
+    "events": 75
+  }
+}
