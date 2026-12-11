@@ -54,7 +54,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-12 Phase 2 walk
 - [x] P2-13 Phase 2 publish and live walk
 - [x] P2-14 Phase 2 end: push and manual check
-- [ ] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
+- [x] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
 - [ ] P3-02 Core: page setup
 - [ ] P3-03 Shared types for the editor
 - [ ] P3-04 Server seam: client/platform/server.ts and the in-memory server
@@ -520,3 +520,11 @@ Publish v15 activated (1 publish). Walk phase1 7/7, phase2 10/10. Walks are slow
 
 docs/manual-checks.md "Phase 2" appended. Push: origin build/2026-12-10 at e0af3e8.
 Manual check: NOT VERIFIED (human)
+
+### P3-01 — 540aa33
+
+Deps (prod): @tiptap/core, pm, starter-kit, extension-list (TaskList/TaskItem), extension-table, extension-image, extension-subscript, extension-superscript, extension-text-align (all ^3.35.2). Dev: @playwright/test 1.65.2.
+tools/test-editor.mjs (npm run test:editor [playwright args]): build, ephemeral harness server, HARNESS_URL, npx playwright test -c tests/editor/playwright.config.ts (baseURL = HARNESS_URL; use page.goto("harness/index.html")).
+tools/licenses.mjs: lockfile production packages; SPDX OR/AND handled.
+build-client: minify, no sourcemaps. client/ui/editor.css imported by main.ts (-> nebula-editor.css).
+vitest.config.ts added: excludes tests/editor/** (Playwright specs).
