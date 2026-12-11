@@ -63,7 +63,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-07 Document schema: images and footnotes
 - [x] P3-08 Core: chunks and locks {stream: server}
 - [x] P3-09 Core: versions {stream: server}
-- [ ] P3-10 Data: reading the head {stream: server}
+- [x] P3-10 Data: reading the head {stream: server}
 - [ ] P3-11 Data: bodies.save {stream: server}
 - [ ] P3-12 Data: locks {stream: server}
 - [ ] P3-13 Data and route: images {stream: server}
@@ -589,3 +589,10 @@ Tests: tests/client/outline.test.ts (4), tests/client/find.test.ts (5).
 versions.ts: snapshotReason(nowMs, lastSnapshotAt(sec), lastEditedBy, savingMemberId, minIntervalMs): SnapshotReason ("none"|"interval"|"author_change"); pruneAuto(snaps: SnapRow[], keep): number[]. Exports types SnapshotReason, SnapRow.
 Interpretation: lastEditedBy 0 = no previous editor (first save falls through to the interval check). Order is createdAt then id, higher id newer on ties; returned ids oldest first; input not mutated; negative keep treated as 0. Only kind "auto" is ever returned.
 Tests: tests/lib/versions.test.ts (8 named), interval/keep from config.snapshot.minIntervalMs / keepAuto.
+
+### P3-10 — eaca76f
+
+sp/data/bodies.ts: readHead(actor, id, nowMs): Head (factsFor -> can(doc.read) else NotFound; body via readChunks(bodyKey); caps capsFor; setup setupOf(row); lock lockViewOf; threads [] until P6-06).
+Exported for sp/data/ only: readChunks(bodyKey): string (orderBy seq asc, joinBody), writeChunks(bodyKey, body) (deleteChunks first, then one create per splitBody(config.body.chunkChars) slice in seq order), deleteChunks(bodyKey) (no-op on ""), setupOf(row): DocSetup, lockViewOf(actor, row, nowMs): LockView (holderName only for mine/held; expired reads as expired with "").
+Interpretation: documents.ts still has its own private deleteChunks (outside this task's files).
+Tests: none (platform-only; walked by P3-31).
