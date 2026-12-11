@@ -5,7 +5,7 @@ export const config = {
     product: "Nebula Docs",
   },
   body: {
-    maxBytes: 2000000, // ⚠️ ASSUMPTION, tuned after S2
+    maxBytes: 2000000, // ⚠️ ASSUMPTION, tuned in P0-16: kept (S2 stored 16 MB intact); docs/tuning.md
     chunkChars: 48000,
     schemaVersion: 1,
   },
@@ -26,7 +26,7 @@ export const config = {
     keepDays: 30,
   },
   image: {
-    maxBytes: 5000000, // ⚠️ ASSUMPTION, tuned after S3
+    maxBytes: 5000000, // ⚠️ ASSUMPTION, tuned in P0-16: kept (S3 chose storage, not rows); docs/tuning.md
     types: ["image/png", "image/jpeg", "image/webp", "image/gif"],
   },
   limits: {
