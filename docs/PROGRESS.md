@@ -52,7 +52,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-10 Pages: shared, starred, trash; rail folders and counts
 - [x] P2-11 Client: title filter
 - [x] P2-12 Phase 2 walk
-- [ ] P2-13 Phase 2 publish and live walk
+- [x] P2-13 Phase 2 publish and live walk
 - [ ] P2-14 Phase 2 end: push and manual check
 - [ ] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
 - [ ] P3-02 Core: page setup
@@ -511,3 +511,7 @@ client/lib/titleFilter.ts matchesTitle(title, needle) (4 tests). client/ui/libra
 tools/lib/sandbox.mjs: SANDBOX "Flight sandbox", ensureSandbox(page) -> id (rail link or creates via /home/ New folder), createSubfolder(page, parentId, name) -> id, trashFolder(page, folderId).
 tools/walks/phase2.mjs: list routes 200 + one h1; create doc via /d/new/<sandbox>/; rename/star via row More; subfolder + move; depth chain to maxDepth then move a stray folder in -> "Folders can be nested only so deep."; trash/restore; /home/ filter by stamp; /d/987654321/ 404; tidy (trash doc + walk folders).
 Note: folder page shows rename/move errors only (createFolder errors not shown there).
+
+### P2-13 — cc1314e
+
+Publish v15 activated (1 publish). Walk phase1 7/7, phase2 10/10. Walks are slow (phase2 ~5-8 min): run walks with output redirected to a file and run_in_background, never piped to tail. Sandbox folder "Flight sandbox" id 1 exists on the live Space.
