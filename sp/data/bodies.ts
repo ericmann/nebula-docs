@@ -10,7 +10,7 @@ import { lockState } from "../lib/locks";
 import { can, capsFor, docSubject } from "../lib/policy";
 import type { Actor, AnchorUpdate, DocSetup, Head, LockView, ThreadView } from "../lib/types";
 import { validateBody, validateRev } from "../lib/validate";
-import { snapshotReason } from "../lib/versions";
+import { pruneAuto, snapshotReason, type SnapRow } from "../lib/versions";
 import * as audit from "./audit";
 import { factsFor, loadFor, memberName, type DocRow } from "./documents";
 
@@ -37,6 +37,29 @@ export async function writeChunks(bodyKey: string, body: string): Promise<void> 
   for (const part of parts) {
     await db.system.bodyChunks.create({ bodyKey: bodyKey, seq: seq, body: part });
     seq += 1;
+  }
+}
+
+// Keeps the newest config.snapshot.keepAuto automatic snapshots of a document and deletes older ones with their
+// chunks, one write at a time (docs/SPEC.md 6.2 "History"). Named, pre_restore and import snapshots are never
+// deleted (pruneAuto returns only auto ones). Chunks still used by another snapshot, or by the head (headKey),
+// stay.
+export async function pruneAutoSnapshots(documentId: number, headKey: string): Promise<void> {
+  const rows = await db.system.snapshots.list({ where: { documentId: documentId } });
+  const snaps: SnapRow[] = [];
+  for (const r of rows) snaps.push({ id: r.id, kind: r.kind, createdAt: r.createdAt });
+  const doomed = pruneAuto(snaps, config.snapshot.keepAuto);
+  for (const id of doomed) {
+    let key = "";
+    for (const r of rows) {
+      if (r.id === id) key = r.bodyKey;
+    }
+    await db.system.snapshots.delete(id);
+    let shared = key === headKey;
+    for (const r of rows) {
+      if (r.id !== id && r.bodyKey === key && doomed.indexOf(r.id) < 0) shared = true;
+    }
+    if (!shared && key !== "") await deleteChunks(key);
   }
 }
 
@@ -147,6 +170,7 @@ export async function save(
       createdAt: nowSec,
     });
     snapped = true;
+    await pruneAutoSnapshots(row.id, newKey);
   } else if (row.bodyKey !== newKey) {
     // A body another snapshot still points at (a named version of the head) is kept.
     const shared = await db.system.snapshots.get({ documentId: row.id, bodyKey: row.bodyKey });
