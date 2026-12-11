@@ -159,7 +159,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-01 Phase 8 wiring: dependencies and the shortcut map
 - [x] P8-02 Keyboard shortcuts and their dialog
 - [x] P8-03 Accessibility: server pages
-- [ ] P8-04 Accessibility: editor
+- [x] P8-04 Accessibility: editor
 - [ ] P8-05 Empty states
 - [ ] P8-06 Not-found and error pages
 - [ ] P8-07 Narrow layout: read and comment below 900 px
@@ -1275,3 +1275,10 @@ Tests: shortcuts.spec.ts (38). test:editor 296 green.
 Files are in sp/components/ (plan says sp/ui/; F1003). Layout: a.skip-link "Skip to content" -> #main (tabIndex -1). app.css: .skip-link, focus ring also on summary and [tabindex]. versionList and share page: inner <main> -> <div> (one main per page). peopleTable: aria-describedby joinCode-error / defaultAccess-error. docRow buttons aria-label "Rename/Move/Star/Unstar <title>", "Move <title> to trash" (visible text unchanged; walks select by text).
 Already fine: rail nav "Main" + aria-current=page, th scope everywhere, muted #5f646d, 2 px accent focus. lang comes from the platform's <html>; P8-18's axe run will confirm.
 compiler-mem 251 MB.
+
+### P8-04 — 33d6f3b
+
+tests/editor/a11y.spec.ts (8) with @axe-core/playwright: zero serious/critical violations on editor, setup panel, card+composer, Link/Table/Keyboard shortcuts dialogs; toolbar names; keyboard-only write/format/comment/print.
+Fixes: toolbar.ts labelTextArea (role=textbox, aria-multiline, aria-label "Document" via editor.setOptions); frame.ts desk role=region "Document pages"; commentComposer.ts margin role=region aria-label "Comment margin" (panel keeps "Comments"); outlineRail.ts row name from content ("<text> page <n>", number aria-hidden, .nebula-sr-only text; outline.spec updated); dialog.ts returns focus to the menu button when opened from a menu item.
+Codebase note: label-content-name-mismatch flags an aria-label that does not contain the visible text verbatim; prefer names from content.
+test:editor 304 green.
