@@ -10,6 +10,7 @@ import {
   orgSubject,
   type Action,
   type Subject,
+  wouldLeaveNoAdmin,
   effectiveRole,
   grantsAccess,
   isActive,
@@ -393,5 +394,29 @@ describe("subject builders", () => {
   it("demoSubject", () => {
     expect(demoSubject(true).targetIsDemo).toBe(true);
     expect(demoSubject(false).targetIsDemo).toBe(false);
+  });
+});
+
+describe("wouldLeaveNoAdmin", () => {
+  const people = [
+    { id: 1, orgRole: "admin" as const, status: "active" as const },
+    { id: 2, orgRole: "member" as const, status: "active" as const },
+    { id: 3, orgRole: "admin" as const, status: "pending" as const },
+  ];
+  it("wouldLeaveNoAdmin is true when the last active admin is demoted", () => {
+    expect(wouldLeaveNoAdmin(people, 1, "member", "active")).toBe(true);
+  });
+  it("wouldLeaveNoAdmin is true when the last active admin is deactivated", () => {
+    expect(wouldLeaveNoAdmin(people, 1, "admin", "deactivated")).toBe(true);
+  });
+  it("wouldLeaveNoAdmin is false while another active admin remains", () => {
+    const two = [...people, { id: 4, orgRole: "admin" as const, status: "active" as const }];
+    expect(wouldLeaveNoAdmin(two, 1, "member", "active")).toBe(false);
+    expect(wouldLeaveNoAdmin(people, 2, "guest", "active")).toBe(false);
+    expect(wouldLeaveNoAdmin(people, 2, "admin", "active")).toBe(false);
+  });
+  it("a pending admin does not count", () => {
+    expect(wouldLeaveNoAdmin(people, 1, "guest", "active")).toBe(true);
+    expect(wouldLeaveNoAdmin(people, 3, "admin", "active")).toBe(false);
   });
 });

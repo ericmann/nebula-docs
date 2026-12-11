@@ -2,7 +2,7 @@
 import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Conflict, Forbidden, Invalid, NotFound } from "../lib/errors";
-import { can, isActive, orgSubject } from "../lib/policy";
+import { can, demoSubject, isActive, isDeactivatedStatus, isPendingStatus, orgSubject, wouldLeaveNoAdmin, type PersonState } from "../lib/policy";
 import type { Actor, MemberStatus, OrgRole } from "../lib/types";
 import { validateDisplayName } from "../lib/validate";
 import * as audit from "./audit";
@@ -89,4 +89,81 @@ export async function listActive(actor: Actor): Promise<Person[]> {
   const out: Person[] = [];
   for (const m of sorted) out.push(await toPerson(m));
   return out;
+}
+
+// ---- Admin (docs/SPEC.md 6.2 "Admin"): each needs org.manage and writes one audit row. ----
+
+const APPROVE_ROLES: OrgRole[] = ["member", "guest"];
+const ALL_ROLES: OrgRole[] = ["admin", "member", "guest"];
+
+async function loadForAdmin(actor: Actor, memberId: number): Promise<MemberRecord> {
+  if (!can(actor, "org.manage", orgSubject())) throw new Forbidden("org.manage");
+  const m = await db.system.members.get(memberId);
+  if (!m) throw new NotFound("member");
+  return m;
+}
+
+async function guardLastAdmin(changedId: number, nextRole: OrgRole, nextStatus: MemberStatus): Promise<void> {
+  const rows = await db.system.members.list({ orderBy: { id: "asc" } });
+  const people: PersonState[] = [];
+  for (const r of rows) people.push({ id: r.id, orgRole: r.orgRole, status: r.status });
+  if (wouldLeaveNoAdmin(people, changedId, nextRole, nextStatus)) throw new Invalid(["last_admin"]);
+}
+
+export async function adminApprove(actor: Actor, memberId: number, orgRole: OrgRole, nowMs: number): Promise<{ ok: boolean }> {
+  const m = await loadForAdmin(actor, memberId);
+  if (!isPendingStatus(m.status)) throw new Invalid(["not_pending"]);
+  if (!APPROVE_ROLES.includes(orgRole)) throw new Invalid(["bad_role"]);
+  await db.system.members.update(m.id, { orgRole: orgRole, status: "active" });
+  await audit.record(actor.memberId, "member.approve", "member", m.id, orgRole, nowMs);
+  return { ok: true };
+}
+
+export async function adminSetRole(actor: Actor, memberId: number, orgRole: OrgRole, nowMs: number): Promise<{ ok: boolean }> {
+  const m = await loadForAdmin(actor, memberId);
+  if (!ALL_ROLES.includes(orgRole)) throw new Invalid(["bad_role"]);
+  await guardLastAdmin(m.id, orgRole, m.status);
+  await db.system.members.update(m.id, { orgRole: orgRole });
+  await audit.record(actor.memberId, "member.role", "member", m.id, orgRole, nowMs);
+  return { ok: true };
+}
+
+export async function adminDeactivate(actor: Actor, memberId: number, nowMs: number): Promise<{ ok: boolean }> {
+  const m = await loadForAdmin(actor, memberId);
+  if (isDeactivatedStatus(m.status)) throw new Invalid(["already_deactivated"]);
+  await guardLastAdmin(m.id, m.orgRole, "deactivated");
+  await db.system.members.update(m.id, { status: "deactivated" });
+  await audit.record(actor.memberId, "member.deactivate", "member", m.id, "", nowMs);
+  return { ok: true };
+}
+
+export async function adminReactivate(actor: Actor, memberId: number, nowMs: number): Promise<{ ok: boolean }> {
+  const m = await loadForAdmin(actor, memberId);
+  if (!isDeactivatedStatus(m.status)) throw new Invalid(["not_deactivated"]);
+  await db.system.members.update(m.id, { status: "active" });
+  await audit.record(actor.memberId, "member.reactivate", "member", m.id, "", nowMs);
+  return { ok: true };
+}
+
+// ---- "View as" (docs/SPEC.md 6.7). home is the account's own member; accounts.memberId never changes. ----
+
+export async function startActingAs(home: Actor, targetMemberId: number, nowMs: number): Promise<{ ok: boolean }> {
+  const target = await db.system.members.get(targetMemberId);
+  if (!target) throw new NotFound("member");
+  if (!can(home, "demo.act_as", demoSubject(target.isDemo))) throw new Forbidden("demo.act_as");
+  const account = await db.system.accounts.get({ memberId: home.memberId });
+  if (!account) throw new NotFound("account");
+  await db.system.accounts.update(account.id, { actingAsMemberId: target.id });
+  await audit.record(home.memberId, "member.act_as", "member", target.id, target.displayName, nowMs);
+  return { ok: true };
+}
+
+export async function stopActingAs(home: Actor, nowMs: number): Promise<{ ok: boolean }> {
+  const account = await db.system.accounts.get({ memberId: home.memberId });
+  if (!account) throw new NotFound("account");
+  const was = account.actingAsMemberId;
+  if (was === null) return { ok: true };
+  await db.system.accounts.update(account.id, { actingAsMemberId: null });
+  await audit.record(home.memberId, "member.act_as_stop", "member", was, "", nowMs);
+  return { ok: true };
 }

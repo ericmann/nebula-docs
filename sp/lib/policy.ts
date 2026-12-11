@@ -239,3 +239,21 @@ export function capsFor(actor: Actor, facts: DocFacts): Caps {
     breakLock: can(actor, "lock.break", subject),
   };
 }
+
+export type PersonState = { id: number; orgRole: OrgRole; status: MemberStatus };
+
+// True when changing one person to (nextRole, nextStatus) would leave no active admin (docs/SPEC.md 6.2 "Admin").
+export function wouldLeaveNoAdmin(people: PersonState[], changedId: number, nextRole: OrgRole, nextStatus: MemberStatus): boolean {
+  let admins = 0;
+  for (const p of people) {
+    let role = p.orgRole;
+    let status = p.status;
+    if (p.id === changedId) {
+      role = nextRole;
+      status = nextStatus;
+    }
+    if (isActiveAdmin(role, status)) admins = admins + 1;
+  }
+  if (admins === 0) return true;
+  return false;
+}
