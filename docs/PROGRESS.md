@@ -160,7 +160,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-02 Keyboard shortcuts and their dialog
 - [x] P8-03 Accessibility: server pages
 - [x] P8-04 Accessibility: editor
-- [ ] P8-05 Empty states
+- [x] P8-05 Empty states
 - [ ] P8-06 Not-found and error pages
 - [ ] P8-07 Narrow layout: read and comment below 900 px
 - [ ] P8-08 Demo document source: the operating plan
@@ -1282,3 +1282,8 @@ tests/editor/a11y.spec.ts (8) with @axe-core/playwright: zero serious/critical v
 Fixes: toolbar.ts labelTextArea (role=textbox, aria-multiline, aria-label "Document" via editor.setOptions); frame.ts desk role=region "Document pages"; commentComposer.ts margin role=region aria-label "Comment margin" (panel keeps "Comments"); outlineRail.ts row name from content ("<text> page <n>", number aria-hidden, .nebula-sr-only text; outline.spec updated); dialog.ts returns focus to the menu button when opened from a menu item.
 Codebase note: label-content-name-mismatch flags an aria-label that does not contain the visible text verbatim; prefer names from content.
 test:editor 304 green.
+
+### P8-05 — 1054498
+
+Empty sentences: Home "No documents yet. Choose New document to start one."; folder "This folder is empty." (no subfolders) else "No documents in this folder yet."; shared "Nothing has been shared with you."; starred "You have not starred any documents."; trash "The trash is empty. Documents stay here for <config.trash.keepDays> days."; notifications "You have no notifications."; recovery "No documents need recovery."; demo members "Demo data is not loaded."; history (only current row) "No earlier versions yet. Versions are saved as you edit."; share page (owner only + !grantsAccess(generalAccess)) "Only you can open this document."; outline li.nebula-outline-empty "Headings you add will appear here." (OUTLINE_EMPTY); Comments panel empty "No comments.". All as p.muted.empty-state on the server.
+Strings live in sp/components (outside Files touched). Tests: outline.spec +1. test:editor 305 green.
