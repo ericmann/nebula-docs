@@ -4,6 +4,7 @@ import { config } from "../lib/config";
 import { requireActor } from "../platform/actor";
 import { nowMs } from "../platform/clock";
 import * as documents from "../data/documents";
+import * as grants from "../data/grants";
 import * as stars from "../data/stars";
 import { idFrom, toHttpError } from "./guard";
 
@@ -73,6 +74,26 @@ export const unstarDocument = mutation({ access: "authenticated", rateLimit: con
   try {
     const actor = await requireActor(ctx);
     return await stars.unstar(actor, idFrom(input.documentId), nowMs());
+  } catch (e) {
+    return toHttpError(e);
+  }
+});
+
+// Document recovery on /admin/ (docs/SPEC.md 6.2 "Admin"): the same data calls, with the admin as the actor. The data
+// layer allows an organization admin without any role on the document, and records the audit row.
+export const adminRestoreDocument = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { documentId: string }) => {
+  try {
+    const actor = await requireActor(ctx);
+    return await documents.restoreFromTrash(actor, idFrom(input.documentId), nowMs());
+  } catch (e) {
+    return toHttpError(e);
+  }
+});
+
+export const adminTransferDocument = mutation({ access: "authenticated", rateLimit: config.rate.write }, async (ctx, input: { documentId: string; memberId: string }) => {
+  try {
+    const actor = await requireActor(ctx);
+    return await grants.transferOwnership(actor, idFrom(input.documentId), idFrom(input.memberId), nowMs());
   } catch (e) {
     return toHttpError(e);
   }
