@@ -204,7 +204,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-17 Chapter 7: Word in, paper out
 - [x] P10-18 Chapter 8: who runs it
 - [x] P10-19 Chapter 9: how it is built
-- [ ] P10-20 Chapter 10: close
+- [x] P10-20 Chapter 10: close
 - [ ] P10-21 Sound and the mix
 - [ ] P10-22 Captions
 - [x] P10-23 Film README
@@ -1774,3 +1774,13 @@ Six drawn scenes in video/compositions/ch09/ on the ink ground. One diagram (the
 Seams: in, from c8's ink sheet; out, the ink lifts (exit 0.6 s), uncovering the desk with a frame of ch2-zoom-back.png. The camera there settles from a 1.03 view to wide, so c10-last starts at H.wide(ch2-zoom-back) on that image.
 HyperFrames gotcha: a tl.set(...opacity 0) at position 0 does not render at frame 0. Hide later elements with el.style instead.
 KNOWN ISSUE for P10-25 and the operator: c9-facts audio says "181 of 207 ... 942 tests" (synthesized with old facts) while the screen and captions use the current facts.json (197/213/960). Before render, run video:build with the final facts, then video:narrate (re-synthesizes only c9-facts, about 80 characters, which needs ELEVENLABS_API_KEY), then video:build again. The cues in c9-facts use "finished" and "passing", not the numbers.
+
+### P10-20 — f42b480
+
+Three scenes in video/compositions/ch10/:
+- c10-last: ch2-last-line stills over ch2-zoom-back, with the caret.
+- c10-recap: three script clauses as labels in three entrance styles; then the frame slides off onto the sheet.
+- c10-close: drawn on the ch1 sheet. The name lands on its cue, the closing line lands word by word ahead of the voice, and the name turns accent; the last 2.5 s (maxFreeze) hold still.
+The last frame shows "Nebula Docs" and no address (snapshot 417.5 s). All 53 scenes are now mounted: video:check reports 0 errors and 0 warnings, and hyperframes check is ok.
+Interpretation: the 2.5 s final hold beats landing every closing word on its spoken word, because scene length is fixed by build.mjs (voice plus 1 s air). In ch09, the dimmed diagram in c9-built and c9-facts is data-layout-ignore (it is decoration behind the counts).
+Chapter seams: 1-2 slide on, 2-3 turn, 3-4 sheet slides on, 4-5 slide off, 5-6 turn, 6-7 sheet slides on, 7-8 turn, 8-9 ink sheet up, 9-10 ink lifts. Within ch10, the frame slides off onto the sheet.
