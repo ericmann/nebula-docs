@@ -162,7 +162,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-04 Accessibility: editor
 - [x] P8-05 Empty states
 - [x] P8-06 Not-found and error pages
-- [ ] P8-07 Narrow layout: read and comment below 900 px
+- [x] P8-07 Narrow layout: read and comment below 900 px
 - [ ] P8-08 Demo document source: the operating plan
 - [ ] P8-09 Demo document sources: the other nine
 - [ ] P8-10 Demo generator: Markdown to bodies
@@ -1293,3 +1293,9 @@ Strings live in sp/components (outside Files touched). Tests: outline.spec +1. t
 sp/app/error.tsx (new; platform convention unverified - digest names none; P8 walk to confirm). not-found.tsx unchanged (already exact). guard.ts: 500 message now "Something went wrong." (no error text); comment documents 404-not-403 via loadFor.
 client/ui/errorNotice.ts: showErrorNotice(root, "not_found"|"error", reload?) -> section[role=alert].nebula-error-notice with h2 + sentence + Reload + "Go to your documents"; exports NOT_FOUND_TITLE/TEXT, ERROR_TITLE/TEXT. main.ts readHead catch uses it (code not_found -> 404 wording).
 Tests: editor-core.spec +2. test:editor 307 green.
+
+### P8-07 — 2212ef6
+
+client/ui/narrow.ts: NARROW_QUERY "screen and (max-width: 899px)" (screen: print must not switch mode - plain max-width put the line into the PDF), NARROW_TEXT, narrowMode() {narrow, onChange}, applyNarrow(parts, on). main.ts: narrow at load -> read-only, no lock, setup panel closed; widening -> startEditing once; narrowing later -> read-only, widening restores previous editability. CSS .nebula-narrow hides toolbar children except .nebula-narrow-title and [data-narrow-keep] (zoom slot, Comment on selection), outline, setup panel; line hidden in print.
+Server: sp/components/shell.tsx details.narrow-menu with a second Rail (shown only below 900 px; side rail hidden); app.css @media screen and (max-width: 899px).
+Tests: narrow.spec.ts (5). test:editor 312 green.
