@@ -56,3 +56,12 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - Every route at 390 px wide: the rail becomes a "Menu" disclosure, tables scroll sideways, forms stack, and a document reads and takes comments with the line "Editing needs a wider window. You can read and comment here." while its pages keep their size and pan. NOT VERIFIED (human)
 - A screen reader (VoiceOver or NVDA) names the editor's regions as it moves through them: Formatting, Outline, Document pages, the comment margin, Document status, and the "Document" text area. NOT VERIFIED (human)
 - `docs/tuning.md` has a kept value and a reason for every assumption of SPEC 5 apart from the film's; check that each reason holds, and decide whether the platform's total storage quota (undocumented in the digest) is enough for `snapshot.keepAuto` at the body cap. NOT VERIFIED (human)
+
+## Phase 9
+
+- Open the Space and see Tidewater Supply Co. with its ten demo documents (Holiday shipping cutoffs in the trash, the two recovery documents on /admin/). NOT VERIFIED (human)
+- Open "Q1 2027 operating plan" and count nine pages, with 4 open comments (1 detached), 11 resolved and the eight versions of the history mock. NOT VERIFIED (human)
+- "View as" each persona once (Maya Lindqvist, Ines Halloran, Dev Okafor, Renee Marsh, Priya Raman, Tomas Varga) and compare with docs/persona-walk.md. NOT VERIFIED (human)
+- Put CRON_KEY in .flight/env and run `node tools/cron-once.mjs` (expects 204, then 404); the daily path may first need declaring as a cron in spacefast.config.ts. NOT VERIFIED (human)
+- Drop the spike tables listed in docs/spikes/README.md and the README (spike1Blobs, spike2Texts, spike2Atomic, spike3Chunks, the bucket spike3Images) once nothing needs them. NOT VERIFIED (human)
+- Decide whether to open the Space; it stayed private for the whole flight. NOT VERIFIED (human)
