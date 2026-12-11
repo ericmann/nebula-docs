@@ -198,16 +198,18 @@ test("arrow keys move between toolbar controls", async ({ page }) => {
   expect(await focusedName()).toBe("Font");
   await page.keyboard.press("ArrowLeft");
   expect(await focusedName()).toBe("Paragraph style");
-  // End reaches the last visible control (Page setup; the Table menu is hidden outside a table) and the arrows wrap.
+  // End reaches the last visible control (Print; the Table menu is hidden outside a table) and the arrows wrap.
   await page.keyboard.press("End");
+  expect(await focusedName()).toBe("Print");
+  await page.keyboard.press("ArrowLeft");
   expect(await focusedName()).toBe("Page setup");
   await page.keyboard.press("ArrowLeft");
   expect(await focusedName()).toBe("Insert");
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
   await page.keyboard.press("ArrowRight");
   expect(await focusedName()).toBe("Undo");
   await page.keyboard.press("ArrowLeft");
-  expect(await focusedName()).toBe("Page setup");
+  expect(await focusedName()).toBe("Print");
   await page.keyboard.press("Home");
   expect(await focusedName()).toBe("Undo");
   expect(await tabStops()).toBe(1);

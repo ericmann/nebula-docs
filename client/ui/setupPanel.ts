@@ -8,7 +8,9 @@ import { config } from "../../sp/lib/config";
 import { pageBox, validatePageSetup, type PageSetup } from "../../sp/lib/pagesetup";
 import type { DocSetup, FooterKind } from "../../sp/lib/types";
 import { setDocSetup } from "../editor/pageFurniture";
+import { printDocument } from "../platform/print";
 import { getServer } from "../platform/server";
+import { openDialog } from "./dialog";
 import { applyPageSetup, type Frame } from "./frame";
 
 // Asks the panel to open; sent (bubbling) by the toolbar's "Page setup" and the status bar's paper line.
@@ -117,6 +119,31 @@ function showError(el: HTMLElement, text: string): void {
   el.hidden = text === "";
 }
 
+// Shows a short notice (the Firefox print notice) and resolves when it is dismissed.
+export function notifyThenContinue(text: string): Promise<void> {
+  return new Promise((resolve) => {
+    const dialog = openDialog(
+      "Print",
+      (body) => {
+        const p = document.createElement("p");
+        p.className = "nebula-dialog-text";
+        p.textContent = text;
+        body.appendChild(p);
+      },
+      [
+        {
+          label: "Continue",
+          primary: true,
+          onPress: () => {
+            dialog.close();
+            resolve();
+          },
+        },
+      ],
+    );
+  });
+}
+
 export type SetupPanelOptions = { frame: Frame; docId: number | null; setup: DocSetup; canEdit: boolean };
 
 export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
@@ -216,7 +243,6 @@ export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
   printButton.className = "nebula-setup-primary";
   printButton.dataset.export = "print";
   printButton.textContent = "Print or save as PDF";
-  printButton.disabled = true;
   const wordButton = document.createElement("button");
   wordButton.type = "button";
   wordButton.className = "nebula-setup-secondary";
@@ -227,6 +253,10 @@ export function buildSetupPanel(options: SetupPanelOptions): SetupPanel {
   exportBox.appendChild(printButton);
   exportBox.appendChild(wordButton);
   aside.appendChild(exportBox);
+
+  printButton.addEventListener("click", () => {
+    void printDocument(current.page, { notify: notifyThenContinue });
+  });
 
   const row = frame.desk.parentElement;
   if (row !== null) row.appendChild(aside);

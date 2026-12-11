@@ -11,7 +11,10 @@ import { button, menu, select, separator, setChecked, setDisabled, setPressed, t
 import { chooseImage, enableImages } from "./imageInsert";
 import { openLinkDialog } from "./linkDialog";
 import { buildTableMenu, openTableDialog } from "./tableMenu";
-import { OPEN_PANEL_EVENT } from "./setupPanel";
+import "./print.css";
+import type { PageSetup } from "../../sp/lib/pagesetup";
+import { printDocument } from "../platform/print";
+import { notifyThenContinue, OPEN_PANEL_EVENT } from "./setupPanel";
 import { createZoomControl } from "./zoomControl";
 
 export type Toolbar = {
@@ -263,6 +266,21 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     onPress: () => element.dispatchEvent(new CustomEvent(OPEN_PANEL_EVENT, { bubbles: true, detail: "setup" })),
   });
   element.appendChild(pageSetup);
+  // Print (and Mod+P): the editor's own pages, at the setup the sheet carries (client/platform/print.ts).
+  const sheetOfEditor = () => (editor.view.dom as HTMLElement).closest<HTMLElement>(".nebula-sheet");
+  const printNow = () => {
+    const raw = sheetOfEditor()?.dataset.pageSetup;
+    if (raw === undefined) return;
+    void printDocument(JSON.parse(raw) as PageSetup, { notify: notifyThenContinue });
+  };
+  const print = button({ label: "Print", text: "Print", onPress: printNow });
+  element.appendChild(print);
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      printNow();
+    }
+  });
 
   const settle = rove(element, [
     undo,
@@ -279,6 +297,7 @@ export function buildToolbar(element: HTMLElement, editor: Editor): Toolbar {
     insert.trigger,
     table.menu.trigger,
     pageSetup,
+    print,
   ]);
 
   function refresh(): void {

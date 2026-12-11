@@ -1,0 +1,47 @@
+/* The print layout (client/platform/print.ts; docs/SPEC.md 6.5 "Print"): only the pages print, at their exact
+   size, with nothing of the editor's chrome. The classes are set by enterPrintLayout and removed afterwards. */
+@media print {
+  html.nebula-printing,
+  html.nebula-printing body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .nebula-print-hide {
+    display: none !important;
+  }
+  .nebula-print-path {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  html.nebula-printing .nebula-sheet {
+    margin: 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+  }
+  html.nebula-printing .nebula-page {
+    box-shadow: none !important;
+  }
+  html.nebula-printing .nebula-page::after,
+  html.nebula-printing .nebula-row-mask-gap,
+  html.nebula-printing .nebula-ruler,
+  html.nebula-printing .nebula-setup-panel,
+  html.nebula-printing .nebula-find-panel {
+    display: none !important;
+  }
+  html.nebula-printing .nebula-find-match,
+  html.nebula-printing .nebula-find-current {
+    background: none !important;
+    outline: none !important;
+  }
+}
