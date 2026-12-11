@@ -92,7 +92,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-03 Paging: splitting text with widow and orphan control
 - [x] P4-04 Paging: tables, images and oversized blocks
 - [x] P4-05 Paging: footnotes
-- [ ] P4-06 Document fonts
+- [x] P4-06 Document fonts
 - [ ] P4-07 Measuring blocks
 - [ ] P4-08 Pagination plugin: pages on the desk
 - [ ] P4-09 Header, footer and page numbers
@@ -802,3 +802,13 @@ Interpretation: headerRows >= rows.length -> treated as 0 header rows.
 paging.ts paginate: footnote-aware costs. span(block, from, to, hasNotes) sums unit heights + footnoteHeights["<blockId>:<k>"] + footnoteHeights.rule once per page (page state: used, notes); countFit is incremental. unitsOf: table rows, break none, else lineHeights (image key is "<id>:0"). Repeated header rows charge height only.
 Keys read via hasOwnProperty lookup; record never iterated; non-number/<=0 -> 0.
 Tests: +7 footnote cases (33 in file). For P4-08/P4-10: build footnoteHeights with keys "<blockId>:<line|row>" and "rule".
+
+### P4-06 — f67f140
+
+build-client.mjs: common esbuild option external ["fonts/*"]; FONT_FILES (8 latin woff2: Source Serif 4 400/400i/600/600i, Geist 400/500/600, Geist Mono 400) copied to dist/client/fonts -> public/nebula/fonts.
+client/ui/fonts.css (imported by main.ts): @font-face font-display block, url("fonts/..."); pre/code -> "Geist Mono"; .nebula-sheet.nebula-fonts-pending {opacity: 0}.
+client/platform/fonts.ts: fontsReady() loads each face then document.fonts.ready.
+main.ts mountEditor: sheet pending until fontsReady; root data-nebula-fonts="1"; data-nebula-loaded ("1"/"error") now waits for fonts too.
+app.css: Geist @font-face from /nebula/fonts/.
+Codebase note: tiptap's focus() command is rAF-delayed; a font finishing mid-test made outline.spec's immediate hasFocus() check flaky, hence loaded waits for fonts. Use opacity (not visibility:hidden) to hide a focusable editor.
+Tests: fonts.spec.ts (3). test:editor 119 green.
