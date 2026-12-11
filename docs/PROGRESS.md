@@ -142,7 +142,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-21 Refreshed anchors on save {stream: client}
 - [x] P6-22 Wire the thread transport into server.ts
 - [x] P6-23 Phase 6 walk
-- [ ] P6-24 Phase 6 publish and live walk
+- [x] P6-24 Phase 6 publish and live walk
 - [ ] P6-25 Phase 6 end: push and manual check
 - [ ] P7-01 Phase 7 wiring: converter dependencies and the import seam
 - [ ] P7-02 Converter worker and lazy loading
@@ -1156,3 +1156,9 @@ Tests: none new; test:editor 222 green.
 tools/walks/phase6.mjs: 14 steps (sandbox doc with 3 paragraphs; share viewer + Dev commenter + Priya viewer; Dev comments read-only; home sees notification "Dev Okafor commented on <title>", card, replies; highlight follows typing; rewrite -> p.nebula-comment-block + .nebula-card-attached; delete paragraph -> "1 detached" panel; resolve from Detached panel -> "1 resolved"; Tomas read-only no comment control; Priya /shared/ exactly this doc; access none -> Tomas 404; /admin/ Counts + Document recovery read only; Dev share page 404; tidy).
 exports viewport 1800x1000 (cards need desk >= 1180) and stopOnFailure=false; every step guards on state.doc, View-as steps use try/finally returnToSelf, tidy always runs.
 node --check OK; not run live yet (P6-24).
+
+### P6-24 — 6df20ff
+
+Publish v21 activated (1 of 3). Bundle 565,979 B raw / 179,564 gzip; compiler-mem peak 244 MB.
+Walks on v21: phase1 7/7, phase2 10/10, phase3 8/8, phase4 7/7, phase5 8/8, phase6 14/14 (first run 13/14: walk clicked "N resolved" under the open Detached panel, which covers the count line; walk now closes the panel first - walk-only fix in tools/walks/phase6.mjs, outside Files touched).
+Live sandbox documents 26, 27 trashed by the walk's tidy step; grants removed.
