@@ -104,9 +104,9 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-15 Print
 - [x] P4-16 Page numbers in the outline and status bar
 - [x] P4-17 Fidelity fixtures
-- [!] P4-18 Page-fidelity test
+- [ ] P4-18 Page-fidelity test
 - [x] P4-19 Thumbnails on home
-- [-] P4-20 Tune paging.debounceMs and paging.budgetMs
+- [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [x] P4-21 Phase 4 walk
 - [x] P4-22 Phase 4 publish, live walk and repagination measurement
 - [x] P4-23 Phase 4 end: push and manual check
@@ -212,6 +212,12 @@ Started: 2026-12-10T16:47:38.850Z
 - [-] P10-25 Render and verify
 - [-] P10-26 Record narration spend against the budget
 - [x] P10-27 Delivery and Phase 10 end
+- [ ] R1-01 Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
+- [ ] R1-02 Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
+- [ ] R1-03 Paging tests: continuation header room, widows on later splits, exact-fit remainder
+- [ ] R1-04 Links test: control characters are refused
+- [ ] R1-05 Print: one paper-sized block per computed page, as SPEC 6.5 says
+- [ ] R1-06 Republish and smoke-check after the round-1 fixes
 
 ## Log
 
@@ -1531,3 +1537,11 @@ SKIPPED: depends on P10-08
 
 Film NOT rendered: no video/out/nebula-docs-walkthrough.mp4, so no duration or size to record. Capture source: none (P10-06 blocked because the host permission classifier refused the live-writing capture). Narration spent: 0 characters (P10-08 blocked, no ELEVENLABS_API_KEY). Upload: NOT DONE (human). docs/manual-checks.md "## Phase 10" lists the operator steps. Branch pushed.
 Manual check: NOT VERIFIED (human)
+
+### P4-18 — unblocked (round 1)
+
+The blocker is the print layout, not the fidelity test. client/platform/print.ts took the gaps out of one continuous flow and let Chromium cut pages, so Chromium fragmented the table itself. SPEC 6.5 and the digest's Print recipe require one paper-sized block per computed page with break-after: page. R1-05 rebuilds the print layout that way; if R1-05 is not done yet, do R1-05 first. Then write tests/editor/fidelity.spec.ts exactly as P4-18 specifies (all five fixtures, the same page count and the same first and last eight words per page, then zoom 50 and 200), with pdfjs-dist 6.5.438 as the digest names, and keep the fixes already committed in 4493aae. Do not weaken the comparison. If tables still fails on the new layout, list the failing pages and block again.
+
+### P4-20 — unblocked (round 1)
+
+reopened: it was skipped because of P4-18, which is open again

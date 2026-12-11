@@ -2192,3 +2192,65 @@ Derived from docs/SPEC.md v0.1 on 2026-12-10. SPEC.md wins over this file.
 - SPEC 9 item 5 asks whether Firefox prints the three pages; headless Firefox cannot write a PDF. Resolution: recorded as not measurable, and the SPEC 6.5 notice is taken as the fallback.
 - SPEC 7 adds `npm run build:client` in Phase 3, but the Phase 2 title filter is browser code and Phase 2 publishes. Resolution: the script exists from P0-03 and gains its production settings in P3-01.
 - SPEC does not say what display name the flight's own account takes at first-run setup. Resolution: the name Spacefast prefills, or "Home Account" when it is empty.
+
+## Review fixes (round 1)
+
+### R1-01: Rule 7: the named-editor test moves into policy.ts, and the constraint catches a laundered role literal
+
+**Goal:** Stop sp/data/threads.ts deciding who counts as an editor by comparing ranks against a role literal held in a typed constant, and make policy-literals-in-policy catch that shape.
+**Files touched:** sp/lib/policy.ts, sp/data/threads.ts, tests/lib/policy.test.ts, docs/kukulu.json
+**Design constraints:** SPEC rule 7 (comparisons against role literals only in sp/lib/policy.ts), rule 13 (each new export of sp/lib/policy.ts is called in tests/lib/policy.test.ts), rule 16 (plain if statements, no &&, || or ?: on a return in policy.ts). Add a helper to sp/lib/policy.ts, for example `grantCanEdit(role: GrantRole): boolean`, true only for an editor grant. In sp/data/threads.ts namedEditors, replace `const editor: GrantRole = "editor"; const rank = roleRank(editor); if (roleRank(g.role) >= rank)` with that helper, for both the document grants and the folder grants. In docs/kukulu.json, extend `policy-literals-in-policy` (or add a sibling constraint with the same paths and exclude) with an alternative matching a const declaration typed as GrantRole, Access, OrgRole, MemberStatus or DocRole and initialized with one of the rule 7 literals. Add the diff's own line `  const editor: GrantRole = "editor";` to shouldMatch, and `let access: Access = "none";` and `const GRANT_ROLES: GrantRole[] = ["viewer", "commenter", "editor"];` to shouldNotMatch (a let default and a literal list are allowed).
+**Acceptance tests:** tests/lib/policy.test.ts: "grantCanEdit is true only for an editor grant" (editor true; commenter and viewer false). The extended constraint's own fixture self-test in kukulu_verify (shouldMatch `  const editor: GrantRole = "editor";`) would have caught the original line.
+**Out of scope:** Changing which notifications are sent or to whom; other uses of roleRank; literal lists used for input validation.
+**Verification:** kukulu_verify (constraints with fixtures green, vitest green, compiler-mem for sp/).
+**Depends on:** none
+
+### R1-02: Layering: server fragments import sp/lib only, and the layering constraints point at sp/components/
+
+**Goal:** Move every action binding out of sp/components/ into the pages under sp/app/, and retarget the three layering constraints that still name sp/ui/, so the fragment boundary of SPEC 4 is checked again.
+**Files touched:** docs/kukulu.json, sp/components/listView.tsx, sp/components/homeView.tsx, sp/components/folderView.tsx, sp/components/docRow.tsx, sp/components/demoSection.tsx, sp/components/peopleTable.tsx, sp/components/counts.tsx, sp/components/accessTable.tsx, sp/components/versionList.tsx, sp/components/docTable.tsx, sp/app/home/page.tsx, sp/app/home/page/[n]/page.tsx, sp/app/folder/[id]/page.tsx, sp/app/shared/page.tsx, sp/app/starred/page.tsx, sp/app/trash/page.tsx, sp/app/admin/page.tsx, sp/app/admin/people/page/[n]/page.tsx, sp/app/d/[id]/share/page.tsx, sp/app/d/[id]/history/page.tsx, sp/app/d/[id]/history/[rev]/page.tsx
+**Design constraints:** SPEC 4 module table and PLAN P1-10: the server-rendered fragments (now under sp/components/ because of F1003) import sp/lib/ only. Use the pattern sp/app/layout.tsx already uses for ActingBar: the page imports the action and passes the bound <form action={...}> down as children or as a render function prop (for per-row forms such as docRow's rename, move, star and trash). Markup, classes, copy, one h1 per page and trailing-slash links stay exactly as they are; rules 5, 7, 10 and 11 still hold. In docs/kukulu.json: set `ui-imports-core-only` paths to ["sp/components/"] and add `import { createFolder } from "../actions/folders";` to its shouldMatch; add `components` to the forbidden directory alternatives of `data-layer-imports` and `actions-never-import-app`, each with a shouldMatch fixture such as `import { DocRow } from "../components/docRow";`. If the SpacePress compiler refuses a render function prop, record the sf check error and block the task rather than keeping the import.
+**Acceptance tests:** The retargeted `ui-imports-core-only` constraint, whose shouldMatch fixture `import { createFolder } from "../actions/folders";` is the diff's own line: run against the current tree it reports the nine sp/components/ files, so it would have caught the finding. After the change it reports no hits. `npm run check` stays green.
+**Out of scope:** Visual or copy changes; moving files between directories; editing actions or data functions; publishing (R1-06 publishes).
+**Verification:** kukulu_verify with the changed files (constraints, sf check, compiler-mem).
+**Depends on:** none
+
+### R1-03: Paging tests: continuation header room, widows on later splits, exact-fit remainder
+
+**Goal:** Add table-driven cases to tests/client/paging.test.ts that kill the three surviving mutants of client/lib/paging.ts.
+**Files touched:** tests/client/paging.test.ts
+**Design constraints:** SPEC 6.1 paginate rules: a table repeats its headerRows after a break (their height counts on the new page); a text block leaves at least 2 lines on each side of every split; blocks taller than a page split at the page height. Test the mechanic with hand-computed breaks, not by re-deriving the algorithm. No tunable's number in the test (rule 9): heights are the test's own small numbers.
+**Acceptance tests:** tests/client/paging.test.ts, new cases: (1) "after a split table, the repeated header takes room from the next block on the continuation page": a table that splits once and then a paragraph whose break position differs by the header height; kills `used = headerHeight` -> `used = 0` (paging.ts:180). (2) "a paragraph spanning three pages leaves at least two lines on the last page": the second split must respect widow control; kills `const kept = Math.min(fit, n - from - MIN_LINES)` -> `const kept = fit` (paging.ts:147). (3) "a remainder that exactly fills a page is not split again": after one split, the remaining lines sum to exactly textHeightPx; kills `rest.height <= textHeightPx` -> `<` (paging.ts:141).
+**Out of scope:** Changing client/lib/paging.ts, unless a new case shows a real defect (then fix it in this task and say so).
+**Verification:** kukulu_verify; each of the three mutants above, applied by hand to a scratch copy or through the reviewer, fails at least one new case.
+**Depends on:** none
+
+### R1-04: Links test: control characters are refused
+
+**Goal:** Cover safeHref's rejection of characters below 0x20, which no test exercises today.
+**Files touched:** tests/client/links.test.ts
+**Design constraints:** SPEC 6.4 "Links": only http:, https: and mailto: are accepted; anything else is dropped. The control-character guard keeps a URL with an embedded newline or tab from passing.
+**Acceptance tests:** tests/client/links.test.ts: "a href with a control character is dropped": safeHref("https://exa\nmple.com/"), safeHref("https://example.com/\u0000x") and safeHref("mailto:a\tb@example.com") are null. Kills the deletion of `if (c.charCodeAt(0) < 0x20) return null;` (client/lib/links.ts:11).
+**Out of scope:** Changing client/lib/links.ts.
+**Verification:** kukulu_verify.
+**Depends on:** none
+
+### R1-05: Print: one paper-sized block per computed page, as SPEC 6.5 says
+
+**Goal:** Replace the print layout's continuous flow (gaps removed, Chromium cutting at the page height) with one paper-sized block per computed page with break-after: page, so the browser never fragments a table and the printed pages match the editor's.
+**Files touched:** client/platform/print.ts, client/ui/print.css, tests/editor/print.spec.ts
+**Design constraints:** SPEC 6.5 "Print" and the digest's "Print recipe" (spike 5), verbatim: @page { size: <paper> <orientation>; margin: 0 }; each computed page becomes a block of exactly the paper size from pageBox (box-sizing: border-box, overflow: hidden, break-after: page), the last block break-after: auto; desk, ruler, comments, highlights and chrome hidden; the browser never paginates on its own. Build the print-only layout in enterPrintLayout: for page k (from the editor's page count), a block of pageBox height that shows the k-th page window of the laid-out sheet (for example a clone or a clipped, translated view of the sheet with the gaps accounted for), header, footer, page number and footnotes included as drawn. Restore everything on afterprint as today. Rules 11 (DOM calls only, no HTML strings), 21 (nothing added to the document), 22 (sizes only from pageBox and config, never from the window). The editor's own DOM and pagination stay untouched for the screen.
+**Acceptance tests:** tests/editor/print.spec.ts: "each computed page prints as its own paper-sized block with break-after: page" (in the print layout, the number of page blocks equals data-page-count, each has the pageBox height, and all but the last have break-after: page); "a table crossing two page breaks prints no extra page" (load the tables fidelity fixture, produce page.pdf({ preferCSSPageSize: true }) through the print layout, and require the PDF page count to equal the editor's). The second test fails on the current layout: the PDF gains a page holding only the repeated header row.
+**Out of scope:** Writing tests/editor/fidelity.spec.ts (P4-18 does that); changing paginate; Firefox behavior beyond the existing notice.
+**Verification:** kukulu_verify with client/ files (runs npm run test:editor).
+**Depends on:** none
+
+### R1-06: Republish and smoke-check after the round-1 fixes
+
+**Goal:** Leave the linked Space running the fixed build, still seeded and smoke-checked (SPEC 6.8).
+**Files touched:** docs/publish-log.md, docs/PROGRESS.md
+**Design constraints:** CLAUDE.md "Publish" and "Session" protocols and SPEC 6.8: npm run build:client, npm run check, npm run space:publish -- --message "R1-06", npm run space:status until live; at most 3 publishes. Never sf publish with --team, --slug, --name or --access; never sf access, share, env set, delete, login or open. Walks stay inside the Flight sandbox and return to the home account. Do not re-seed (the Space is seeded). No schema change.
+**Acceptance tests:** npm run space:smoke 15/15; node tools/walk.mjs phase1, phase2, phase4, phase5 and phase6 green (the pages R1-02 touched, and print, which R1-05 changed); node tools/walk.mjs personas shows no contradictions.
+**Out of scope:** Code changes beyond what a failed walk needs inside the 3-publish budget; the film.
+**Verification:** kukulu_verify; the publish line in docs/publish-log.md and the walk and smoke results in the progress log.
+**Depends on:** R1-01, R1-02, R1-05
