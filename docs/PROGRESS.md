@@ -36,7 +36,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-12 Admin page: people, join code, default access
 - [x] P1-13 Demo organization fixture and generator
 - [x] P1-14 Demo members, Load demo data and View as
-- [ ] P1-15 Session tool: member status and View as
+- [x] P1-15 Session tool: member status and View as
 - [ ] P1-16 Phase 1 walk
 - [ ] P1-17 Phase 1 publish and live walk
 - [ ] P1-18 Phase 1 end: push and manual check
@@ -424,3 +424,8 @@ tools/gen-demo.mjs -> sp/data/demoContent.ts (deterministic, ASCII): types DemoP
 
 sp/data/demo.ts: status(actor) -> {state: empty|partial|loaded, members: DemoMember[] in fixture order}; load(actor, nowMs) -> {complete, created} (org.manage; idempotent by display name among isDemo members; 1 audit row demo.load per run). sp/actions/demo.ts: loadDemo (no input). sp/components/demoSection.tsx: #demo-status text "Demo data: not loaded|partly loaded|loaded", button "Load demo data", per active demo member a form with button "View as <name>" (startViewAs, hidden memberId).
 /admin/: if startViewAs result -> confirmation page (h1 "Viewing as a demo member", link /home/) before the 404 check. Demo folders/docs later extend demo.load (P8).
+
+### P1-15 — efb80eb
+
+tools/session.mjs: after the session check, opens /home/ with the saved state and prints "member: <data-visitor|unknown>" and "viewing-as: <data-viewing-as|none>" (also adds visitor/viewingAs to the JSON line). Reads [data-visitor] on the layout's outer element (not <body>). Exit codes unchanged.
+Run: signedIn true, "member: unknown" (live v13 has starter layout), "viewing-as: none".
