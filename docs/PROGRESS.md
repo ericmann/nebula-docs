@@ -190,7 +190,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-03 The script
 - [x] P10-04 Facts and build tools
 - [x] P10-05 Shot list and capture tool
-- [ ] P10-06 Capture
+- [x] P10-06 Capture
 - [x] P10-07 Narration tool
 - [ ] P10-08 Narrate
 - [x] P10-09 Shared pieces: the paper motif and the frame
@@ -1674,3 +1674,10 @@ reopened: it was skipped because of P10-08, which is open again
 ### P10-26 — reopened
 
 reopened: it was skipped because of P10-08, which is open again
+
+### P10-06 — 2b8e76f
+
+Capture ran live from the controller session (6e0be83): source live, 52 shots; video/capture.lock.json lists all 52 and every shot has .png and .json under video/assets/captures/ (170 files with stills). Not re-run. This commit (2b8e76f) is empty and only marks the task.
+Read ten captures as images (ch2-table, ch2-type-heading, ch3-footnote, ch3-find, ch4-history, ch5-aiko-add, ch6-maya-card, ch7-repaginated, ch8-wren-pending, ch8-audit); each shows its named state.
+DEFECT: from ch2-type-heading on, the Film draft heading reads "Where we areWhere we are" (the text was typed twice), visible in later ch2 shots and the outline. It was a written shot, so it was not retaken. Fixing it needs a fresh Film draft (--fresh-film) and a re-capture of ch2, which only the operator can approve.
+Identical sha256 pairs (ch2-new-doc/ch2-ruler, ch3-plan/outline/wordcount, ch4-preview/restore, ch5-share/org, ch5-aiko-added/renee) are the same screen with different targets. That is expected.
