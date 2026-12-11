@@ -31,7 +31,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-07 Data: admin people functions and acting-as
 - [x] P1-08 The identity door: actor.ts
 - [x] P1-09 Actions: guard, org, members
-- [ ] P1-10 Layout, tokens and shared UI fragments
+- [x] P1-10 Layout, tokens and shared UI fragments
 - [ ] P1-11 Pages: landing, setup, join, waiting, empty home
 - [ ] P1-12 Admin page: people, join code, default access
 - [ ] P1-13 Demo organization fixture and generator
@@ -392,3 +392,12 @@ sp/actions/guard.ts: toHttpError(e): never (Forbidden 403 forbidden, NotFound 40
 Pattern: mutation({access:"authenticated", rateLimit: config.rate.write}, async (ctx, input: {...}) => { try { ... } catch (e) { return toHttpError(e); } }).
 org.ts: setupOrg{orgName,displayName,joinCode}, saveJoinCode{joinCode}, saveDefaultAccess{access}. members.ts: join{displayName,joinCode}, approveMember{memberId,orgRole}, setMemberRole{memberId,orgRole}, deactivateMember{memberId}, reactivateMember{memberId}, startViewAs{memberId}, stopViewAs (no input).
 COMPILER: `throw e` refused even for HttpError; a mutation handler may take only ctx.
+
+### P1-10 — b19a7f5
+
+PLATFORM: JSX is refused in sp/ui/ (F1003). All server-rendered fragments live in sp/components/ (import sp/lib only). Every later task that names sp/ui/<x>.tsx must use sp/components/<x>.tsx.
+JSX slot props must be typed JSX.Element (unknown refused).
+sp/components: shell.tsx (LibraryShell{rail, title, actions?, children}, DocumentShell{bar: TopbarProps, children}, DocumentColumn), rail.tsx (Rail, Logo, RailProps; active keys home|shared|starred|trash|notifications|org|folder:<id>), topbar.tsx (Topbar: title h1, crumbs, docId, showHistory, showShare, backHref?, backLabel?, saveSlot?; #save-state span), notice.tsx (Notice{text, strong?, children}), roleText.tsx (RoleText, AccessText, OrgRoleText, StatusPill), actingBar.tsx (ActingBar{name, children=form}).
+sp/data/shell.ts: railData(actor, nowMs) -> RailData {orgName, isAdmin, folders: RailFolder{id,name,depth}[], sharedCount, trashCount, unreadCount}.
+layout.tsx: outer div has data-member-status (none|pending|active), data-acting-as, data-visitor, data-viewing-as; ActingBar with bound stopViewAs form "Return to your account".
+app.css: tokens + classes (.button[.primary|.ghost|.danger], .library, .rail*, .topbar*, .document-column, .notice, .acting-bar, .pill, table.dense, .narrow/.landing/.not-found). not-found.tsx (h1 "Page not found", link /home/).
