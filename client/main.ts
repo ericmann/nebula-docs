@@ -15,6 +15,7 @@ import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } 
 import { mountLibraryFilter } from "./ui/libraryFilter";
 import { showDraftNotice } from "./ui/draftNotice";
 import { offerDraft } from "./ui/draftPrompt";
+import { buildFindPanel } from "./ui/findPanel";
 import { downloadFile, showFailureNotice } from "./ui/failureNotice";
 import { createLockLine } from "./ui/lockLine";
 import { buildOutlineRail } from "./ui/outlineRail";
@@ -183,6 +184,7 @@ function mountEditor(root: HTMLElement): Editor {
   toolbar.setVisible(editor.isEditable);
   buildOutlineRail(frame.outline, editor);
   buildStatusBar(frame.status, editor);
+  buildFindPanel(frame.desk, editor);
   syncDocType(frame, editor);
   editor.on("transaction", ({ transaction }) => {
     if (transaction.docChanged) syncDocType(frame, editor);
