@@ -109,7 +109,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [-] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [x] P4-21 Phase 4 walk
 - [x] P4-22 Phase 4 publish, live walk and repagination measurement
-- [ ] P4-23 Phase 4 end: push and manual check
+- [x] P4-23 Phase 4 end: push and manual check
 - [ ] P5-01 Phase 5 wiring: the snapshot seam
 - [ ] P5-02 Data: snapshot list, read and pruning on save
 - [ ] P5-03 Data: name, restore, copy to new
@@ -929,3 +929,9 @@ DEFECT FOUND + FIXED (sp/lib/validate.ts): doc.save 500 after ~30 s for bodies >
 Codebase note: on the SpacePress server runtime, string.length and charAt(i) are O(n); never loop per character over a long string; slice + split per block.
 Walk updates: phase3 selects drawn footnote (.nebula-page-notes-block li mousedown); phase4 fills last page before the margin step.
 Note: P4-20 (Phase 4 timing/tuning?) is skipped behind blocked P4-18.
+
+### P4-23 — effc691
+
+docs/manual-checks.md "Phase 4": editor vs Editor.dc.html; 1.5 in left margin changes page count; print to PDF and compare three pages by eye; known open item: long tables crossing two page breaks print a blank page (P4-18 blocked). Each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed (effc691).
+Manual check: NOT VERIFIED (human)
