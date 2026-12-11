@@ -58,7 +58,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-02 Core: page setup
 - [x] P3-03 Shared types for the editor
 - [x] P3-04 Server seam: client/platform/server.ts and the in-memory server
-- [ ] P3-05 Document schema: text blocks and marks
+- [x] P3-05 Document schema: text blocks and marks
 - [ ] P3-06 Document schema: lists and tables
 - [ ] P3-07 Document schema: images and footnotes
 - [ ] P3-08 Core: chunks and locks {stream: server}
@@ -543,3 +543,10 @@ client/platform/server.ts: type Server {readHead, save(docId, body, baseRev, wor
 tools/harness/memoryServer.ts: createMemoryServer() -> MemoryServer (doc 1 "Harness document" empty body; caller "You"; failNext(method, code), setHead(docId, head), setLockHolder(docId, name|null) (also last editor), calls(), saved(docId), images); emptyHead(title).
 harness.ts: setServer before mount; window.nebulaHarness {mounted, server, failNext, setHead, setLockHolder, calls, emptyHead, getServer}.
 Specs use page.goto("harness/index.html") then waitForFunction(nebulaHarness.mounted).
+
+### P3-05 — 638d1d9
+
+client/editor/schema.ts: documentExtensions() = StarterKit(document/heading/lists/listItem/listKeymap/trailingNode off; link with safeHref) + NebulaHeading (levels 1-4, renders h{level+1} data-level) + NebulaDocument (doc: "title? block+", attrs bodyFont, bodySizePt) + Title (div[data-type=title]) + PageBreak (atom, div[data-type=page-break]) + Subscript + Superscript + BlockAttributes (global id -> data-id on BLOCK_TYPES; align -> data-align on TEXT_BLOCK_TYPES). Exports BLOCK_TYPES, TEXT_BLOCK_TYPES (extend these in P3-06/07).
+client/editor/editor.ts createEditor(element, {content?, editable?}). client/lib/links.ts safeHref (4 tests).
+main.ts mount(root) -> MountHandle {editor} (editor kind creates div.nebula-sheet host). harness: window.nebulaHarness.editor.
+Added dependency @tiptap/extension-heading.
