@@ -151,7 +151,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-05 Data and endpoint: import a body
 - [x] P7-06 Word import
 - [x] P7-07 Import and export controls
-- [ ] P7-08 Round-trip fixtures
+- [x] P7-08 Round-trip fixtures
 - [ ] P7-09 Round-trip test
 - [ ] P7-10 Phase 7 walk
 - [ ] P7-11 Phase 7 publish and live walk
@@ -1225,3 +1225,9 @@ client/main.ts wires importDocx/exportDocx/converter progress/page-count observe
 outline.spec.ts focus check now polled (tiptap focus lands on next frame; raced in full runs).
 harness: nebulaHarness.mount.
 Tests: import-export-controls.spec.ts (5). test:editor 253 green.
+
+### P7-08 — 2c41df3
+
+tools/gen-fixtures.mjs docx -> docs/fixtures/docx/{headings-lists,tables-merged,footnotes,images,report-30}.docx + README.md (block kinds in order per file, "kind x N" runs, footnote counts). Acceptance re-run: git diff --exit-code clean.
+Determinism: docx package output normalized (core.xml dates fixed, media renamed image1..N, zip sorted with fixed mtime).
+Fixture notes for P7-09: images sit inside paragraphs in Word (pandoc emits <p><img>), the importer makes them image blocks; tables are followed by an empty Word paragraph that pandoc drops; report-30 has 12 footnotes, 2 tables, 3 bullet lists, ~15,000 words; no Title style (pandoc would move it to metadata).
