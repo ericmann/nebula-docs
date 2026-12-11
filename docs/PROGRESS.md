@@ -155,7 +155,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-09 Round-trip test
 - [x] P7-10 Phase 7 walk
 - [x] P7-11 Phase 7 publish and live walk
-- [ ] P7-12 Phase 7 end: push and manual check
+- [x] P7-12 Phase 7 end: push and manual check
 - [ ] P8-01 Phase 8 wiring: dependencies and the shortcut map
 - [ ] P8-02 Keyboard shortcuts and their dialog
 - [ ] P8-03 Accessibility: server pages
@@ -1249,3 +1249,9 @@ Publish v22 activated (1 of 3). Bundle 597,028 B raw / 192,039 gzip; compiler-me
 Converter files on the Space: convert-worker.js 28,467 B (private, no-store, br); pandoc.wasm 58,580,800 B (application/octet-stream, max-age=31536000); reference.docx 10,545 B (private, no-store). Matches digest.
 Converter first load live: 1,878 ms to ready; 58,645,611 B transferred.
 Walks on v22 all green: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14, phase7 6. Walk imports (docs 33, 34) trashed.
+
+### P7-12 — 30e72e5
+
+docs/manual-checks.md "## Phase 7": import a real Word file; export and open in LibreOffice comparing headings, lists, tables, footnotes; known limits (alignment, page breaks) to inspect. Each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed to origin.
+Manual check: NOT VERIFIED (human)
