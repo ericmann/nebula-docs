@@ -82,7 +82,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-26 Conflict and failure flows {stream: client}
 - [x] P3-27 Outline rail and status bar {stream: client}
 - [x] P3-28 Find and replace {stream: client}
-- [ ] P3-29 Images in the editor {stream: client}
+- [x] P3-29 Images in the editor {stream: client}
 - [ ] P3-30 Wire the real transport into server.ts
 - [ ] P3-31 Phase 3 walk
 - [ ] P3-32 Phase 3 publish and live walk
@@ -731,3 +731,12 @@ client/ui/findPanel.ts: buildFindPanel(desk, editor) -> {open(withReplace), clos
 main.ts: buildFindPanel after the status bar.
 Interpretation: plugin registered at runtime (editor.ts not in files); text blocks keyed by position; inline atoms are an object char so matches never span them; styling inline (editor.css not in files).
 Tests: tests/editor/find.spec.ts (7).
+
+### P3-29 — 15d1610
+
+client/editor/imageView.ts: installImageView(editor) (adds `image` to view.props.nodeViews, keeping existing ones), textWidthOf(view). Node view: img src = getServer().imageUrl(id); selected -> slider "Image width" (arrows ±10, Home 32 px, End text width, drag commits on release) + textbox "Alt text".
+client/ui/imageInsert.ts: refusal(file), insertImageFile(editor, docId, file, pos?), chooseImage(editor), docIdOf(editor), enableImages(editor) (node view + paste/drop plugin via registerPlugin).
+client/ui/toolbar.ts: enableImages on build; Insert gains "Image" after Table.
+tools/harness/memoryServer.ts: imageUrl cached per image; putImage enforces config.image.types/maxBytes.
+Interpretation: runtime registration (editor.ts/schema.ts not in files); refusals in an "Image not added" dialog.
+Tests: tests/editor/images.spec.ts (7).
