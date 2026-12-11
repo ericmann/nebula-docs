@@ -195,19 +195,19 @@ Started: 2026-12-10T16:47:38.850Z
 - [!] P10-08 Narrate
 - [x] P10-09 Shared pieces: the paper motif and the frame
 - [x] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
-- [ ] P10-11 Chapter 1: cold open
-- [ ] P10-12 Chapter 2: the page
-- [ ] P10-13 Chapter 3: a real document
-- [ ] P10-14 Chapter 4: it keeps your work
-- [ ] P10-15 Chapter 5: share with the people you choose
-- [ ] P10-16 Chapter 6: review
-- [ ] P10-17 Chapter 7: Word in, paper out
-- [ ] P10-18 Chapter 8: who runs it
-- [ ] P10-19 Chapter 9: how it is built
-- [ ] P10-20 Chapter 10: close
-- [ ] P10-21 Sound and the mix
-- [ ] P10-22 Captions
-- [ ] P10-23 Film README
+- [-] P10-11 Chapter 1: cold open
+- [-] P10-12 Chapter 2: the page
+- [-] P10-13 Chapter 3: a real document
+- [-] P10-14 Chapter 4: it keeps your work
+- [-] P10-15 Chapter 5: share with the people you choose
+- [-] P10-16 Chapter 6: review
+- [-] P10-17 Chapter 7: Word in, paper out
+- [-] P10-18 Chapter 8: who runs it
+- [-] P10-19 Chapter 9: how it is built
+- [-] P10-20 Chapter 10: close
+- [-] P10-21 Sound and the mix
+- [-] P10-22 Captions
+- [x] P10-23 Film README
 - [ ] P10-24 Review before render
 - [ ] P10-25 Render and verify
 - [ ] P10-26 Record narration spend against the budget
@@ -1462,3 +1462,55 @@ video/lib/look.css: tokens (--nd-desk/sheet/ink/accent/highlight, display/body f
 ### P10-10 — 3aae488
 
 video/lib: camera.js NDCamera {needsCloseUp(img, zoom), follow(tl, cam, img, cues[{at,box,zoom}], start, end, maxFreeze) -> end state, reveal(tl, nextStill, at, region, img)}; pointer.js NDPointer {LEAD 0.2, moveTo(tl, el, from, to, changeAt, s), press, show, hide}; caret.js NDCaret {run(tl, stills[{el,caret}], caretEl, at, cadence, state|null, dsf), blink}; highlight.js NDHighlight {ring, cue(scene, phrase) from timeline words, label(tl, wordEls, at, "words"|"ink"|"line")}. All are loaded in index.html. shared/camera.html (id camera) and shared/pointer.html (id pointer) were verified by snapshot of a scratch host. Gotcha: a later fromTo needs immediateRender:false, or its start state shows at frame 0. Lint: a capture scene must attach a camera move.
+
+### P10-11 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-12 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-13 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-14 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-15 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-16 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-17 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-18 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-19 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-20 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-21 — skipped
+
+SKIPPED: depends on P10-20
+
+### P10-22 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-23 — 4725f6a
+
+video/README.md written: purpose, files table, rebuild steps (video:build, capture [writes, runs once, --resume/--fresh-film/--static], narrate [key, ledger, --dry-run], captions, check, render, verify) and what each needs; ignored media; owner decisions. It notes that captions/render/verify come from later tasks (P10-21, P10-25, which are skipped behind the blocked narration).
