@@ -154,7 +154,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-08 Round-trip fixtures
 - [x] P7-09 Round-trip test
 - [x] P7-10 Phase 7 walk
-- [ ] P7-11 Phase 7 publish and live walk
+- [x] P7-11 Phase 7 publish and live walk
 - [ ] P7-12 Phase 7 end: push and manual check
 - [ ] P8-01 Phase 8 wiring: dependencies and the shortcut map
 - [ ] P8-02 Keyboard shortcuts and their dialog
@@ -1242,3 +1242,10 @@ test:editor 258 green.
 ### P7-10 — bd0ac76
 
 tools/walks/phase7.mjs: 6 steps (import headings-lists.docx from the sandbox folder with the progress line seen once + converter first-load time and pandoc.wasm bytes; headings/nested lists/Import version in history; import footnotes.docx and find .nebula-page-notes content; setup panel Download Word file -> zip with word/document.xml; text file named .docx -> exact alert, sandbox count unchanged; tidy trashes imports). stopOnFailure=false. node --check OK; not run live yet (P7-11).
+
+### P7-11 — 6fff8e7
+
+Publish v22 activated (1 of 3). Bundle 597,028 B raw / 192,039 gzip; compiler-mem 251 MB.
+Converter files on the Space: convert-worker.js 28,467 B (private, no-store, br); pandoc.wasm 58,580,800 B (application/octet-stream, max-age=31536000); reference.docx 10,545 B (private, no-store). Matches digest.
+Converter first load live: 1,878 ms to ready; 58,645,611 B transferred.
+Walks on v22 all green: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14, phase7 6. Walk imports (docs 33, 34) trashed.
