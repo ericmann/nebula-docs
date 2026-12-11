@@ -158,7 +158,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-12 Phase 7 end: push and manual check
 - [x] P8-01 Phase 8 wiring: dependencies and the shortcut map
 - [x] P8-02 Keyboard shortcuts and their dialog
-- [ ] P8-03 Accessibility: server pages
+- [x] P8-03 Accessibility: server pages
 - [ ] P8-04 Accessibility: editor
 - [ ] P8-05 Empty states
 - [ ] P8-06 Not-found and error pages
@@ -1269,3 +1269,9 @@ client/ui/shortcutsDialog.ts: openShortcutsDialog(), bindShortcutsDialog() (Mod+
 client/ui/toolbar.ts: "Keyboard shortcuts" last item of More formatting; Alt+F10 from editor -> roving toolbar control; Escape on a toolbar control -> editor; F6/Shift+F6 cycle toolbar, outline, pages, comments, status.
 Test footgun: editor.chain().focus() focuses on the next frame; tests that press keys right after must use view.focus() or poll hasFocus.
 Tests: shortcuts.spec.ts (38). test:editor 296 green.
+
+### P8-03 — be11fff
+
+Files are in sp/components/ (plan says sp/ui/; F1003). Layout: a.skip-link "Skip to content" -> #main (tabIndex -1). app.css: .skip-link, focus ring also on summary and [tabindex]. versionList and share page: inner <main> -> <div> (one main per page). peopleTable: aria-describedby joinCode-error / defaultAccess-error. docRow buttons aria-label "Rename/Move/Star/Unstar <title>", "Move <title> to trash" (visible text unchanged; walks select by text).
+Already fine: rail nav "Main" + aria-current=page, th scope everywhere, muted #5f646d, 2 px accent focus. lang comes from the platform's <html>; P8-18's axe run will confirm.
+compiler-mem 251 MB.
