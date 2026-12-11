@@ -103,7 +103,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-14 Page setup panel
 - [x] P4-15 Print
 - [x] P4-16 Page numbers in the outline and status bar
-- [ ] P4-17 Fidelity fixtures
+- [x] P4-17 Fidelity fixtures
 - [ ] P4-18 Page-fidelity test
 - [ ] P4-19 Thumbnails on home
 - [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
@@ -894,3 +894,9 @@ Tests: print.spec.ts (5). test:editor 170 green.
 outlineRail.ts: pageOf from paginationKey state breaks + order of all block ids (pageOf from client/lib/paging); refresh on docChanged or paginationKey meta.
 statusBar.ts: .nebula-status-page "Page X of Y" (X from selection head coords when focused, else desk top; pitch = boxOf(view).heightPx + gap; Y = plugin count); rAF-throttled updates on transaction/selection/focus/blur/desk scroll.
 Tests: outline.spec.ts +3. test:editor 173 green.
+
+### P4-17 — 3b4791d
+
+tools/gen-fixtures.mjs fidelity -> docs/fixtures/fidelity/{plain-50,tables,footnotes,images,a4-750}.json + README.md. Format {setup: DocSetup (footerKind none), body: {schemaVersion 1, type doc, attrs {bodyFont, bodySizePt 11}, content}, images: [{imageId, mime, width, height, base64}]}. Seeded mulberry32; deterministic (git diff clean after regen).
+Harness page counts: plain-50 50, tables 12, footnotes 17, images 15, a4-750 19.
+For P4-18: load via setHead({...head, body: JSON.stringify(fx.body), setup: fx.setup}); images must be put in memory server first so imageIds 1..N match (putImage assigns sequential ids starting at 1 in a fresh harness).
