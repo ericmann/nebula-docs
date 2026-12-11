@@ -104,7 +104,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-15 Print
 - [x] P4-16 Page numbers in the outline and status bar
 - [x] P4-17 Fidelity fixtures
-- [ ] P4-18 Page-fidelity test
+- [x] P4-18 Page-fidelity test
 - [x] P4-19 Thumbnails on home
 - [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [x] P4-21 Phase 4 walk
@@ -1545,3 +1545,12 @@ The blocker is the print layout, not the fidelity test. client/platform/print.ts
 ### P4-20 — unblocked (round 1)
 
 reopened: it was skipped because of P4-18, which is open again
+
+### P4-18 — a090089
+
+tests/editor/fidelity.spec.ts: 10 tests (5 fixtures x {PDF pages equal editor pages, identical at zoom 50 and 200}), all green.
+Done on the R1-05 print layout, committed just before in 20303f0 (subject R1-05:) because the unblock reason required R1-05 first and task_next handed P4-18 first.
+Exclusion rule (both sides): words in .nebula-page-overlay (header, footer, numbers, drawn notes, repeated table headers), ol.footnotes and table th, collected per text node (textContent glues a note's last word to the next number), plus bare numbers /^\d+\.?$/ (footnote markers are CSS counters).
+Comparison: pageReport's eight words less excluded ones vs PDF filtered words at the same positions; only pages that start or end on a table's own header row compare fewer than eight.
+Fixes from 4493aae kept (pageReport midpoint, harness loadFixture/?fixture=, lib/pdfText.ts with pdfjs-dist 6.5.438).
+Codebase note: textContent of the overlay concatenates pieces without spaces; walk text nodes.
