@@ -121,9 +121,14 @@ test("two cards at the same height do not overlap", async ({ page }) => {
       return b - a;
     })
     .toBeGreaterThan(0);
-  const first = await card(page, "Dev Okafor").evaluate((e) => e.getBoundingClientRect().top);
-  const mark = await box(page, '.nebula-editor .nebula-comment-highlight[data-thread-id="1"]');
-  expect(Math.abs(first - mark.top)).toBeLessThan(3);
+  // The first card stays at its anchor (positions settle after pagination, so poll).
+  await expect
+    .poll(async () => {
+      const first = await card(page, "Dev Okafor").evaluate((e) => e.getBoundingClientRect().top);
+      const mark = await box(page, '.nebula-editor .nebula-comment-highlight[data-thread-id="1"]');
+      return Math.abs(first - mark.top);
+    })
+    .toBeLessThan(3);
 });
 
 test("only the selected card shows replies and the reply box", async ({ page }) => {
@@ -194,7 +199,11 @@ test("the count line reads open, detached and resolved", async ({ page }) => {
   await expect(cards(page)).toHaveCount(1);
   await expect(card(page, "Dev Okafor")).toBeVisible();
   // The count line sits above the cards.
-  const line = await counts.evaluate((e) => e.getBoundingClientRect().bottom);
-  const first = await card(page, "Dev Okafor").evaluate((e) => e.getBoundingClientRect().top);
-  expect(first).toBeGreaterThan(line);
+  await expect
+    .poll(async () => {
+      const line = await counts.evaluate((e) => e.getBoundingClientRect().bottom);
+      const first = await card(page, "Dev Okafor").evaluate((e) => (e.isConnected ? e.getBoundingClientRect().top : 0));
+      return first - line;
+    })
+    .toBeGreaterThan(0);
 });
