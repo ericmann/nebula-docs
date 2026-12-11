@@ -1,5 +1,6 @@
 // Entry point of the nebula-editor bundle (docs/SPEC.md section 4). Mounts on every element carrying
 // data-nebula-mount, dispatching on its kind: "library" mounts the title filter; other kinds only mark the root ready.
+import "./ui/editor.css";
 import { mountLibraryFilter } from "./ui/libraryFilter";
 
 export function mount(root: HTMLElement): void {

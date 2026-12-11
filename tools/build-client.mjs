@@ -11,11 +11,15 @@ const harnessDir = join(root, "dist", "harness");
 mkdirSync(outdir, { recursive: true });
 mkdirSync(harnessDir, { recursive: true });
 
+// Production mode: minified, no source maps in the published files (docs/SPEC.md 7).
 const common = {
   bundle: true,
   format: "iife",
   platform: "browser",
   target: ["es2022"],
+  minify: true,
+  sourcemap: false,
+  legalComments: "none",
   logLevel: "warning",
 };
 

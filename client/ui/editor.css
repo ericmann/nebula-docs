@@ -1,0 +1,4 @@
+/* The editor bundle's styles (docs/mock/README.md tokens). Built into /nebula/nebula-editor.css. */
+[data-nebula-mount][data-nebula-ready="1"] {
+  --nebula-ready: 1;
+}
