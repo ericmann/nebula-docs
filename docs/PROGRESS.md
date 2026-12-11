@@ -40,7 +40,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P1-16 Phase 1 walk
 - [x] P1-17 Phase 1 publish and live walk
 - [x] P1-18 Phase 1 end: push and manual check
-- [ ] P2-01 Core: folders
+- [x] P2-01 Core: folders
 - [ ] P2-02 Core: library ordering and trash
 - [ ] P2-03 Data: folders
 - [ ] P2-04 Data: documents — facts, create, rename, move
@@ -444,3 +444,8 @@ publish-log appended.
 
 docs/manual-checks.md "Phase 1" appended (first admin sign-in; second account joins/approved as guest/empty library; shells vs mock; View as and return). Push: origin build/2026-12-10 at aa63523.
 Manual check: NOT VERIFIED (human)
+
+### P2-01 — ce930e9
+
+sp/lib/folders.ts: type FolderNode {id, parentId}; ancestors (nearest first, stops at missing parent / repeat), wouldCreateLoop, depthOf (root 1), validateMove(folders, childId, parentId|null, maxDepth) codes missing_parent (alone) | loop, too_deep (counts subtree height). 11 tests.
+COMPILER: no narrowing through while conditions; Map.get result needs an explicit typed local. Map/Set with type args compile fine.
