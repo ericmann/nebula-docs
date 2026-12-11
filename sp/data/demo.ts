@@ -206,6 +206,8 @@ async function loadDocuments(actor: Actor, members: DemoMember[], folderIds: Map
       docId = newId;
       created = created + 1;
     }
+    // Threads, versions and marks find the document through this map, whether it was made now or before.
+    ids.set(d.key, docId);
     // The body, written under its revision's key; the documents row flips last.
     if (bodyKey === "" && content !== null) {
       const rev = revOf(content);
