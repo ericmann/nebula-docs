@@ -102,7 +102,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-13 Data, endpoint and route for page setup
 - [x] P4-14 Page setup panel
 - [x] P4-15 Print
-- [ ] P4-16 Page numbers in the outline and status bar
+- [x] P4-16 Page numbers in the outline and status bar
 - [ ] P4-17 Fidelity fixtures
 - [ ] P4-18 Page-fidelity test
 - [ ] P4-19 Thumbnails on home
@@ -888,3 +888,9 @@ Changed tests/editor/toolbar-marks.spec.ts (End -> Print).
 Codebase note: Playwright page.pdf() fires afterprint after rendering; tests stub window.print and read the layout before afterprint.
 pdf text: pdfjs-dist/legacy/build/pdf.mjs getDocument({data}) in Node works without worker config.
 Tests: print.spec.ts (5). test:editor 170 green.
+
+### P4-16 — 10cd218
+
+outlineRail.ts: pageOf from paginationKey state breaks + order of all block ids (pageOf from client/lib/paging); refresh on docChanged or paginationKey meta.
+statusBar.ts: .nebula-status-page "Page X of Y" (X from selection head coords when focused, else desk top; pitch = boxOf(view).heightPx + gap; Y = plugin count); rAF-throttled updates on transaction/selection/focus/blur/desk scroll.
+Tests: outline.spec.ts +3. test:editor 173 green.
