@@ -144,7 +144,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-23 Phase 6 walk
 - [x] P6-24 Phase 6 publish and live walk
 - [x] P6-25 Phase 6 end: push and manual check
-- [ ] P7-01 Phase 7 wiring: converter dependencies and the import seam
+- [x] P7-01 Phase 7 wiring: converter dependencies and the import seam
 - [ ] P7-02 Converter worker and lazy loading
 - [ ] P7-03 Document to HTML for export
 - [ ] P7-04 Reference document and Word export
@@ -1168,3 +1168,10 @@ Live sandbox documents 26, 27 trashed by the walk's tidy step; grants removed.
 docs/manual-checks.md: "## Phase 6" with four checks (Dev comments via View as; owner moves/rewrites/deletes around the phrase -> detached; guest never sees an everyone-shared document; real second account receives a notification), each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed to origin.
 Manual check: NOT VERIFIED (human)
+
+### P7-01 — fd4240f
+
+Deps: pandoc-wasm 1.1.0 (exact; GPL-2.0-or-later; + @bjorn3/browser_wasi_shim), fflate ^0.8.4 (dependencies); docx ^9.16.2 (devDependency). licenses: 53 production packages ok.
+Server.importBody(docId, body, wordCount, fileName) -> {rev}; real = mutation docImportBody input {id, body, wordCount, fileName} (P7-05 must export `docImportBody` with these keys).
+memoryServer: Version gains kind/label; importBody needs caps.edit (403), validateBody (422), head at first rev else 409 "not_new"; no lock needed; records kind "import" label "Imported from <fileName>". New harness method server.versions(docId) -> {rev, kind, label}[] ascending.
+Tests: server.spec.ts +2 (15). test:editor 224 green.
