@@ -30,33 +30,139 @@ function wholeBlock(blockId: string): PageBreak {
   return { beforeBlockId: blockId, beforeLine: 0, beforeRow: 0 };
 }
 
-// Returns the breaks in document order (the order of `blocks`). A `break` block ends its page: the break is
-// recorded before the block that follows it, so a trailing break adds no page. A block that does not fit the
-// remaining height moves whole to the next page; a block on an empty page stays where it is.
+// Widow and orphan control: a split leaves at least this many lines on each side (SPEC 6.1; a rule, not a tunable).
+const MIN_LINES = 2;
+
+function sumFrom(values: number[], from: number): number {
+  let total = 0;
+  for (let i = from; i < values.length; i++) total += values[i] ?? 0;
+  return total;
+}
+
+// How many entries from `from` fit, one after another, in `room`.
+function countFit(values: number[], from: number, room: number): number {
+  let total = 0;
+  let count = 0;
+  for (let i = from; i < values.length; i++) {
+    total += values[i] ?? 0;
+    if (total > room) break;
+    count += 1;
+  }
+  return count;
+}
+
+// Returns the breaks in document order (the order of `blocks`). Rules (SPEC 6.1):
+// - A `break` block ends its page: the break is recorded before the block that follows it, so a trailing break
+//   adds no page.
+// - A text block may split between lines, leaving at least MIN_LINES lines on each side; when it cannot, it moves
+//   whole to the next page. A block may split more than once.
+// - A block that starts an empty page and is taller than the page is split at the page height (text) or left to
+//   overflow (anything else, until its own rule exists).
+// - A keepWithNext block (a heading) never ends a page: when the block after it moves to a new page, the run of
+//   keepWithNext blocks just before it moves too, unless that run already starts the page.
 // footnoteHeights is accepted for the footnote rule (P4-05) and not used yet.
 export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeights: Record<string, number>): PageBreak[] {
   void footnoteHeights;
   const breaks: PageBreak[] = [];
+  // For each block that started on the current page: the height used before it. Cleared on every new page.
+  let startedHere = new Map<number, number>();
   let used = 0;
   let pendingBreak = false;
-  for (const block of blocks) {
+
+  const newPage = (b: PageBreak) => {
+    breaks.push(b);
+    used = 0;
+    startedHere = new Map<number, number>();
+  };
+
+  // The first index of the run of keepWithNext blocks that ends just before `i` and started on this page, or `i`.
+  const keepRunStart = (i: number): number => {
+    let j = i;
+    while (j > 0) {
+      const prev = blocks[j - 1];
+      if (prev === undefined || !prev.keepWithNext || prev.kind === "break" || !startedHere.has(j - 1)) break;
+      j -= 1;
+    }
+    return j;
+  };
+
+  let i = 0;
+  while (i < blocks.length) {
+    const block = blocks[i];
+    if (block === undefined) break;
     if (pendingBreak) {
-      breaks.push(wholeBlock(block.blockId));
-      used = 0;
+      newPage(wholeBlock(block.blockId));
       pendingBreak = false;
     }
     if (block.kind === "break") {
       pendingBreak = true;
+      i += 1;
       continue;
     }
+    startedHere.set(i, used);
+    const room = textHeightPx - used;
     const height = heightOf(block);
-    if (used > 0 && used + height > textHeightPx) {
-      breaks.push(wholeBlock(block.blockId));
-      used = 0;
+    if (height <= room) {
+      used += height;
+      i += 1;
+      continue;
     }
-    used += height;
+    // It does not fit what is left of the page.
+    if (block.kind === "text") {
+      const lines = block.lineHeights;
+      const fit = countFit(lines, 0, room);
+      const onThisPage = Math.min(fit, lines.length - MIN_LINES);
+      if (onThisPage >= MIN_LINES) {
+        placeSplitting(block, onThisPage);
+        i += 1;
+        continue;
+      }
+      if (used === 0) {
+        // Taller than a page and cannot keep MIN_LINES on each side: split at the page height.
+        placeSplitting(block, fit > 0 ? fit : 1);
+        i += 1;
+        continue;
+      }
+    } else if (used === 0) {
+      used += height;
+      i += 1;
+      continue;
+    }
+    // Move whole, taking the keepWithNext run before it along when that run does not start the page.
+    const runStart = keepRunStart(i);
+    const runUsed = startedHere.get(runStart) ?? 0;
+    const target = runStart < i && runUsed > 0 ? runStart : i;
+    const first = blocks[target];
+    if (first === undefined) break;
+    newPage(wholeBlock(first.blockId));
+    i = target;
   }
   return breaks;
+
+  // Places a text block that starts on the current page, splitting it as often as needed. `firstCount` is how many
+  // of its lines stay on the current page (at least 1; at least MIN_LINES unless the page was empty).
+  function placeSplitting(block: Measured, firstCount: number): void {
+    const lines = block.lineHeights;
+    let from = 0;
+    let count = firstCount;
+    for (;;) {
+      if (count < 1) count = 1;
+      if (from + count >= lines.length) {
+        used += sumFrom(lines, from);
+        return;
+      }
+      newPage({ beforeBlockId: block.blockId, beforeLine: from + count, beforeRow: 0 });
+      from += count;
+      if (sumFrom(lines, from) <= textHeightPx) {
+        used = sumFrom(lines, from);
+        return;
+      }
+      // Still taller than a page: keep MIN_LINES on each side when possible, else split at the page height.
+      const fit = countFit(lines, from, textHeightPx);
+      const kept = Math.min(fit, lines.length - from - MIN_LINES);
+      count = kept >= MIN_LINES ? kept : fit;
+    }
+  }
 }
 
 function positionIn(b: PageBreak): number {

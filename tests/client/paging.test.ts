@@ -66,6 +66,86 @@ describe("paginate", () => {
   });
 });
 
+function at(blockId: string, beforeLine: number): PageBreak {
+  return { beforeBlockId: blockId, beforeLine, beforeRow: 0 };
+}
+
+function lines(n: number, h = 10): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) out.push(h);
+  return out;
+}
+
+describe("paginate splits text", () => {
+  const cases: { name: string; blocks: Measured[]; height: number; breaks: PageBreak[] }[] = [
+    {
+      // 60 px used, 40 px left: lines 0-3 stay, line 4 starts page 2.
+      name: "a long paragraph splits where the page ends",
+      blocks: [text("a", lines(6)), text("b", lines(10))],
+      height: 100,
+      breaks: [at("b", 4)],
+    },
+    {
+      // 90 px used: only one line of b would fit, so b moves whole.
+      name: "a split never leaves one line behind",
+      blocks: [text("a", lines(9)), text("b", lines(6))],
+      height: 100,
+      breaks: [before("b")],
+    },
+    {
+      // 50 px left would hold 5 of b's 6 lines; one line may not go alone, so 4 stay and 2 go over.
+      name: "a split never carries one line over",
+      blocks: [text("a", lines(5)), text("b", lines(6))],
+      height: 100,
+      breaks: [at("b", 4)],
+    },
+    {
+      // 20 px left holds two of three lines; three lines cannot keep two on each side, so it moves whole.
+      name: "a three-line paragraph moves whole",
+      blocks: [text("a", lines(8)), text("b", lines(3))],
+      height: 100,
+      breaks: [before("b")],
+    },
+    {
+      name: "a paragraph spanning three pages splits twice",
+      blocks: [text("a", lines(25))],
+      height: 100,
+      breaks: [at("a", 10), at("a", 20)],
+    },
+    {
+      // b does not fit after the heading and cannot split, so the heading goes with it.
+      name: "a heading moves with the paragraph that follows it",
+      blocks: [text("a", lines(7)), text("h", [10], true), text("b", lines(3))],
+      height: 100,
+      breaks: [before("h")],
+    },
+    {
+      name: "two headings in a row move together",
+      blocks: [text("a", lines(6)), text("h1", [10], true), text("h2", [10], true), text("b", lines(3))],
+      height: 100,
+      breaks: [before("h1")],
+    },
+    {
+      // b keeps two lines under the heading, so the heading stays.
+      name: "a heading followed by a split paragraph stays with its first lines",
+      blocks: [text("a", lines(6)), text("h", [10], true), text("b", lines(8))],
+      height: 100,
+      breaks: [at("b", 3)],
+    },
+    {
+      name: "a heading that already starts the page does not move again",
+      blocks: [text("h", [10], true), text("b", [200])],
+      height: 100,
+      breaks: [before("b")],
+    },
+  ];
+  for (const c of cases) {
+    it(c.name, () => {
+      expect(paginate(c.blocks, c.height, {})).toEqual(c.breaks);
+    });
+  }
+});
+
 describe("pageOf", () => {
   const order = ["a", "b", "c", "d"];
 
