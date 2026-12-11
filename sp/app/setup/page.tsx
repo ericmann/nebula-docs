@@ -1,5 +1,5 @@
 import type { PageProps } from "spacepress/app";
-import { notFound, redirect, useFormState } from "spacepress/app";
+import { redirect, useFormState } from "spacepress/app";
 import { config } from "../../lib/config";
 import { visitor } from "../../platform/actor";
 import * as org from "../../data/org";
@@ -44,7 +44,8 @@ export default async function Setup(props: PageProps) {
     );
   }
   const existing = await org.find();
-  if (existing !== null) notFound();
+  // Setup happens once; afterwards / sends each visitor where they belong (home, join or the waiting page).
+  if (existing !== null) redirect("/");
   const v = await visitor(props);
   if (v.kind === "anonymous") redirect("/");
   const errors = state.error ? sentences(state.error.message) : [];
