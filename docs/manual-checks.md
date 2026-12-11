@@ -49,3 +49,10 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 - Import a real Word file (not one of the generated fixtures) from "Import .docx" in the "Flight sandbox" folder; the new document opens with its headings, lists, tables and footnotes, and History shows an "Import" version. NOT VERIFIED (human)
 - From that document's Page setup panel, "Download Word file (.docx)", open the export in LibreOffice and compare headings, lists, tables (merged cells included) and footnotes with the editor. NOT VERIFIED (human)
 - Known limit to look at: paragraph alignment and page breaks do not survive the trip through pandoc into Word (pandoc has no paragraph alignment; a page break is written as a "Page Break" paragraph style with page-break-before). NOT VERIFIED (human)
+
+## Phase 8
+
+- Every route (`/home/`, a folder, Shared with me, Starred, Trash, Notifications, Admin, and a document's editor, setup, share and history pages) can be used with the keyboard only: the skip link first, a visible focus ring, focus in the visual order, Alt+F10 and F6 in the editor, and the "Keyboard shortcuts" dialog on Mod+/. NOT VERIFIED (human)
+- Every route at 390 px wide: the rail becomes a "Menu" disclosure, tables scroll sideways, forms stack, and a document reads and takes comments with the line "Editing needs a wider window. You can read and comment here." while its pages keep their size and pan. NOT VERIFIED (human)
+- A screen reader (VoiceOver or NVDA) names the editor's regions as it moves through them: Formatting, Outline, Document pages, the comment margin, Document status, and the "Document" text area. NOT VERIFIED (human)
+- `docs/tuning.md` has a kept value and a reason for every assumption of SPEC 5 apart from the film's; check that each reason holds, and decide whether the platform's total storage quota (undocumented in the digest) is enough for `snapshot.keepAuto` at the body cap. NOT VERIFIED (human)
