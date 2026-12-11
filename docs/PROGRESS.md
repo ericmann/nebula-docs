@@ -77,7 +77,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [x] P3-22 Font and size controls {stream: client}
 - [x] P3-23 Save state machine and the title bar {stream: client}
-- [ ] P3-24 Draft buffer {stream: client}
+- [x] P3-24 Draft buffer {stream: client}
 - [ ] P3-25 Editing lock in the client {stream: client}
 - [ ] P3-26 Conflict and failure flows {stream: client}
 - [ ] P3-27 Outline rail and status bar {stream: client}
@@ -688,3 +688,13 @@ client/editor/saver.ts: createSaver(editor, docId, startRev, {onState,onStale,on
 Interpretation: "Saving" covers the idle wait and the flight; "Not saved" after any failure; retries timed by retryMs only (not the min interval); Mod+S bypasses idle/interval. No lock acquisition yet: real saves get no_lock until P3-26.
 HARNESS: saving tests call setLockHolder(1, "You") in the init setter and wrap server.save to record start times; they run in real time with config.save values (~22 s for the spec).
 Tests: tests/client/saveState.test.ts (4), tests/editor/saving.spec.ts (6).
+
+### P3-24 — 0503b38
+
+client/platform/draftBuffer.ts: putDraft, getDraft, clearDraft, listDrafts (newest first); types Draft, StoredDraft; IndexedDB "nebula-drafts"/"drafts" keyPath docId; failures resolve quietly.
+client/editor/saver.ts: createSaver gains 5th param options {title?: () => string}; rAF-debounced putDraft on change; clearDraft after a save leaving nothing dirty.
+client/ui/draftPrompt.ts: offerDraft(draft, {restore, discard}) (modal via dialog.ts). client/ui/draftNotice.ts: showDraftNotice(root), formatDraftTime(atMs).
+main.ts: offerBufferedDraft after load (caps.edit only): equal-to-head drafts are cleared silently; restore = saver.setBaseRev(draft.baseRev) + loadBody(draft). Library mount also shows the draft notice.
+Interpretation: notice styled inline (editor.css not in files); Escape on the prompt leaves draft and head untouched.
+HARNESS: to put a library mount in the harness, append a [data-nebula-mount=library] element in the init setter; main's DOMContentLoaded mountAll picks it up. Saves without the lock fail no_lock, which keeps drafts in the buffer.
+Tests: tests/editor/draft.spec.ts (6).
