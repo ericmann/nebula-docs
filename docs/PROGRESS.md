@@ -53,7 +53,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P2-11 Client: title filter
 - [x] P2-12 Phase 2 walk
 - [x] P2-13 Phase 2 publish and live walk
-- [ ] P2-14 Phase 2 end: push and manual check
+- [x] P2-14 Phase 2 end: push and manual check
 - [ ] P3-01 Client toolchain: dependencies, production build, harness test runner, license check
 - [ ] P3-02 Core: page setup
 - [ ] P3-03 Shared types for the editor
@@ -515,3 +515,8 @@ Note: folder page shows rename/move errors only (createFolder errors not shown t
 ### P2-13 — cc1314e
 
 Publish v15 activated (1 publish). Walk phase1 7/7, phase2 10/10. Walks are slow (phase2 ~5-8 min): run walks with output redirected to a file and run_in_background, never piped to tail. Sandbox folder "Flight sandbox" id 1 exists on the live Space.
+
+### P2-14 — e0af3e8
+
+docs/manual-checks.md "Phase 2" appended. Push: origin build/2026-12-10 at e0af3e8.
+Manual check: NOT VERIFIED (human)
