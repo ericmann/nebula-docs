@@ -175,7 +175,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-17 Repository README
 - [x] P8-18 Phase 8 walk
 - [x] P8-19 Phase 8 publish and live walk
-- [ ] P8-20 Phase 8 end: push and manual check
+- [x] P8-20 Phase 8 end: push and manual check
 - [ ] P9-01 Seed tool
 - [ ] P9-02 Smoke check tool
 - [ ] P9-03 Persona walk tool
@@ -1365,3 +1365,9 @@ Publishes v23, v24 (2 of 3). Bundle 607,666 B raw / 195,360 gzip; compiler-mem 2
 v23 phase8 axe: label-content-name-mismatch on /trash/ "Delete forever" summary; preview textbox unnamed + desk label without role -> fixed (sp/components/listView.tsx aria-label "Delete forever: <title>"; client/ui/preview.ts named read-only textbox + desk role region).
 v24 walks: phase1 7, phase2 10, phase3 8, phase4 7, phase5 8, phase6 14 (after walk fix: Priya may also see the demo plan, since phase1's Load demo data now creates demo documents), phase7 6, phase8 8. All green.
 Note: the live Space now holds the demo documents (phase1 presses Load demo data).
+
+### P8-20 — 64a0978
+
+docs/manual-checks.md "## Phase 8": keyboard-only on every route; every route at 390 px; screen reader names the editor regions; tuning.md reasons hold + platform storage quota question. Each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed to origin.
+Manual check: NOT VERIFIED (human)
