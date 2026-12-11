@@ -105,7 +105,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-16 Page numbers in the outline and status bar
 - [x] P4-17 Fidelity fixtures
 - [!] P4-18 Page-fidelity test
-- [ ] P4-19 Thumbnails on home
+- [x] P4-19 Thumbnails on home
 - [ ] P4-20 Tune paging.debounceMs and paging.budgetMs
 - [ ] P4-21 Phase 4 walk
 - [ ] P4-22 Phase 4 publish, live walk and repagination measurement
@@ -904,3 +904,9 @@ For P4-18: load via setHead({...head, body: JSON.stringify(fx.body), setup: fx.s
 ### P4-18 — blocked
 
 BLOCKED: Tried: tests/editor/fidelity.spec.ts as specified (pageReport vs pdfjs text per page; header/footer/page numbers/footnote markers ("1"/"1.") /footnote text/table header-row words excluded on both sides). Fixed what it found and committed those fixes in 4493aae (pageReport midpoint + skips ol.footnotes, print spacer gap fix, footnotes container hidden in print, tableWrapper overflow visible in print, harness loadFixture + ?fixture=, tests/editor/lib/pdfText.ts). Result: plain-50, footnotes, images, a4-750 pass; all five pass "identical at zoom 50 and 200". Fails: tables. PDF has an extra page after editor page 3: PDF page 4 holds only the repeated header row (Ember405 Amber406 Oasis407 thicket408), editor pages 4..12 appear on PDF pages 5..13 (page 4 first: editor "Pebble540 Marsh541 ..." | pdf "", page 5 first: editor "canyon652 ..." | pdf "Pebble540 ..."). The first row break in the table (page 2->3) prints correctly; the second (row 21, page 3->4) pushes the rest of the table one page further. Tried in print: (a) row push minus one gap (rows still moved whole), (b) break-before: page on the pushed row with padding = top margin + header, (c) break-after: page on the row before, (d) break-inside: auto on tr/td, (e) border-collapse separate. All give the same blank page. Removing the paging floats changes it, so the suspicion is Chrome's fragmentation of a table (a BFC that avoids floats) in a flow that contains the full-width breaker floats. Suggested fix: print tables without the float interaction (e.g. a print-only layout where each page is a block of the paper size with break-after: page, cloning the page's content), or push rows in screen with a mechanism that does not depend on rows straddling a fragmentainer. The spec file (uncommitted, reset) loads ?fixture=<name>, waits for nebulaLoaded and images, setTextSelection(1), settles, clicks Print (window.print stubbed), emulateMedia print, page.pdf({preferCSSPageSize:true, printBackground:true}), compares first/last eight words per page after filtering; timeout test.setTimeout(4*60*1000).
+
+### P4-19 — 9c6046a
+
+client/ui/thumbs.ts: mountThumbnails(root) (called on library mounts in main.ts): sequential after fontsReady; renderThumb: readHead -> hidden .nebula-thumb-work (fixed, visibility hidden) with .nebula-sheet (+ .nebula-pages), createEditor(editable false), loadBody, doc type vars, setDocSetup -> wait 3 debounce + 2 frames -> clone sheet into .thumb-sheet as .nebula-thumb-sheet (inert, scale(frame.clientWidth / box.widthPx), origin 0 0), frame data-thumb="1"; editor destroyed, work area removed; errors keep the placeholder.
+Note: the thumbnail editors' pagination plugins call installPageReport, so window.nebulaDocs points at the last laid-out editor (fine on /home/, which has no main editor).
+Tests: thumbs.spec.ts (3). test:editor 176 green.
