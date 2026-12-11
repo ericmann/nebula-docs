@@ -60,7 +60,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-04 Server seam: client/platform/server.ts and the in-memory server
 - [x] P3-05 Document schema: text blocks and marks
 - [x] P3-06 Document schema: lists and tables
-- [ ] P3-07 Document schema: images and footnotes
+- [x] P3-07 Document schema: images and footnotes
 - [ ] P3-08 Core: chunks and locks {stream: server}
 - [ ] P3-09 Core: versions {stream: server}
 - [ ] P3-10 Data: reading the head {stream: server}
@@ -555,3 +555,10 @@ Added dependency @tiptap/extension-heading.
 
 Schema adds bulletList, orderedList, listItem, listKeymap (StarterKit), TaskList, TaskItem({nested:true}) (@tiptap/extension-list), Table({resizable:false}), TableRow, TableHeader, TableCell (@tiptap/extension-table); all in BLOCK_TYPES. 5 specs.
 HARNESS LESSON: in Playwright, focus the editor by clicking an element (e.g. locator(".nebula-editor li").click()); editor.commands.focus() inside page.evaluate does not give keyboard focus.
+
+### P3-07 — b7ed7d0
+
+client/editor/footnotes.ts: FootnoteRef (inline atom noteId, sup.footnote-ref[data-note-id]), Footnotes (ol[data-type=footnotes]), Footnote (li[data-note-id], content paragraph+), FootnoteSync (appendTransaction keeps container in ref order; command insertFootnote()), Image base, newNoteId() (client clock + counter).
+schema.ts: DocImage (attrs imageId, alt, widthPx; src from getServer().imageUrl), doc content "title? block+ footnotes?"; BLOCK_TYPES += image, footnotes, footnote. Schema complete (schemaVersion 1).
+CSS counters number footnotes (editor.css).
+Tests: 6 specs. HARNESS: history groups changes within ~500ms; tests that undo wait 700 ms between steps.
