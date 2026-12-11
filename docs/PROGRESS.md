@@ -124,7 +124,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-03 Data: notifications {stream: server}
 - [x] P6-04 Data: grants and general access {stream: server}
 - [x] P6-05 Data: ownership transfer and people with access {stream: server}
-- [ ] P6-06 Data: threads — create, reply, list {stream: server}
+- [x] P6-06 Data: threads — create, reply, list {stream: server}
 - [ ] P6-07 Data: threads — edit, delete, resolve, reopen; anchors on save {stream: server}
 - [ ] P6-08 Maintenance tick and the cron route {stream: server}
 - [ ] P6-09 Data: admin counts and document lists {stream: server}
@@ -1037,3 +1037,11 @@ Transfer: loadFor(doc.transfer) (works trashed), Invalid not_active / is_owner, 
 listAccess order: owner, direct grants, folder-derived; each group name lower-cased then memberId. from: "Created the document" / "Added by <name|you>, Dec 2[, yyyy]" / Folder "<root / ... / folder>" (folder giving the highest role, nearest on ties).
 Interpretation: nowMs added to both list functions; date helper duplicated locally (sp/data may not import sp/components/when.ts); null effective role falls back to the grant's label.
 Codebase note: sf check loses null-narrowing of a row property across an await (doc.folderId); copy it into a local const first.
+
+### P6-06 — fcde7d4
+
+sp/data/threads.ts: create(actor, documentId, anchor: Anchor, body, nowMs) -> { threadId, commentId }; reply(actor, documentId, threadId, body, nowMs) -> { commentId }; list(actor, documentId, nowMs) -> ThreadView[]; viewsFor(actor, facts, documentId) (used by bodies.readHead, which now fills threads).
+Invalid codes: validateAnchor codes + validateComment codes, concatenated. Thread of another doc -> NotFound("thread"). Never touches documents.rev or the body.
+Notifications: comment -> owner + editor grants on the doc or any ancestor folder; reply -> thread author + all earlier comment authors (target threadId set).
+Booleans: mine; canDelete = comment.edit_own(authoredSubject author) || comment.delete_any, false once deleted; canResolve = thread.resolve with thread author. Deleted comment: deleted true, body "".
+Interpretation: list takes nowMs; bodies stored trimmed.
