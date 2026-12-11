@@ -131,7 +131,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-10 Actions and endpoints: sharing, threads, notifications, recovery {stream: server}
 - [x] P6-11 Pages: share, and folder sharing {stream: server}
 - [x] P6-12 Pages: notifications and the rail count {stream: server}
-- [ ] P6-13 Admin page: counts and document recovery {stream: server}
+- [x] P6-13 Admin page: counts and document recovery {stream: server}
 - [x] P6-14 Client core: anchors {stream: client}
 - [x] P6-15 Client core: card layout {stream: client}
 - [x] P6-16 Comment highlights {stream: client}
@@ -1116,3 +1116,8 @@ Tests: tests/editor/comment-cards.spec.ts (6). test:editor 206 green.
 /notifications/[id]/: notifications.open during render then redirect(href); NotFound/foreign -> 404.
 sp/data/shell.ts railData.unreadCount = notifications.unreadCount(actor); rail component already renders the badge (no rail.tsx change).
 CSS for the list appended to sp/app/app.css.
+
+### P6-13 — 0735b71
+
+/admin/: sp/components/counts.tsx (not sp/ui: F1003) Counts (section aria-label "Counts", four .count-block: People "N members, N guests, N pending"; Documents "N in the trash"; Storage "Text N MB, images N MB"; "Saves, last <countDays> days" "N conflicts") and Recovery (section aria-label "Document recovery", li.recovery-row[data-doc-id]; orphaned: select aria-label "New owner of <title>" + button "Transfer ownership" aria "Transfer ownership of <title>" -> adminTransferDocument; trashed: button "Restore" aria "Restore <title>" -> adminRestoreDocument; detail lines per task).
+Interpretation: rendered via AdminPage's single `extra` slot (div.admin-extra: counts, recovery, demo) above People, since adminPage.tsx is not in the files; MB decimal; today/yesterday as words; owners = active non-guests. Each view writes admin.counts + admin.list_documents audit rows.
