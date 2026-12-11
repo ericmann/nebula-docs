@@ -74,7 +74,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-18 Block ids {stream: client}
 - [x] P3-19 Editor core: mount, input rules, history, the continuous sheet {stream: client}
 - [x] P3-20 Toolbar: styles, marks, undo and redo {stream: client}
-- [ ] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
+- [x] P3-21 Toolbar: links, alignment, lists, insert, tables {stream: client}
 - [ ] P3-22 Font and size controls {stream: client}
 - [ ] P3-23 Save state machine and the title bar {stream: client}
 - [ ] P3-24 Draft buffer {stream: client}
@@ -663,3 +663,13 @@ client/ui/toolbar.ts: buildToolbar(element, editor) -> {element, zoomSlot, style
 main.ts: toolbar built after the editor; hidden until load, visible iff caps.edit.
 Interpretation: Undo/Redo use aria-disabled; Quote = setParagraph + wrapIn blockquote; Title only valid on first block; zoom slot is an empty span between separators.
 Tests: tests/editor/toolbar-marks.spec.ts (12 incl. 7 per-mark tests).
+
+### P3-21 — 5a61543
+
+client/ui/dialog.ts: openDialog(title, fill(body), buttons[{label,primary?,onPress}]) -> {element, body, close, setMessage}; field(label, input). One dialog at a time; focus returns to the element focused at open.
+client/ui/linkDialog.ts: openLinkDialog(editor); UNSAFE_LINK_MESSAGE. client/ui/tableMenu.ts: openTableDialog(editor) (1-20 rows/cols, header default on), buildTableMenu(editor) -> {menu, refresh} (hidden outside tables).
+client/ui/toolbar.ts: adds Link (toggle), Align menu (exports ALIGNMENTS, setAlign), Bulleted/Numbered/Checklist toggles, Insert menu (Table, Footnote, Page break, Horizontal rule), Table menu; rove() now skips hidden controls and returns settle().
+Interpretation: Image is not in Insert yet (P3-29 adds it). Edited tests/editor/toolbar-marks.spec.ts (outside Files touched): last visible control is now Insert.
+HARNESS: after a menu pick that runs an editor command, wait for view.hasFocus() before clicking another menu: Tiptap's deferred focus otherwise steals focus and the new menu closes on focusout.
+CSS footgun: ::after/::before generated text becomes part of a menu item's accessible name; use empty content.
+Tests: tests/editor/toolbar-blocks.spec.ts (18 incl. per-case).
