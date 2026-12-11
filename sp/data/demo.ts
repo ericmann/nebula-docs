@@ -5,6 +5,7 @@
 import { db } from "spacepress/server";
 import { Forbidden } from "../lib/errors";
 import { bodyKeyFor } from "../lib/library";
+import { dedupeKey } from "../lib/notify";
 import { can, orgSubject } from "../lib/policy";
 import type { Actor, GrantRole, MemberStatus, OrgRole } from "../lib/types";
 import * as audit from "./audit";
@@ -163,8 +164,9 @@ async function ensureGrant(targetKind: "doc" | "folder", targetId: number, membe
 }
 
 // Creates the demo documents that are absent and writes any body still missing; returns how many rows it wrote.
-async function loadDocuments(actor: Actor, members: DemoMember[], folderIds: Map<string, number>, nowSec: number): Promise<number> {
+async function loadDocuments(actor: Actor, members: DemoMember[], folderIds: Map<string, number>, nowSec: number): Promise<{ ids: Map<string, number>; created: number }> {
   const existing = await demoDocuments();
+  const ids = new Map<string, number>();
   let created = 0;
   for (const d of DEMO_DOCUMENTS) {
     const content = contentOf(d.key);
@@ -224,7 +226,195 @@ async function loadDocuments(actor: Actor, members: DemoMember[], folderIds: Map
     // The home account gets its one role, on this document only (docs/SPEC.md 6.7 "Loading").
     if (d.homeRole !== null) created = created + (await ensureGrant("doc", docId, actor.memberId, d.homeRole, ownerId, nowSec));
   }
+  return { ids: ids, created: created };
+}
+
+// A fixture moment: so many days ago at "HH:MM" (UTC), never later than a minute ago.
+function momentOf(nowSec: number, daysAgo: number, time: string): number {
+  const day = nowSec - daysAgo * DAY_SEC;
+  const parts = time.split(":");
+  const hours = Number(parts[0] ?? "0");
+  const minutes = Number(parts[1] ?? "0");
+  let at = day - (day % DAY_SEC) + hours * 3600 + minutes * 60;
+  if (!Number.isFinite(at)) at = day;
+  if (at > nowSec - 60) at = nowSec - 60;
+  return at;
+}
+
+function ownerIdOf(members: DemoMember[], key: string): number {
+  for (const d of DEMO_DOCUMENTS) {
+    if (d.key === key) return memberIdOf(members, d.ownerKey);
+  }
+  return 0;
+}
+
+// Every fixture thread with its comments, each only when the document has no thread by that author on that quote
+// and block yet. Resolved threads are resolved by the document's owner an hour after they were opened.
+async function loadThreads(members: DemoMember[], docIds: Map<string, number>, nowSec: number): Promise<{ created: number; firstThread: Map<string, number> }> {
+  let created = 0;
+  const firstThread = new Map<string, number>();
+  for (const content of DEMO_CONTENT) {
+    const docId = docIds.get(content.key) ?? 0;
+    if (docId < 1) continue;
+    const existing = await db.system.threads.list({ where: { documentId: docId }, orderBy: { id: "asc" } });
+    const ownerId = ownerIdOf(members, content.key);
+    const rev = revOf(content);
+    for (const t of content.threads) {
+      const authorId = memberIdOf(members, t.authorKey);
+      if (authorId < 1) continue;
+      let threadId = 0;
+      for (const e of existing) {
+        if (e.blockId === t.anchor.blockId && e.quote === t.anchor.quote && e.authorId === authorId) threadId = e.id;
+      }
+      const at = momentOf(nowSec, t.daysAgo, t.time);
+      if (threadId === 0) {
+        const fields = {
+          documentId: docId,
+          blockId: t.anchor.blockId,
+          startOffset: t.anchor.start,
+          endOffset: t.anchor.end,
+          quote: t.anchor.quote,
+          authorId: authorId,
+          revAtCreate: rev,
+          createdAt: at,
+        };
+        if (t.open) {
+          const made = await db.system.threads.create(fields);
+          threadId = made.id;
+        } else {
+          const made = await db.system.threads.create({
+            documentId: fields.documentId,
+            blockId: fields.blockId,
+            startOffset: fields.startOffset,
+            endOffset: fields.endOffset,
+            quote: fields.quote,
+            authorId: fields.authorId,
+            revAtCreate: fields.revAtCreate,
+            createdAt: fields.createdAt,
+            status: "resolved",
+            resolvedBy: ownerId,
+            resolvedAt: at + 3600,
+          });
+          threadId = made.id;
+        }
+        created = created + 1;
+      }
+      if (!firstThread.has(content.key + ":" + t.authorKey)) firstThread.set(content.key + ":" + t.authorKey, threadId);
+      // The comments: the first by the thread's author, then the replies, each only when absent.
+      const have = await db.system.comments.list({ where: { threadId: threadId }, orderBy: { id: "asc" } });
+      if (have.length === 0) {
+        await db.system.comments.create({ threadId: threadId, authorId: authorId, body: t.body, createdAt: at });
+        created = created + 1;
+      }
+      let index = 1;
+      for (const r of t.replies) {
+        if (have.length <= index) {
+          await db.system.comments.create({ threadId: threadId, authorId: memberIdOf(members, r.authorKey), body: r.body, createdAt: momentOf(nowSec, r.daysAgo, r.time) });
+          created = created + 1;
+        }
+        index = index + 1;
+      }
+    }
+  }
+  return { created: created, firstThread: firstThread };
+}
+
+// The plan's versions (and any other document's) as snapshots with their own chunks, built from the leading blocks
+// each declares. The current version is the head itself, so it has no snapshot.
+async function loadVersions(members: DemoMember[], docIds: Map<string, number>, nowSec: number): Promise<number> {
+  let created = 0;
+  for (const content of DEMO_CONTENT) {
+    const docId = docIds.get(content.key) ?? 0;
+    if (docId < 1) continue;
+    const head = revOf(content);
+    for (const v of content.versions) {
+      if (v.rev >= head) continue;
+      const found = await db.system.snapshots.get({ documentId: docId, rev: v.rev });
+      if (found) continue;
+      const key = bodyKeyFor(docId, v.rev);
+      const body = demoBody(content, v.blocks);
+      await writeChunks(key, body);
+      await db.system.snapshots.create({
+        documentId: docId,
+        rev: v.rev,
+        bodyKey: key,
+        kind: snapshotKind(v.kind),
+        label: v.label,
+        authorId: memberIdOf(members, v.authorKey),
+        sizeBytes: body.length,
+        wordCount: demoWordCount(content, v.blocks),
+        createdAt: momentOf(nowSec, v.daysAgo, v.time),
+      });
+      created = created + 1;
+    }
+  }
   return created;
+}
+
+// The fixture's version kind as the snapshots column takes it (anything unknown is an automatic version).
+function snapshotKind(kind: string): "auto" | "named" | "pre_restore" | "import" {
+  if (kind === "named") return "named";
+  if (kind === "pre_restore") return "pre_restore";
+  if (kind === "import") return "import";
+  return "auto";
+}
+
+// What docs/mock/Main.dc.html shows Maya under "Recently opened", newest first.
+const RECENT: string[] = ["plan", "supplier-policy", "checkout-review", "lease-letter", "staffing-memo"];
+
+// Opens for every active demo member on the recent documents (each member's /home/ lists those it can read), a star
+// on the plan for Maya, and three unread notifications for Maya.
+async function loadMarks(members: DemoMember[], docIds: Map<string, number>, firstThread: Map<string, number>, nowSec: number): Promise<number> {
+  let created = 0;
+  for (const p of DEMO_PEOPLE) {
+    const memberId = memberIdOf(members, p.key);
+    if (memberId < 1) continue;
+    let order = 0;
+    for (const key of RECENT) {
+      const docId = docIds.get(key) ?? 0;
+      order = order + 1;
+      if (docId < 1) continue;
+      const found = await db.system.opens.get({ memberId: memberId, documentId: docId });
+      if (found) continue;
+      let edited = 0;
+      for (const d of DEMO_DOCUMENTS) {
+        if (d.key === key) edited = d.editedDaysAgo;
+      }
+      await db.system.opens.create({ memberId: memberId, documentId: docId, openedAt: nowSec - edited * DAY_SEC - order * 60 });
+      created = created + 1;
+    }
+  }
+  const maya = memberIdOf(members, "maya");
+  const planId = docIds.get("plan") ?? 0;
+  if (maya > 0 && planId > 0) {
+    const star = await db.system.stars.get({ memberId: maya, documentId: planId });
+    if (!star) {
+      await db.system.stars.create({ memberId: maya, documentId: planId });
+      created = created + 1;
+    }
+  }
+  if (maya > 0) {
+    const dev = memberIdOf(members, "dev");
+    const ines = memberIdOf(members, "ines");
+    const renee = memberIdOf(members, "renee");
+    const memoId = docIds.get("staffing-memo") ?? 0;
+    const devThread = firstThread.get("plan:dev") ?? null;
+    const inesThread = firstThread.get("plan:ines") ?? null;
+    created = created + (await ensureNotification(maya, "comment", planId, devThread, dev, nowSec - 3 * 3600));
+    created = created + (await ensureNotification(maya, "comment", planId, inesThread, ines, nowSec - DAY_SEC));
+    created = created + (await ensureNotification(maya, "shared", memoId, null, renee, nowSec - 6 * DAY_SEC));
+  }
+  return created;
+}
+
+async function ensureNotification(memberId: number, kind: "comment" | "shared", documentId: number, threadId: number | null, actorId: number, at: number): Promise<number> {
+  if (documentId < 1 || actorId < 1) return 0;
+  const key = dedupeKey(kind, documentId, threadId, actorId);
+  const found = await db.system.notifications.get({ memberId: memberId, dedupeKey: key });
+  if (found) return 0;
+  if (threadId === null) await db.system.notifications.create({ memberId: memberId, kind: kind, documentId: documentId, actorId: actorId, dedupeKey: key, createdAt: at });
+  else await db.system.notifications.create({ memberId: memberId, kind: kind, documentId: documentId, threadId: threadId, actorId: actorId, dedupeKey: key, createdAt: at });
+  return 1;
 }
 
 // Demo members in fixture order.
@@ -252,7 +442,12 @@ export async function load(actor: Actor, nowMs: number): Promise<{ complete: boo
   const members = await demoMembers();
   const folders = await loadFolders(members, nowSec);
   created = created + folders.created;
-  created = created + (await loadDocuments(actor, members, folders.ids, nowSec));
+  const docs = await loadDocuments(actor, members, folders.ids, nowSec);
+  created = created + docs.created;
+  const threads = await loadThreads(members, docs.ids, nowSec);
+  created = created + threads.created;
+  created = created + (await loadVersions(members, docs.ids, nowSec));
+  created = created + (await loadMarks(members, docs.ids, threads.firstThread, nowSec));
   for (const g of DEMO_FOLDER_GRANTS) {
     const folderId = folders.ids.get(g.folderKey) ?? 0;
     let ownerKey = "";
