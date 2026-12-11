@@ -148,7 +148,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-02 Converter worker and lazy loading
 - [x] P7-03 Document to HTML for export
 - [x] P7-04 Reference document and Word export
-- [ ] P7-05 Data and endpoint: import a body
+- [x] P7-05 Data and endpoint: import a body
 - [ ] P7-06 Word import
 - [ ] P7-07 Import and export controls
 - [ ] P7-08 Round-trip fixtures
@@ -1202,3 +1202,9 @@ converter.ts: + converterAssetUrl(file). build-client copies reference.docx besi
 exportHtml change: title is now div[data-custom-style=Title] > p.title (pandoc applies custom-style only on divs).
 harness.ts: setConverterBase("../client/") at load; nebulaHarness.exportDocx(setup, title).
 Tests: export-docx.spec.ts (5). test:editor 240 green.
+
+### P7-05 — 8cdb185
+
+sp/data/bodies.ts importBody(actor, id, body, wordCount, fileName, nowMs) -> {rev}: loadFor doc.edit; owner else Forbidden("doc.import"); Invalid codes from validateBody/bad_word_count/validateTitle; rev !== 1 -> Conflict("not_new"). Writes bodyKeyFor(id,2) and copy "<key>i"; snapshots row kind import, rev 2, label "Imported from <fileName>" (cut to config.limits.titleMax); deletes rev-1 chunks; documents row last (rev 2, lastSnapshotAt now); audit "doc.import".
+sp/actions/bodies.ts docImportBody mutation (rateLimit config.rate.save), input {id, body, wordCount, fileName}. No sp/app/api/doc/ (abilities transport, save protocol single).
+compiler-mem 250 MB.
