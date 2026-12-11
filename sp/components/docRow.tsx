@@ -56,7 +56,9 @@ export function DocRow(props: { doc: DocRowItem; folders: FolderChoice[] }) {
                   Rename
                   <input type="text" name="title" defaultValue={d.title} maxLength={config.limits.titleMax} />
                 </label>
-                <button type="submit">Rename</button>
+                <button type="submit" aria-label={"Rename " + d.title}>
+                  Rename
+                </button>
               </form>
             ) : null}
             {d.canTrash ? (
@@ -71,24 +73,30 @@ export function DocRow(props: { doc: DocRowItem; folders: FolderChoice[] }) {
                     ))}
                   </select>
                 </label>
-                <button type="submit">Move</button>
+                <button type="submit" aria-label={"Move " + d.title}>
+                  Move
+                </button>
               </form>
             ) : null}
             {d.starred ? (
               <form action={unstarDocument}>
                 <input type="hidden" name="documentId" value={id} />
-                <button type="submit">Unstar</button>
+                <button type="submit" aria-label={"Unstar " + d.title}>
+                  Unstar
+                </button>
               </form>
             ) : (
               <form action={starDocument}>
                 <input type="hidden" name="documentId" value={id} />
-                <button type="submit">Star</button>
+                <button type="submit" aria-label={"Star " + d.title}>
+                  Star
+                </button>
               </form>
             )}
             {d.canTrash ? (
               <form action={trashDocument}>
                 <input type="hidden" name="documentId" value={id} />
-                <button type="submit" className="danger">
+                <button type="submit" className="danger" aria-label={"Move " + d.title + " to trash"}>
                   Move to trash
                 </button>
               </form>

@@ -114,7 +114,7 @@ export default async function SharePage(props: PageProps) {
           <span className="muted nowrap">{meta.title}</span>
         </div>
       </header>
-      <main className="document-body">
+      <div className="document-body">
         <div className="document-column share">
           <h1 className="page-title">{"Share \"" + meta.title + "\""}</h1>
           {message !== "" ? (
@@ -175,7 +175,7 @@ export default async function SharePage(props: PageProps) {
             <p className="muted small">Every change on this page is recorded in the audit log with your name and the time.</p>
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

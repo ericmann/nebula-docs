@@ -19,6 +19,9 @@ export default async function RootLayout(props: LayoutProps) {
   const acting = v.actingName;
   return (
     <div className="shell" data-member-status={memberStatus} data-acting-as={acting ? acting : ""} data-visitor={v.kind} data-viewing-as={acting ? acting : undefined}>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       {acting ? (
         <ActingBar name={acting}>
           <form action={stopViewAs} className="acting-form">
@@ -28,7 +31,7 @@ export default async function RootLayout(props: LayoutProps) {
           </form>
         </ActingBar>
       ) : null}
-      <main id="main" className="main">
+      <main id="main" className="main" tabIndex={-1}>
         {props.children}
       </main>
     </div>

@@ -101,7 +101,7 @@ export function HistoryPage(props: HistoryProps) {
           <span className="muted nowrap">{props.title}</span>
         </div>
       </header>
-      <main className="document-body">
+      <div className="document-body">
         <div className="document-column history">
           <h1 className="page-title">Version history</h1>
           <section aria-label="Versions" className="history-list">
@@ -196,7 +196,7 @@ export function HistoryPage(props: HistoryProps) {
             </div>
           </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

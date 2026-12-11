@@ -64,9 +64,31 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+/* The main region takes focus from "Skip to content" without drawing a ring round the page. */
+.main:focus {
+  outline: none;
+}
+
+/* "Skip to content": the first stop on every page, shown when it has focus. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 100;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--chrome);
+  color: var(--accent);
+  border: 1px solid var(--hairline);
+}
+.skip-link:focus {
+  top: 8px;
 }
 
 .shell {

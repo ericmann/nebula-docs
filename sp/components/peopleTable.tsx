@@ -129,9 +129,13 @@ export function OrgSettings(props: { joinCode: string; defaultAccess: Access; co
       <form action={saveJoinCode} className="stack narrow-form">
         <label>
           Join code ({String(config.join.codeMinLength)} characters or more)
-          <input id="joinCode" name="joinCode" type="text" required defaultValue={props.joinCode} minLength={config.join.codeMinLength} maxLength={config.limits.titleMax} />
+          <input id="joinCode" name="joinCode" type="text" required aria-describedby={props.codeError ? "joinCode-error" : undefined} aria-invalid={props.codeError ? "true" : undefined} defaultValue={props.joinCode} minLength={config.join.codeMinLength} maxLength={config.limits.titleMax} />
         </label>
-        {props.codeError ? <p role="alert">{props.codeError}</p> : null}
+        {props.codeError ? (
+          <p role="alert" id="joinCode-error">
+            {props.codeError}
+          </p>
+        ) : null}
         <div>
           <button type="submit">Save join code</button>
         </div>
@@ -139,13 +143,17 @@ export function OrgSettings(props: { joinCode: string; defaultAccess: Access; co
       <form action={saveDefaultAccess} className="stack narrow-form">
         <label>
           New documents start as
-          <select id="defaultAccess" name="access" defaultValue={props.defaultAccess}>
+          <select id="defaultAccess" name="access" aria-describedby={props.accessError ? "defaultAccess-error" : undefined} defaultValue={props.defaultAccess}>
             <option value="none">Private to the owner</option>
             <option value="viewer">Everyone can view</option>
             <option value="commenter">Everyone can comment</option>
           </select>
         </label>
-        {props.accessError ? <p role="alert">{props.accessError}</p> : null}
+        {props.accessError ? (
+          <p role="alert" id="defaultAccess-error">
+            {props.accessError}
+          </p>
+        ) : null}
         <div>
           <button type="submit">Save default access</button>
         </div>
