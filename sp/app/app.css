@@ -510,3 +510,10 @@ table.docs {
 .empty-state {
   padding: 24px 0;
 }
+.folder-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
