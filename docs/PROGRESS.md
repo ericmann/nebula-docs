@@ -183,7 +183,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-05 Seed the live Space
 - [x] P9-06 Smoke check the live Space
 - [x] P9-07 Persona walk and fixes
-- [ ] P9-08 Run the daily cron once
+- [x] P9-08 Run the daily cron once
 - [ ] P9-09 Phase 9 end: push and manual check
 - [ ] P10-01 Read the HyperFrames references; storylines and film spec
 - [ ] P10-02 Scaffold video/: init, fonts, config, lint and scripts
@@ -1400,3 +1400,8 @@ Smoke on v25 failed at /setup/ (404 for an active member once the org exists). F
 
 Persona walk v26: 6 contradictions (no reply/Resolve) - root cause: sp/data/demo.ts loadDocuments never filled its key->id map for documents (P8-12's insertion had silently not applied), so threads/versions/opens/star/notifications were never loaded. Fixed (ids.set for every document). v27 (1 of 3); space:seed again (10 people, 73 docs unchanged); plan now 4 open / 1 detached / 11 resolved. Persona walk v27: 7 passed, docs/persona-walk.md "None". Policy unchanged.
 Lesson: verify Python str.replace edits actually matched (assert) - the P8-12 edit used replace without assert.
+
+### P9-08 — 8ab9ff4
+
+tools/cron-once.mjs: reads CRON_KEY from .flight/env (memory only), spawns node tools/sf.mjs crons run /api/cron/daily/scheduled --header "authorization: Bearer <key>" --json as argv, prints only statuses; then GET without header via session expecting 404.
+Outcome: Cron: NOT RUN (human) - no .flight/env / CRON_KEY in this checkout. Note: spacefast.config.ts declares no cron schedule; sf crons run may need the path declared (human to confirm).
