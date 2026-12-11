@@ -68,24 +68,15 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 
 ## Phase 10
 
-**The film was not rendered.** No file exists at `video/out/nebula-docs-walkthrough.mp4` and nothing was uploaded (`Upload: NOT DONE (human)`). Two steps blocked:
+**The film was rendered from a live capture and verified.** It is at `video/out/nebula-docs-walkthrough.mp4` (not committed): 416.73 s, 1920 x 1080 at 60 fps, 486306171 bytes (about 486 MB), with an audio and a subtitle stream, -16.1 LUFS and -2.3 dBTP true peak. The capture source is `live` (52 shots), and the narration spent 5406 of 24000 characters. `npm run video:verify` passes every check (R2-01).
 
-- **P10-06, the live capture.** The host's permission classifier refused `npm run video:capture`, because the capture writes to the live Space.
-- **P10-08, the narration.** `ELEVENLABS_API_KEY` was absent from the run's environment. The owner decision allows no other voice and no silence.
+The operator's commit 63a1594 retook the draft shots in a fresh document, which fixes the doubled "Where we are" heading. It also re-narrated c9-facts, and then the film was rebuilt. `video/REVIEW.md` still lists that P0 (the c9-facts voice) and the doubled-heading P1 as open. Both were fixed by 63a1594, and the file was left as it is because any edit under `video/` re-runs the render.
 
-P10-11 to P10-22 and P10-24 to P10-26 were skipped behind those two. They cover the chapter scenes, sound, captions, review, render, verification and the narration budget.
-
-What is built and checked:
-- `video/` scaffold;
-- script and shot list;
-- facts and build tools;
-- capture and narration tools, both dry-run and smoke tested;
-- the shared paper, frame, camera, pointer, caret and highlight pieces, all snapshotted;
-- `video/README.md`.
+Upload: NOT DONE (human). `node tools/sf.mjs storage put video/out/nebula-docs-walkthrough.mp4 --content-type video/mp4 --json` was refused with `validation_error`: "Storage uploads are limited to 5 MiB." The film is about 486 MB. No workaround was tried.
 
 Checks for the operator:
-- Allow or run `npm run video:capture` on the freshly seeded Space. It takes about 30 minutes and writes to the Space; continue with `-- --resume` if it is interrupted. Then commit `video/capture.lock.json`. NOT VERIFIED (human)
-- Export `ELEVENLABS_API_KEY` and run `npm run video:narrate`, then `npm run video:build`. The total must fall within 360 to 480 s. The dry run needs 5326 of 24000 characters. NOT VERIFIED (human)
-- Re-run the flight to build the skipped chapter, sound, caption, review, render and verify tasks. NOT VERIFIED (human)
-- Once rendered: watch the film end to end, check its claims against what the build does, and listen to the narration and the mix. NOT VERIFIED (human)
+- Watch and listen to the film end to end, including the narration and the mix. NOT VERIFIED (human)
+- Check the film's claims against what the build does. NOT VERIFIED (human)
+- Check that the c9-facts voice says the counts the screen shows (387 to 395 s). NOT VERIFIED (human)
+- Decide where the film should be delivered, because the Storage limit is 5 MiB. NOT VERIFIED (human)
 - Decide whether to drop the spike tables and whether to open the Space; it stayed private. NOT VERIFIED (human)
