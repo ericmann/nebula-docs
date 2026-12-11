@@ -97,7 +97,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-08 Pagination plugin: pages on the desk
 - [x] P4-09 Header, footer and page numbers
 - [x] P4-10 Footnotes at the page foot and repeated table headers
-- [ ] P4-11 Ruler
+- [x] P4-11 Ruler
 - [ ] P4-12 Zoom
 - [ ] P4-13 Data, endpoint and route for page setup
 - [ ] P4-14 Page setup panel
@@ -845,3 +845,10 @@ client/editor/tableHeaders.ts: HeaderRepeat {page, tableBlockId, headerRows, row
 pagination.ts: PagingState.notesTop = count*pitch - box.top; decorate returns {set, repeats}; row push = nextTop + header - rowTop; overlays drawn after dispatch.
 NOTE for P4-18: pageReport still walks view.dom, so the hidden footnotes container's words land on the last page; the drawn notes (overlay) are not counted. Fidelity vs PDF must account for that (skip ol.footnotes, count overlay notes by page).
 Tests: footnotes-pages.spec.ts (6). test:editor 147 green.
+
+### P4-11 — 07ff2e6
+
+client/ui/ruler.ts: buildRuler() (.nebula-ruler[aria-hidden] > .nebula-ruler-bar), drawRuler(ruler, setup): margin spans (box.left/right), .nebula-ruler-text with .nebula-ruler-tick per whole inch (dpi px) or cm (dpi/2.54 px), bar data-unit in|cm.
+frame.ts: Frame.ruler; ruler is the desk's first child; applyPageSetup calls drawRuler.
+pages.css: .nebula-desk padding-top 0; ruler sticky top 0, z-index 3, margin-bottom 20px; bar transform scale(var(--nebula-scale, 1)) origin top center (P4-12 zoom should set --nebula-scale on the desk or ruler).
+Tests: ruler.spec.ts (5). test:editor 152 green.
