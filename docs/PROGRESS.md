@@ -176,7 +176,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-18 Phase 8 walk
 - [x] P8-19 Phase 8 publish and live walk
 - [x] P8-20 Phase 8 end: push and manual check
-- [ ] P9-01 Seed tool
+- [x] P9-01 Seed tool
 - [ ] P9-02 Smoke check tool
 - [ ] P9-03 Persona walk tool
 - [ ] P9-04 Publish the finished build
@@ -1371,3 +1371,7 @@ Note: the live Space now holds the demo documents (phase1 presses Load demo data
 docs/manual-checks.md "## Phase 8": keyboard-only on every route; every route at 390 px; screen reader names the editor regions; tuning.md reasons hold + platform storage quota question. Each NOT VERIFIED (human).
 Push: build/2026-12-10 pushed to origin.
 Manual check: NOT VERIFIED (human)
+
+### P9-01 — 381eeb3
+
+tools/seed.mjs (npm run space:seed): completeSetup; /admin/ Load demo data until "Demo data: loaded" (<=5 presses); counts (People/Documents count-value) equal after one more press; planId from home's /shared/ tr[data-title="Q1 2027 operating plan"]; letterId via viewAs("Maya Lindqvist") /home/ tr[data-title="Warehouse lease renewal letter"], always returnToSelf; writes .flight/seed.json {planId, letterId, people, documents}. Lines "ok  <step> - detail" / "FAIL ..."; exit 4 no session, 1 on failure. package.json script space:seed added.
