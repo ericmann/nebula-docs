@@ -13,6 +13,7 @@ import { clearDraft, getDraft } from "./platform/draftBuffer";
 import { fontsReady } from "./platform/fonts";
 import { getServer, type ServerError } from "./platform/server";
 import { buildCommentComposer } from "./ui/commentComposer";
+import { buildCommentsMargin } from "./ui/commentsMargin";
 import { showConflictNotice, type NoticeHandle } from "./ui/conflictNotice";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
@@ -220,8 +221,10 @@ function mountEditor(root: HTMLElement): Editor {
       if (root.dataset.openPanel === "setup") panel.open();
       // Comments: the head's threads are drawn at once; with caps.comment a selection can start a thread, also in
       // a read-only editor.
+      const margin = buildCommentsMargin(editor, frame.sheet);
       buildCommentComposer({
         editor,
+        onThreads: margin.setThreads,
         sheet: frame.sheet,
         docId,
         canCommentCap: caps.comment === true,
