@@ -146,6 +146,74 @@ describe("paginate splits text", () => {
   }
 });
 
+function table(blockId: string, rowHeights: number[], headerRows: number): Measured {
+  return { blockId, kind: "table", lineHeights: [], keepWithNext: false, rowHeights, headerRows };
+}
+
+function image(blockId: string, height: number): Measured {
+  return { blockId, kind: "image", lineHeights: [height], keepWithNext: false, rowHeights: [], headerRows: 0 };
+}
+
+function row(blockId: string, beforeRow: number): PageBreak {
+  return { beforeBlockId: blockId, beforeLine: 0, beforeRow };
+}
+
+describe("paginate tables, images and oversized blocks", () => {
+  const cases: { name: string; blocks: Measured[]; height: number; breaks: PageBreak[] }[] = [
+    {
+      // 50 px left: the header and rows 1-4 fit, row 5 starts page 2 under the repeated header.
+      name: "a table splits between rows",
+      blocks: [text("a", lines(5)), table("t", lines(8), 1)],
+      height: 100,
+      breaks: [row("t", 5)],
+    },
+    {
+      // Page 1 holds the header and rows 1-2. Page 2 holds the repeated 30 px header and four 15 px rows (90 px),
+      // so row 7 starts page 3; without the header's charge it would hold six.
+      name: "the repeated header height is charged to the new page",
+      blocks: [text("a", lines(4)), table("t", [30, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15], 1)],
+      height: 100,
+      breaks: [row("t", 3), row("t", 7)],
+    },
+    {
+      // 30 px left holds the two header rows but not the first body row: the table moves whole.
+      name: "a table never splits inside its header rows",
+      blocks: [text("a", lines(7)), table("t", [15, 15, 15, 15], 2)],
+      height: 100,
+      breaks: [before("t")],
+    },
+    {
+      name: "an image that does not fit moves whole",
+      blocks: [text("a", lines(6)), image("i", 50), text("b", lines(2))],
+      height: 100,
+      breaks: [before("i")],
+    },
+    {
+      name: "an image taller than a page gets a page of its own",
+      blocks: [text("a", lines(2)), image("i", 150), text("b", lines(2))],
+      height: 100,
+      breaks: [before("i"), before("b")],
+    },
+    {
+      name: "a table row taller than a page gets a page of its own",
+      blocks: [text("a", lines(5)), table("t", [20, 300, 20], 0), text("b", lines(2))],
+      height: 100,
+      breaks: [row("t", 1), row("t", 2)],
+    },
+    {
+      name: "a paragraph taller than a page is cut at the page height",
+      blocks: [text("a", [60, 60, 60]), text("b", lines(2))],
+      height: 100,
+      breaks: [at("a", 1), at("a", 2)],
+    },
+  ];
+  for (const c of cases) {
+    it(c.name, () => {
+      expect(paginate(c.blocks, c.height, {})).toEqual(c.breaks);
+    });
+  }
+});
+
 describe("pageOf", () => {
   const order = ["a", "b", "c", "d"];
 

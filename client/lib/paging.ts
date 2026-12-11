@@ -56,8 +56,11 @@ function countFit(values: number[], from: number, room: number): number {
 //   adds no page.
 // - A text block may split between lines, leaving at least MIN_LINES lines on each side; when it cannot, it moves
 //   whole to the next page. A block may split more than once.
-// - A block that starts an empty page and is taller than the page is split at the page height (text) or left to
-//   overflow (anything else, until its own rule exists).
+// - A table splits only between body rows and repeats its header rows after each break (their height counts on
+//   the new page); it never breaks between the header rows and the first body row.
+// - An image never splits; one that does not fit moves whole.
+// - A block taller than a page is split at the page height: text at the last line that fits; a table row or an
+//   image gets a page of its own and the content after it starts the next page.
 // - A keepWithNext block (a heading) never ends a page: when the block after it moves to a new page, the run of
 //   keepWithNext blocks just before it moves too, unless that run already starts the page.
 // footnoteHeights is accepted for the footnote rule (P4-05) and not used yet.
@@ -123,7 +126,13 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
         i += 1;
         continue;
       }
+    } else if (block.kind === "table" && tableCanStart(block, room, used === 0)) {
+      placeTable(block, room);
+      i += 1;
+      continue;
     } else if (used === 0) {
+      // An image (or anything unsplittable) taller than the page gets the page to itself; the content after it
+      // starts the next page, because nothing fits after a full page.
       used += height;
       i += 1;
       continue;
@@ -138,6 +147,44 @@ export function paginate(blocks: Measured[], textHeightPx: number, footnoteHeigh
     i = target;
   }
   return breaks;
+
+  // A table may start on this page when its header rows and first body row fit (a table never breaks between
+  // them), or when the page is empty (then they are placed even if they overflow).
+  function tableCanStart(block: Measured, room: number, emptyPage: boolean): boolean {
+    const rows = block.rowHeights;
+    const header = block.headerRows < rows.length ? block.headerRows : 0;
+    if (rows.length - header < 1) return emptyPage;
+    if (emptyPage) return true;
+    return countFit(rows, 0, room) >= header + 1;
+  }
+
+  // Places a table that starts on the current page, splitting it between body rows as often as needed. After each
+  // break the header rows repeat, so their height is charged to the new page. A row taller than what a page holds
+  // under the header gets that page to itself, and the next row starts the next page.
+  function placeTable(block: Measured, room: number): void {
+    const rows = block.rowHeights;
+    const header = block.headerRows < rows.length ? block.headerRows : 0;
+    const headerHeight = sum(rows.slice(0, header));
+    let from = 0;
+    let fit = countFit(rows, 0, room);
+    let count = fit > header ? fit : header + 1;
+    for (;;) {
+      if (from + count >= rows.length) {
+        used += sumFrom(rows, from);
+        return;
+      }
+      newPage({ beforeBlockId: block.blockId, beforeLine: 0, beforeRow: from + count });
+      from += count;
+      used = headerHeight;
+      const rest = sumFrom(rows, from);
+      if (used + rest <= textHeightPx) {
+        used += rest;
+        return;
+      }
+      fit = countFit(rows, from, textHeightPx - headerHeight);
+      count = fit > 0 ? fit : 1;
+    }
+  }
 
   // Places a text block that starts on the current page, splitting it as often as needed. `firstCount` is how many
   // of its lines stay on the current page (at least 1; at least MIN_LINES unless the page was empty).
