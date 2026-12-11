@@ -43,6 +43,8 @@ await build({
   alias: { "pandoc-wasm-core": join(pandocDir, "core.js") },
 });
 copyFileSync(join(pandocDir, "pandoc.wasm"), join(outdir, "pandoc.wasm"));
+// The Word export's reference document (styles and page section), written by tools/gen-reference-docx.mjs.
+copyFileSync(join(root, "client", "convert", "reference.docx"), join(outdir, "reference.docx"));
 
 // The document fonts (docs/SPEC.md 6.5 "Fonts"): the latin .woff2 faces from the installed @fontsource packages,
 // copied to dist/client/fonts/ (served by the harness, and published under /nebula/fonts/ below).
@@ -106,6 +108,7 @@ for (const f of [
   css,
   join(outdir, "convert-worker.js"),
   join(outdir, "pandoc.wasm"),
+  join(outdir, "reference.docx"),
   join(harnessDir, "harness.js"),
   join(harnessDir, "index.html"),
   join(harnessDir, "converter.js"),

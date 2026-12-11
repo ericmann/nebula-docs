@@ -2,7 +2,7 @@
 // into a detached HTML document and serialized with XMLSerializer (rule 11: no HTML strings, no innerHTML). Only
 // the document itself is written: no comment highlights (they are decorations), no page furniture, no block ids.
 // The shapes are the ones pandoc's HTML reader takes back:
-// - the title: <p class="title" data-custom-style="Title">; headings h1 to h4 by level; alignment as text-align.
+// - the title: <div data-custom-style="Title"><p class="title">; headings h1 to h4 by level; alignment as text-align.
 // - lists nested as in the document; a check list is <ul class="task-list"> with a checkbox at the start of each item.
 // - tables: header rows in <thead> (th), the rest in <tbody>, colspan and rowspan kept.
 // - footnotes: <a class="footnote-ref" role="doc-noteref" href="#fnN"><sup>N</sup></a> in the text and
@@ -177,9 +177,12 @@ function tableEl(ctx: Context, node: PMNode): HTMLElement {
 function blockEl(ctx: Context, node: PMNode): HTMLElement | null {
   const name = node.type.name;
   if (name === "title") {
-    const p = el(ctx, "p", { class: "title", "data-custom-style": TITLE_STYLE, ...alignAttrs(node) });
+    // pandoc applies custom-style to a div's paragraphs (not to a bare paragraph).
+    const div = el(ctx, "div", { "data-custom-style": TITLE_STYLE });
+    const p = el(ctx, "p", { class: "title", ...alignAttrs(node) });
     inlineInto(ctx, p, node);
-    return p;
+    div.appendChild(p);
+    return div;
   }
   if (name === "heading") {
     const level = Math.min(4, Math.max(1, Number(node.attrs.level) || 1));

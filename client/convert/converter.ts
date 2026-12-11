@@ -47,6 +47,11 @@ export function setConverterBase(url: string): void {
   base = url.endsWith("/") ? url : url + "/";
 }
 
+/** The URL of a file published beside the worker (the binary, the reference document). */
+export function converterAssetUrl(file: string): string {
+  return base + file;
+}
+
 type Pending = { resolve: (r: ConvertResult) => void; reject: (e: ConvertError) => void };
 
 let worker: Worker | null = null;

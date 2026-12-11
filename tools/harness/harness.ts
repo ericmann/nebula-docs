@@ -1,6 +1,8 @@
 // The local harness (docs/SPEC.md section 4): the same client code on a static page, with the in-memory server.
 import type { Editor } from "@tiptap/core";
 import { mount } from "../../client/main";
+import { setConverterBase } from "../../client/convert/converter";
+import { exportDocx } from "../../client/convert/exportDocx";
 import { exportHtml } from "../../client/convert/exportHtml";
 import { getServer, setServer } from "../../client/platform/server";
 import type { DocSetup } from "../../sp/lib/types";
@@ -37,6 +39,7 @@ declare global {
       setViewer: MemoryServer["setViewer"];
       seedThreads: MemoryServer["seedThreads"];
       exportHtml: () => ReturnType<typeof exportHtml>;
+      exportDocx: (setup: DocSetup, title: string) => Promise<void>;
     };
   }
 }
@@ -87,7 +90,16 @@ window.nebulaHarness = {
     if (!editor) return Promise.reject(new Error("the editor is not mounted"));
     return exportHtml(editor);
   },
+  // The Word export (tests/editor/export-docx.spec.ts).
+  exportDocx: (setup, title) => {
+    const editor = window.nebulaHarness?.editor;
+    if (!editor) return Promise.reject(new Error("the editor is not mounted"));
+    return exportDocx(editor, setup, title);
+  },
 };
+
+// The converter's worker, binary and reference document are built into dist/client/ (published as /nebula/).
+setConverterBase("../client/");
 
 function start(): void {
   const root = document.getElementById("nebula-root");

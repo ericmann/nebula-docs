@@ -113,7 +113,7 @@ test("headings, lists and tables are exported with their structure", async ({ pa
     head: ["Name", "Count"],
     body: ["Apples", "3"],
     pageBreak: 1,
-    order: ["p", "h1", "h3", "p", "ul", "ul", "table", "div", "p"],
+    order: ["div", "h1", "h3", "p", "ul", "ul", "table", "div", "p"],
   });
 });
 
