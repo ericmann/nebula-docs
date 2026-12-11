@@ -622,3 +622,36 @@ details.inline {
 .error-text {
   color: #b42318;
 }
+
+/* Sharing (docs/mock/Share.dc.html for content; the document shell and a 760 px column for look, no gray cards). */
+.share-section {
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.form-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.share-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.share-field select {
+  min-width: 240px;
+}
+.share-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.access-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
