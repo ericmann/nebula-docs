@@ -189,7 +189,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-02 Scaffold video/: init, fonts, config, lint and scripts
 - [x] P10-03 The script
 - [x] P10-04 Facts and build tools
-- [ ] P10-05 Shot list and capture tool
+- [x] P10-05 Shot list and capture tool
 - [ ] P10-06 Capture
 - [ ] P10-07 Narration tool
 - [ ] P10-08 Narrate
@@ -1435,3 +1435,10 @@ lint.mjs: lintScriptData (schema, budget, banned words incl. superlatives/dates/
 video/tools/facts.mjs -> video/facts.json {tasksDone, tasksTotal, tasksBlocked, unitTests, editorTests, testsPassing, reviewRounds, tables}; --no-tests reuses previous test counts. A full run takes about 4.5 min because of test:editor (326 editor + 616 unit = 942).
 video/tools/build.mjs -> video/timeline.json {provisional, total, scenes[{id, chapter, start, duration, voiceStart (0.25, scene-relative), voice, text (facts filled or fallback), shots, words[{word,start,end} voice-relative]}]} and index.html between <!-- build:start/end --> markers: hosts only for existing compositions/<id>.html; narration <audio id="vo-<id>"> only when not provisional; root data-duration = total. Exports timeline/fillFacts/hostBlock for reuse. --check mode.
 Provisional now: 53 scenes, 453 s. Rerun `npm run video:build` before render so chapter-9 counts are current.
+
+### P10-05 — 3f76f7e
+
+video/shots.json: {note, shots[52]}; each shot has id chN-*, persona (display name or null = home account), path with {plan},{filmFolder},{filmDoc},{importDoc},{sentRev}, steps, optional after, targets, writes, fullPage, optional closeUp/navigate/note.
+video/tools/capture.mjs: live via tools/lib/browser.mjs openSession/viewAs (exit 4 "Session: UNAVAILABLE (human)"); per shot <id>.png/.json (targets in image CSS px, page size and scroll, caret), stills <id>-NN.png for typed words and "still" steps, closeup at DSF 3 via CDP, ch7-pdf.pdfpage.png via pdftoppm; runtime ids in assets/captures/state.json; manifest.json + tracked video/capture.lock.json (files, px sizes, sha256, source). Flags: --resume, --only <id>, --static (harness), --fresh-film. Refuses to retake a written shot without --resume. Always returns to the home account.
+Smoke: --only ch3-plan worked live (outputs removed). Live pages show the "Viewing as ... (demo)" bar and Spacefast's floating badge at the bottom left; both are real UI.
+Script fix: c6-detached now describes paragraph attachment.
