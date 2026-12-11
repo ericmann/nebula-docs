@@ -4449,6 +4449,359 @@
      "content": [
       {
        "type": "text",
+       "text": "Measurements to keep"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Three numbers tell us whether the October changes are still doing their job, and all three are on the operations dashboard today. Each one has a normal range, and a reading outside it for more than an hour is worth a message to the on-call engineer."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007l"
+     }
+    },
+    {
+     "type": "table",
+     "content": [
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Number"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007p"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007o"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Normal range"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007r"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007q"
+         }
+        },
+        {
+         "type": "tableHeader",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Where to find it"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007t"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007s"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6007n"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Failed payments per thousand checkouts"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007w"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007v"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 2.0"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6007y"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007x"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payments dashboard"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60080"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6007z"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn6007u"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Payments waiting in the retry queue"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60083"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60082"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 40 at peak"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60085"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60084"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Queue dashboard"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn60087"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60086"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60081"
+       }
+      },
+      {
+       "type": "tableRow",
+       "content": [
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Oversold items per day"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008a"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn60089"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Under 3"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008c"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008b"
+         }
+        },
+        {
+         "type": "tableCell",
+         "content": [
+          {
+           "type": "paragraph",
+           "content": [
+            {
+             "type": "text",
+             "text": "Warehouse report"
+            }
+           ],
+           "attrs": {
+            "id": "01ezvxn6008e"
+           }
+          }
+         ],
+         "attrs": {
+          "id": "01ezvxn6008d"
+         }
+        }
+       ],
+       "attrs": {
+        "id": "01ezvxn60088"
+       }
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6007m"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The failed payment rate is the number customers feel. It rose above 2.0 only twice in November, both times during a payment provider slowdown that the retry queue absorbed. If it rises without a provider problem, the first thing to check is whether the retries have moved back onto the request path."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008f"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "The retry queue's length is the early warning. A queue that grows steadily for an hour means the provider is slow or the retry timing has changed, and either needs a look before the failed payment rate moves."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008g"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Oversold items are the price of the warehouse sync change. Three a day is the level at which the customer service team can still call every customer the same day; above that, the cycle counts are falling behind and the warehouse lead should know."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008h"
+     }
+    },
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "These numbers belong in the Monday review for the whole quarter, not just the January sale. They are cheap to read and they are the first place a regression will show."
+      }
+     ],
+     "attrs": {
+      "id": "01ezvxn6008i"
+     }
+    },
+    {
+     "type": "heading",
+     "attrs": {
+      "id": "01ezvxn6008j",
+      "level": 2
+     },
+     "content": [
+      {
+       "type": "text",
        "text": "Open questions"
       }
      ]
@@ -4462,7 +4815,7 @@
       }
      ],
      "attrs": {
-      "id": "01ezvxn6007l"
+      "id": "01ezvxn6008k"
      }
     },
     {
@@ -4474,7 +4827,7 @@
       }
      ],
      "attrs": {
-      "id": "01ezvxn6007m"
+      "id": "01ezvxn6008l"
      }
     },
     {
@@ -4486,7 +4839,7 @@
       }
      ],
      "attrs": {
-      "id": "01ezvxn6007n"
+      "id": "01ezvxn6008m"
      }
     },
     {
@@ -4495,7 +4848,7 @@
       {
        "type": "footnote",
        "attrs": {
-        "id": "01ezvxn6007p",
+        "id": "01ezvxn6008o",
         "noteId": "01ezvxn6n1"
        },
        "content": [
@@ -4508,7 +4861,7 @@
           }
          ],
          "attrs": {
-          "id": "01ezvxn6007q"
+          "id": "01ezvxn6008p"
          }
         }
        ]
@@ -4516,7 +4869,7 @@
       {
        "type": "footnote",
        "attrs": {
-        "id": "01ezvxn6007r",
+        "id": "01ezvxn6008q",
         "noteId": "01ezvxn6n2"
        },
        "content": [
@@ -4529,7 +4882,7 @@
           }
          ],
          "attrs": {
-          "id": "01ezvxn6007s"
+          "id": "01ezvxn6008r"
          }
         }
        ]
@@ -4537,7 +4890,7 @@
       {
        "type": "footnote",
        "attrs": {
-        "id": "01ezvxn6007t",
+        "id": "01ezvxn6008s",
         "noteId": "01ezvxn6n3"
        },
        "content": [
@@ -4550,14 +4903,14 @@
           }
          ],
          "attrs": {
-          "id": "01ezvxn6007u"
+          "id": "01ezvxn6008t"
          }
         }
        ]
       }
      ],
      "attrs": {
-      "id": "01ezvxn6007o"
+      "id": "01ezvxn6008n"
      }
     }
    ]

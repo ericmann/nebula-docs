@@ -331,6 +331,24 @@ Both changes can be turned off from the operations settings page, one at a time,
 
 A change to the retry count, the queue's hold time or the sync's correction schedule counts as a change to the payment path for the purposes of the freeze. Small as they are, each of those numbers was chosen by testing under load, and the tests are in the appendix of the November load report.
 
+### Measurements to keep
+
+Three numbers tell us whether the October changes are still doing their job, and all three are on the operations dashboard today. Each one has a normal range, and a reading outside it for more than an hour is worth a message to the on-call engineer.
+
+| Number | Normal range | Where to find it |
+| --- | --- | --- |
+| Failed payments per thousand checkouts | Under 2.0 | Payments dashboard |
+| Payments waiting in the retry queue | Under 40 at peak | Queue dashboard |
+| Oversold items per day | Under 3 | Warehouse report |
+
+The failed payment rate is the number customers feel. It rose above 2.0 only twice in November, both times during a payment provider slowdown that the retry queue absorbed. If it rises without a provider problem, the first thing to check is whether the retries have moved back onto the request path.
+
+The retry queue's length is the early warning. A queue that grows steadily for an hour means the provider is slow or the retry timing has changed, and either needs a look before the failed payment rate moves.
+
+Oversold items are the price of the warehouse sync change. Three a day is the level at which the customer service team can still call every customer the same day; above that, the cycle counts are falling behind and the warehouse lead should know.
+
+These numbers belong in the Monday review for the whole quarter, not just the January sale. They are cheap to read and they are the first place a regression will show.
+
 ### Open questions
 
 Two questions are still open and will be answered in the full write-up. First, whether the retry queue should send its email after the second attempt rather than the third, which would tell customers sooner at the cost of a few payments that would have gone through. Second, whether the warehouse sync should check counts more often during a sale, which would reduce oversold items but put more load on the warehouse system at its busiest.
