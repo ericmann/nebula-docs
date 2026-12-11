@@ -203,7 +203,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-16 Chapter 6: review
 - [x] P10-17 Chapter 7: Word in, paper out
 - [x] P10-18 Chapter 8: who runs it
-- [ ] P10-19 Chapter 9: how it is built
+- [x] P10-19 Chapter 9: how it is built
 - [ ] P10-20 Chapter 10: close
 - [ ] P10-21 Sound and the mix
 - [ ] P10-22 Captions
@@ -1767,3 +1767,10 @@ Interpretation:
 - The point that admins see titles and owners, never the text, is made by ringing that measured note (ch8-audit "note") with the label "without opening or reading them".
 Also fixed here (ch05/ch07, outside Files touched): hyperframes check craft warnings for labels leaving too early, and a gsap_tween_tail on a too-short ring window. `node tools/hf.mjs check --json` now reports only the expected dead_stretch over unbuilt ch9/ch10 and the first-host lint warning.
 Chapter seam ch8 to ch9: an ink sheet (#16181D, full 1920x1080) slides up over everything (expo.out 0.9 s, ending at scene end), so ch9's first frame must be full ink ground.
+
+### P10-19 — ecb674c
+
+Six drawn scenes in video/compositions/ch09/ on the ink ground. One diagram (the same SVG in every scene file) grows a part per named thing via data-scene/data-cue attributes, with labels from NDScene.phrase, and a slow push carried across scenes. The counts come from the scene's filled text, matched by the regexes "(\S+ of \S+ planned tasks)" and "(\S+ tests passing)"; when the facts are missing, the fallback sentence is shown. No number is typed.
+Seams: in, from c8's ink sheet; out, the ink lifts (exit 0.6 s), uncovering the desk with a frame of ch2-zoom-back.png. The camera there settles from a 1.03 view to wide, so c10-last starts at H.wide(ch2-zoom-back) on that image.
+HyperFrames gotcha: a tl.set(...opacity 0) at position 0 does not render at frame 0. Hide later elements with el.style instead.
+KNOWN ISSUE for P10-25 and the operator: c9-facts audio says "181 of 207 ... 942 tests" (synthesized with old facts) while the screen and captions use the current facts.json (197/213/960). Before render, run video:build with the final facts, then video:narrate (re-synthesizes only c9-facts, about 80 characters, which needs ELEVENLABS_API_KEY), then video:build again. The cues in c9-facts use "finished" and "passing", not the numbers.
