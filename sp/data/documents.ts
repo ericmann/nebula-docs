@@ -4,10 +4,11 @@ import { db } from "spacepress/server";
 import { config } from "../lib/config";
 import { Forbidden, Invalid, NotFound } from "../lib/errors";
 import { bodyKeyFor, emptyBody, orderDocs, type LibraryDoc } from "../lib/library";
+import { lockState, mayAcquire } from "../lib/locks";
 import { daysLeft, purgeDue } from "../lib/trash";
 import * as audit from "./audit";
 import { can, capsFor, docSubject, effectiveRole, folderSubject, orgSubject, roleLabel } from "../lib/policy";
-import type { Access, Actor, Caps, DocFacts, DocRole, GrantRole } from "../lib/types";
+import type { Access, Actor, Caps, DocFacts, DocRole, GrantRole, LockView } from "../lib/types";
 import { validateTitle } from "../lib/validate";
 import { allFolders, folderGrantMap, grantsAlong, type Crumb, type FolderRow } from "./folders";
 
@@ -102,7 +103,17 @@ export async function factsFor(actor: Actor, id: number, nowMs: number): Promise
 export async function loadFor(
   actor: Actor,
   id: number,
-  action: "doc.read" | "doc.edit" | "doc.trash" | "doc.share" | "doc.history" | "doc.comment" | "doc.restore_trash" | "doc.delete" | "doc.transfer",
+  action:
+    | "doc.read"
+    | "doc.edit"
+    | "doc.trash"
+    | "doc.share"
+    | "doc.history"
+    | "doc.comment"
+    | "doc.restore_trash"
+    | "doc.delete"
+    | "doc.transfer"
+    | "lock.break",
   nowMs: number,
 ): Promise<Loaded> {
   const loaded = await factsFor(actor, id, nowMs);
@@ -232,6 +243,67 @@ export async function meta(actor: Actor, id: number, nowMs: number): Promise<Doc
     caps: capsFor(actor, loaded.facts),
     trashed: row.trashedAt !== null,
   };
+}
+
+// ---- The advisory editing lock (docs/SPEC.md 6.2 "Locks", 6.4 "Lock"). lockAt is epoch seconds. ----
+
+// The lock as the actor sees it; the holder's name only while the lock is live.
+async function lockView(actor: Actor, lockMemberId: number | null, lockAt: number, nowMs: number): Promise<LockView> {
+  const state = lockState(nowMs, lockMemberId, lockAt, actor.memberId, config.lock.ttlMs);
+  let holderName = "";
+  if (lockMemberId !== null) {
+    if (state === "mine" || state === "held") holderName = await memberName(lockMemberId);
+  }
+  return { state: state, holderName: holderName };
+}
+
+// Takes the lock when it is free, the actor's, or expired. Held by someone else: nothing changes and the view says
+// so; this is not an error, and reading is never blocked.
+export async function acquireLock(actor: Actor, id: number, nowMs: number): Promise<LockView> {
+  const loaded = await loadFor(actor, id, "doc.edit", nowMs);
+  const row = loaded.row;
+  const state = lockState(nowMs, row.lockMemberId, row.lockAt, actor.memberId, config.lock.ttlMs);
+  if (!mayAcquire(state, false)) return await lockView(actor, row.lockMemberId, row.lockAt, nowMs);
+  const nowSec = Math.floor(nowMs / 1000);
+  await db.system.documents.update(row.id, { lockMemberId: actor.memberId, lockAt: nowSec });
+  return await lockView(actor, actor.memberId, nowSec, nowMs);
+}
+
+// Refreshes lockAt only while the lock is the actor's and live (and the actor may still edit); otherwise returns the
+// current view unchanged.
+export async function heartbeat(actor: Actor, id: number, nowMs: number): Promise<LockView> {
+  const loaded = await loadFor(actor, id, "doc.read", nowMs);
+  const row = loaded.row;
+  const state = lockState(nowMs, row.lockMemberId, row.lockAt, actor.memberId, config.lock.ttlMs);
+  if (state === "mine" && can(actor, "doc.edit", docSubject(loaded.facts))) {
+    const nowSec = Math.floor(nowMs / 1000);
+    await db.system.documents.update(row.id, { lockAt: nowSec });
+    return await lockView(actor, row.lockMemberId, nowSec, nowMs);
+  }
+  return await lockView(actor, row.lockMemberId, row.lockAt, nowMs);
+}
+
+// Clears the lock only when the actor holds it (live or expired); anyone else's lock is left alone.
+export async function releaseLock(actor: Actor, id: number, nowMs: number): Promise<LockView> {
+  const loaded = await loadFor(actor, id, "doc.read", nowMs);
+  const row = loaded.row;
+  if (row.lockMemberId !== null && row.lockMemberId === actor.memberId) {
+    await db.system.documents.update(row.id, { lockMemberId: null });
+    return await lockView(actor, null, row.lockAt, nowMs);
+  }
+  return await lockView(actor, row.lockMemberId, row.lockAt, nowMs);
+}
+
+// The owner takes the lock whatever its state, and an audit row names the previous holder.
+export async function breakLock(actor: Actor, id: number, nowMs: number): Promise<LockView> {
+  const loaded = await loadFor(actor, id, "lock.break", nowMs);
+  const row = loaded.row;
+  let previous = "";
+  if (row.lockMemberId !== null) previous = await memberName(row.lockMemberId);
+  const nowSec = Math.floor(nowMs / 1000);
+  await db.system.documents.update(row.id, { lockMemberId: actor.memberId, lockAt: nowSec });
+  await audit.record(actor.memberId, "lock.break", "doc", row.id, previous, nowMs);
+  return await lockView(actor, actor.memberId, nowSec, nowMs);
 }
 
 // ---- Trash, restore, delete forever (docs/SPEC.md 6.2 "Library"). ----
