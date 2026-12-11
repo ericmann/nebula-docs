@@ -139,7 +139,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P6-18 Comment cards in the margin {stream: client}
 - [x] P6-19 Thread actions: reply, edit, delete, resolve, reopen {stream: client}
 - [x] P6-20 Detached and resolved lists, and the narrow layout {stream: client}
-- [ ] P6-21 Refreshed anchors on save {stream: client}
+- [x] P6-21 Refreshed anchors on save {stream: client}
 - [ ] P6-22 Wire the thread transport into server.ts
 - [ ] P6-23 Phase 6 walk
 - [ ] P6-24 Phase 6 publish and live walk
@@ -1138,3 +1138,9 @@ commentsMargin.ts: "N detached"/"N resolved" open panels; narrow layout via Resi
 Panels update on every thread change; panel cards use the margin's actions (Reopen with canResolve).
 Note: default Playwright viewport 1280 gives a 1080 px desk = narrow layout; card specs use 1600 px.
 Tests: tests/editor/comment-lists.spec.ts (5). test:editor 218 green.
+
+### P6-21 — 9a8c387
+
+client/editor/saver.ts: exports movedAnchors(editor) = refreshAnchors(open threads from commentKey plugin state, blocks-by-id with text-descendant plain text); fire() computes it right after serializing the body and passes it to server.save; on success adoptSent() updates the plugin's threads via setCommentThreads (no doc change, never dirties). Failed saves adopt nothing; retries recompute. saveAsCopy still sends [].
+Tests: tests/editor/comment-anchors-save.spec.ts (4; wraps server.save to record args[4]). test:editor 222 green.
+Note: the margin's own ThreadView copies keep the old offsets until the next server list; only quotes are read from them, so nothing visible.
