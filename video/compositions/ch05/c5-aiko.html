@@ -1,0 +1,72 @@
+<!-- Chapter 5, scene 3 (SPEC 6.9 row 5): Aiko added as "Can comment" (a real write made by the capture). The
+     pointer chooses Aiko in the add form (the filled form wipes in), then presses Add, and the list with Aiko's new
+     row wipes in; her row is ringed as her role is explained. -->
+<template>
+  <style>
+    #c5-aiko {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c5-aiko-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c5-aiko-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c5-aiko" data-composition-id="c5-aiko" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c5-aiko-frame" class="nd-frame">
+        <div id="c5-aiko-cam" class="nd-cam">
+          <img id="c5-aiko-img" src="assets/captures/ch5-org.png" data-file="assets/captures/ch5-org.png" alt="" />
+          <img id="c5-aiko-form" class="nd-over" src="assets/captures/ch5-aiko-add.png" data-file="assets/captures/ch5-aiko-add.png" alt="" />
+          <img id="c5-aiko-added" class="nd-over" src="assets/captures/ch5-aiko-added.png" data-file="assets/captures/ch5-aiko-added.png" alt="" />
+          <div id="c5-aiko-ring" class="nd-ring"></div>
+          <div id="c5-aiko-caret" class="nd-caret"></div>
+          <svg id="c5-aiko-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c5-aiko-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c5-aiko";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch5-org");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const TOP = H.wide(image, true);
+      const added = H.img("ch5-aiko-added");
+      const form = H.box("ch5-aiko-add", "form", 4);
+      const row = H.box("ch5-aiko-added", "row", 2);
+      const onForm = P.view(image, H.union([form, row]), 1.3);
+      H.glide(tl, "#c5-aiko-cam", image, TOP, [{ at: S.cue(ID, "Aiko"), state: onForm }], TOP, end);
+
+      // The person select sits at the left of the form; Add sits right of the role select, at about two thirds.
+      const chosen = S.cue(ID, "Aiko") + 0.3;
+      const select = { x: form.x + form.width * 0.15, y: form.y + form.height * 0.62 };
+      const add = { x: form.x + form.width * 0.67, y: form.y + form.height * 0.62 };
+      H.point(tl, "#c5-aiko-pointer", { x: select.x + 200, y: select.y + 260 }, select, chosen, onForm.scale, 0.6);
+      H.reveal(tl, "#c5-aiko-form", chosen, form, image);
+      const pressed = S.cue(ID, "commenter") + 0.3;
+      H.point(tl, "#c5-aiko-pointer", select, add, pressed, onForm.scale, 0.5, true);
+      H.away(tl, "#c5-aiko-pointer", pressed + 0.4);
+      H.reveal(tl, "#c5-aiko-added", pressed, null, added);
+      H.ring(tl, "#c5-aiko-ring", S.cue(ID, "discuss"), end - 1.3, row, onForm.scale);
+      H.label(tl, "#c5-aiko-label", ID, "without changing a word of it", S.cue(ID, "without"), end - 1.3, "line");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
