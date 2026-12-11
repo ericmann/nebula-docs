@@ -167,7 +167,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P8-09 Demo document sources: the other nine
 - [x] P8-10 Demo generator: Markdown to bodies
 - [x] P8-11 Demo loader: folders, documents, access
-- [ ] P8-12 Demo loader: threads, versions, stars and notifications
+- [x] P8-12 Demo loader: threads, versions, stars and notifications
 - [ ] P8-13 Demo plan page-count test
 - [ ] P8-14 Tune lock.heartbeatMs and lock.ttlMs
 - [ ] P8-15 Tune snapshot.minIntervalMs and snapshot.keepAuto
@@ -1324,3 +1324,8 @@ Admin page: partial reads "Demo data: partly loaded. Load demo data again to fin
 demoContent.ts gains blockWords, footnoteWords, demoWordCount(content, n) (generator change).
 Compiler footgun: a `let x: {id:number}` assigned in if/else branches reads as possibly undefined (F4001); assign plain numbers inside each branch instead.
 compiler-mem 257 MB; sf check ok. Not run live yet (P9-05 seeds).
+
+### P8-12 — 4e7aa5b
+
+sp/data/demo.ts load() adds loadThreads (match by doc+blockId+quote+author; comments by count; resolved by doc owner at +1h), loadVersions (snapshots per fixture version below head rev; own chunks bodyKeyFor(id, rev) from demoBody(c, v.blocks); kind mapped by snapshotKind), loadMarks (opens for every demo member on RECENT = plan, supplier-policy, checkout-review, lease-letter, staffing-memo; star plan for Maya; 3 unread notifications for Maya via dedupeKey: comment dev/plan, comment ines/plan, shared renee/staffing-memo). momentOf(nowSec, daysAgo, "HH:MM") UTC, clamped to now-60s. loadDocuments now returns {ids, created}.
+compiler-mem 263 MB. Not run live yet (P9-05).
