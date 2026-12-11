@@ -16,3 +16,4 @@ One line per publish: task, version, outcome, note.
 - P0-12 v12 activated: spike S6 policy shape, 14 stub data modules and a 200 KB literal; page rendered.
 - P0-12 v13 activated: spike S6 removed.
 - P1-17 v14 activated: Phase 1 (identity, setup, admin, demo members, View as). Walk phase1: 7 passed, 0 failed.
+- P2-13 v15 activated: Phase 2 (library, folders, lists, title filter). Walk phase1: 7 passed; walk phase2: 10 passed, 0 failed.
