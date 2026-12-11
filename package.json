@@ -21,7 +21,8 @@
     "video:render": "node video/tools/render.mjs",
     "video:verify": "node video/tools/verify.mjs",
     "video:build": "node video/tools/facts.mjs && node video/tools/build.mjs",
-    "video:capture": "node video/tools/capture.mjs"
+    "video:capture": "node video/tools/capture.mjs",
+    "video:narrate": "node video/tools/narrate.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
