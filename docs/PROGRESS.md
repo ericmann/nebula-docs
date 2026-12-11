@@ -91,7 +91,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-02 Paging: types, hard breaks, whole blocks, pageOf
 - [x] P4-03 Paging: splitting text with widow and orphan control
 - [x] P4-04 Paging: tables, images and oversized blocks
-- [ ] P4-05 Paging: footnotes
+- [x] P4-05 Paging: footnotes
 - [ ] P4-06 Document fonts
 - [ ] P4-07 Measuring blocks
 - [ ] P4-08 Pagination plugin: pages on the desk
@@ -796,3 +796,9 @@ Interpretation: forced page-height split for a block on an empty page that canno
 paging.ts: tableCanStart(block, room, emptyPage) (header rows + first body row must fit, or empty page) and placeTable(block, room): splits between body rows, beforeRow = first body row on the new page, used starts at the header height after each break; oversized row placed alone (count 1). Images/unsplittables: move whole, or on an empty page take it (used > page height, so the next block moves).
 Tests: +7 cases (26 in file).
 Interpretation: headerRows >= rows.length -> treated as 0 header rows.
+
+### P4-05 — 6587e70
+
+paging.ts paginate: footnote-aware costs. span(block, from, to, hasNotes) sums unit heights + footnoteHeights["<blockId>:<k>"] + footnoteHeights.rule once per page (page state: used, notes); countFit is incremental. unitsOf: table rows, break none, else lineHeights (image key is "<id>:0"). Repeated header rows charge height only.
+Keys read via hasOwnProperty lookup; record never iterated; non-number/<=0 -> 0.
+Tests: +7 footnote cases (33 in file). For P4-08/P4-10: build footnoteHeights with keys "<blockId>:<line|row>" and "rule".
