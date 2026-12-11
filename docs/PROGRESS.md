@@ -99,7 +99,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-10 Footnotes at the page foot and repeated table headers
 - [x] P4-11 Ruler
 - [x] P4-12 Zoom
-- [ ] P4-13 Data, endpoint and route for page setup
+- [x] P4-13 Data, endpoint and route for page setup
 - [ ] P4-14 Page setup panel
 - [ ] P4-15 Print
 - [ ] P4-16 Page numbers in the outline and status bar
@@ -862,3 +862,11 @@ Changed tests/editor/toolbar-marks.spec.ts (Zoom step in arrow-key order).
 Known limitation: Two pages mode, footnote page assignment and pageReport use multicol positions.
 Codebase note: Chromium 159 supports column-height + column-wrap (CSS multicol level 2).
 Tests: zoom.test.ts (4), zoom.spec.ts (5). test:editor 157 green.
+
+### P4-13 — b971cde
+
+sp/lib/validate.ts: validatePaper(paper, orientation) -> bad_paper, bad_orientation.
+sp/data/documents.ts: saveSetup(actor, id, setup: DocSetup, nowMs) -> {ok}: doc.edit via loadFor; codes from validatePaper, bad_margin (non-integer), validatePageSetup(config.page.marginMinMil/textMinMil), validateHeaderText(config.limits.headerMax), validateFooterKind -> Invalid; updates typed columns + updatedAt (rev unchanged); headerText trimmed.
+sp/actions/bodies.ts: docSaveSetup mutation (rate.write) input {id, setup: {page{paper, orientation, margin*Mil}, headerText, footerKind, firstPageDifferent}} (matches client realServer.saveSetup -> doc-save-setup).
+sp/app/d/[id]/setup/page.tsx: same shell/mount as /d/[id]/ plus data-open-panel="setup" (P4-14 reads it).
+Tests: validate.test.ts +2.
