@@ -1,0 +1,99 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"color-desk","type":"color","label":"Desk","default":"#EEF0F2"},
+    {"id":"color-sheet","type":"color","label":"Sheet","default":"#FFFFFF"},
+    {"id":"color-ink","type":"color","label":"Ink","default":"#16181D"},
+    {"id":"color-accent","type":"color","label":"Accent","default":"#3D4EE8"},
+    {"id":"color-highlight","type":"color","label":"Comment highlight","default":"#FFE58A"},
+    {"id":"font-display","type":"string","label":"Display font","default":"Source Serif 4"},
+    {"id":"font-body","type":"string","label":"Body font","default":"Geist"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <!-- "One plan, from a blank page to print" (video/SPEC.md). This file holds only scene hosts and audio;
+         video/tools/build.mjs writes each host's data-start and data-duration from the narration. -->
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Geist";
+        font-weight: 400;
+        src: url("assets/fonts/geist-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Geist";
+        font-weight: 500;
+        src: url("assets/fonts/geist-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Geist";
+        font-weight: 600;
+        src: url("assets/fonts/geist-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Source Serif 4";
+        font-weight: 400;
+        src: url("assets/fonts/source-serif-4-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Source Serif 4";
+        font-weight: 600;
+        src: url("assets/fonts/source-serif-4-latin-600-normal.woff2") format("woff2");
+      }
+      :root {
+        --color-desk: #eef0f2;
+        --color-sheet: #ffffff;
+        --color-ink: #16181d;
+        --color-accent: #3d4ee8;
+        --color-highlight: #ffe58a;
+        --font-display: "Source Serif 4";
+        --font-body: "Geist";
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--color-desk);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-body);
+        color: var(--color-ink);
+      }
+      #desk {
+        position: absolute;
+        inset: 0;
+        background: var(--color-desk);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="1"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="desk"></div>
+      <!-- scene hosts: written by video/tools/build.mjs -->
+      <!-- audio: written by video/tools/build.mjs -->
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

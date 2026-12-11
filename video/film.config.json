@@ -1,0 +1,26 @@
+{
+  "voice": {
+    "id": "Xb7hH8MSUJpSbSDYk0k2",
+    "model": "eleven_multilingual_v2",
+    "outputFormat": "mp3_44100_128"
+  },
+  "narration": {
+    "maxScriptChars": 7500,
+    "maxSpendChars": 24000
+  },
+  "length": {
+    "minSeconds": 360,
+    "maxSeconds": 480
+  },
+  "fps": 60,
+  "capture": {
+    "viewport": { "width": 1600, "height": 1000, "deviceScaleFactor": 2 }
+  },
+  "loudness": {
+    "targetLufs": -16,
+    "toleranceLu": 1
+  },
+  "motion": {
+    "maxFreezeSeconds": 2.5
+  }
+}
