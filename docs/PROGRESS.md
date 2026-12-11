@@ -64,7 +64,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-08 Core: chunks and locks {stream: server}
 - [x] P3-09 Core: versions {stream: server}
 - [x] P3-10 Data: reading the head {stream: server}
-- [ ] P3-11 Data: bodies.save {stream: server}
+- [x] P3-11 Data: bodies.save {stream: server}
 - [ ] P3-12 Data: locks {stream: server}
 - [ ] P3-13 Data and route: images {stream: server}
 - [ ] P3-14 Editor endpoints on the S1 transport {stream: server}
@@ -596,3 +596,11 @@ sp/data/bodies.ts: readHead(actor, id, nowMs): Head (factsFor -> can(doc.read) e
 Exported for sp/data/ only: readChunks(bodyKey): string (orderBy seq asc, joinBody), writeChunks(bodyKey, body) (deleteChunks first, then one create per splitBody(config.body.chunkChars) slice in seq order), deleteChunks(bodyKey) (no-op on ""), setupOf(row): DocSetup, lockViewOf(actor, row, nowMs): LockView (holderName only for mine/held; expired reads as expired with "").
 Interpretation: documents.ts still has its own private deleteChunks (outside this task's files).
 Tests: none (platform-only; walked by P3-31).
+
+### P3-11 — a685a0b
+
+bodies.save(actor, id, body, baseRev, wordCount, anchors: AnchorUpdate[], nowMs): { rev }. Save protocol is single (digest), so no appendPart/commit.
+Order: loadFor(doc.edit) (NotFound for non-readers) -> Invalid(codes) from validateBody/validateRev + bad_word_count + bad_anchor -> lockState must be mine else Conflict("no_lock", null) -> baseRev === rev else audit doc.conflict + Conflict("stale", {headRev, editorName}) -> writeChunks(bodyKeyFor(id, rev+1)) -> auto snapshot of the old key (old rev/size/words, authorId = lastEditedBy, createdAt now) or delete old chunks -> documents update last (lockAt and updatedAt = now; lastSnapshotAt only when snapped) -> audit doc.save "rev N".
+Interpretation: old chunks are kept if any snapshot row of the doc already points at that bodyKey. Wrote `reason === "interval" || reason === "author_change"` because policy-literals-in-policy treats "none" as an access literal.
+Reviewer note: per digest Atomicity a throw rolls back the mutation, so the doc.conflict audit row is lost when save runs inside a mutation; the action layer must record it after catching, if it is to persist.
+Anchors are validated only; P6-07 applies them.
