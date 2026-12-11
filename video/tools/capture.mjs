@@ -234,6 +234,8 @@ async function live() {
     frames.push({ file, label, caret: await caretBox(page) });
   }
 
+  let lockHolderPage = null;
+
   async function runStep(shot, step, frames) {
     const s = step;
     if (s.skipIf && (await page.locator(s.skipIf).count()) > 0) return `skipped ${s.do}`;
@@ -396,11 +398,17 @@ async function live() {
         const other = await context.newPage();
         await other.goto(session.base + (await fillPath(s.path)));
         await waitEditor(other, true);
+        // The page stays open: closing it here would release the lock from pagehide (a keepalive request no route
+        // can stop). releaseLockAs closes it once the acting persona has changed, when its release is no longer hers.
         await other.route(/doc-lock-release|doc-lock-heartbeat|docLockRelease|docLockHeartbeat/, (route) => route.abort());
-        await other.close({ runBeforeUnload: false });
+        lockHolderPage = other;
         return `lock held by ${s.persona}`;
       }
       case "releaseLockAs": {
+        if (lockHolderPage !== null) {
+          await lockHolderPage.close({ runBeforeUnload: false });
+          lockHolderPage = null;
+        }
         await become(s.persona);
         await get(page, await fillPath(s.path));
         await waitEditor(page, true);

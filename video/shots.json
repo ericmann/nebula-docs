@@ -113,7 +113,7 @@
         }
       ],
       "targets": {
-        "heading": "#nebula-root .ProseMirror h1 >> nth=-1"
+        "heading": "#nebula-root .ProseMirror h2 >> nth=-1"
       },
       "writes": true,
       "fullPage": false
@@ -169,7 +169,7 @@
       ],
       "targets": {
         "style": "select[aria-label='Paragraph style']",
-        "heading": "#nebula-root .ProseMirror h1 >> nth=0"
+        "heading": "#nebula-root .ProseMirror h2 >> nth=0"
       },
       "writes": false,
       "fullPage": false,
@@ -460,7 +460,7 @@
         }
       ],
       "targets": {
-        "row": "nav[aria-label=Outline] .nebula-outline-row[aria-current=true], nav[aria-label=Outline] .nebula-outline-row:focus",
+        "row": "nav[aria-label=Outline] .nebula-outline-row[aria-current], nav[aria-label=Outline] .nebula-outline-row:focus",
         "status": ".nebula-status-page"
       },
       "writes": false,
@@ -1102,7 +1102,7 @@
       ],
       "targets": {
         "outline": "nav[aria-label=Outline]",
-        "heading": "#nebula-root .ProseMirror h1 >> nth=0",
+        "heading": "#nebula-root .ProseMirror h2 >> nth=0",
         "table": "#nebula-root .ProseMirror table >> nth=0",
         "footnote": "#nebula-root .ProseMirror sup.footnote-ref >> nth=0"
       },
