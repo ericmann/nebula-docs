@@ -170,19 +170,32 @@ async function uploadImage(mime: string, bytes: Uint8Array): Promise<number> {
   return id;
 }
 
-// The thread operations are wired to the server in P6-22; until then they reject.
-function notWired(): Promise<never> {
-  return Promise.reject(new ServerError(0, "not_wired", "This is not available yet."));
+// Thread operations (sp/actions/threads.ts): each answers the document's fresh ThreadView[]. A non-array answer
+// is treated as an unanswered request rather than handed to the UI.
+function threadsFrom(data: unknown): ThreadView[] {
+  if (!Array.isArray(data)) throw new ServerError(0, "network", "The server did not answer with the comments.");
+  return data as ThreadView[];
 }
 
 export const realServer: Server = {
-  listThreads: () => notWired(),
-  createThread: () => notWired(),
-  reply: () => notWired(),
-  editComment: () => notWired(),
-  deleteComment: () => notWired(),
-  resolveThread: () => notWired(),
-  reopenThread: () => notWired(),
+  listThreads: async (docId) => threadsFrom(await callQuery("threadList", { documentId: docId })),
+  createThread: async (docId, anchor, body) =>
+    threadsFrom(
+      await callMutation("threadCreate", {
+        documentId: docId,
+        blockId: anchor.blockId,
+        start: anchor.start,
+        end: anchor.end,
+        quote: anchor.quote,
+        body,
+      }),
+    ),
+  reply: async (docId, threadId, body) => threadsFrom(await callMutation("threadReply", { documentId: docId, threadId, body })),
+  editComment: async (docId, commentId, body) =>
+    threadsFrom(await callMutation("commentEdit", { documentId: docId, commentId, body })),
+  deleteComment: async (docId, commentId) => threadsFrom(await callMutation("commentDelete", { documentId: docId, commentId })),
+  resolveThread: async (docId, threadId) => threadsFrom(await callMutation("threadResolve", { documentId: docId, threadId })),
+  reopenThread: async (docId, threadId) => threadsFrom(await callMutation("threadReopen", { documentId: docId, threadId })),
   readHead: async (docId) => (await callQuery("docHead", { id: docId })) as Head,
   save: async (docId, body, baseRev, wordCount, anchors) =>
     (await callMutation("docSave", { id: docId, body, baseRev, wordCount, anchors })) as { rev: number },
