@@ -194,7 +194,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-07 Narration tool
 - [!] P10-08 Narrate
 - [x] P10-09 Shared pieces: the paper motif and the frame
-- [ ] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
+- [x] P10-10 Shared pieces: camera, pointer, caret, highlight and labels
 - [ ] P10-11 Chapter 1: cold open
 - [ ] P10-12 Chapter 2: the page
 - [ ] P10-13 Chapter 3: a real document
@@ -1458,3 +1458,7 @@ BLOCKED: Narration: BLOCKED. ELEVENLABS_API_KEY is not set in this run's environ
 ### P10-09 — 0fa32ae
 
 video/lib/look.css: tokens (--nd-desk/sheet/ink/accent/highlight, display/body fonts, shadow) and classes nd-desk, nd-sheet (680x880), nd-sheet-front/back, nd-frame (240,90,1440x900, r16), nd-cam, nd-ring (2px accent with 45% dim shadow), nd-label, nd-display. video/lib/paper.js: window.NDPaper {FRAME, MIN_MOVE, dur, slideOn, slideOff, turn, view(img, box, zoom) -> {x,y,scale}, place, glide, drift, ringBox, highlight}. Both are loaded in index.html <head>. compositions/shared/paper.html (id paper) and frame.html (id frame, variables src/imgW/imgH/box) were verified by snapshot of a scratch host. Lint: eases must be named strings, and back/elastic/bounce are refused.
+
+### P10-10 — 3aae488
+
+video/lib: camera.js NDCamera {needsCloseUp(img, zoom), follow(tl, cam, img, cues[{at,box,zoom}], start, end, maxFreeze) -> end state, reveal(tl, nextStill, at, region, img)}; pointer.js NDPointer {LEAD 0.2, moveTo(tl, el, from, to, changeAt, s), press, show, hide}; caret.js NDCaret {run(tl, stills[{el,caret}], caretEl, at, cadence, state|null, dsf), blink}; highlight.js NDHighlight {ring, cue(scene, phrase) from timeline words, label(tl, wordEls, at, "words"|"ink"|"line")}. All are loaded in index.html. shared/camera.html (id camera) and shared/pointer.html (id pointer) were verified by snapshot of a scratch host. Gotcha: a later fromTo needs immediateRender:false, or its start state shows at frame 0. Lint: a capture scene must attach a camera move.
