@@ -98,7 +98,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P4-09 Header, footer and page numbers
 - [x] P4-10 Footnotes at the page foot and repeated table headers
 - [x] P4-11 Ruler
-- [ ] P4-12 Zoom
+- [x] P4-12 Zoom
 - [ ] P4-13 Data, endpoint and route for page setup
 - [ ] P4-14 Page setup panel
 - [ ] P4-15 Print
@@ -852,3 +852,13 @@ client/ui/ruler.ts: buildRuler() (.nebula-ruler[aria-hidden] > .nebula-ruler-bar
 frame.ts: Frame.ruler; ruler is the desk's first child; applyPageSetup calls drawRuler.
 pages.css: .nebula-desk padding-top 0; ruler sticky top 0, z-index 3, margin-bottom 20px; bar transform scale(var(--nebula-scale, 1)) origin top center (P4-12 zoom should set --nebula-scale on the desk or ruler).
 Tests: ruler.spec.ts (5). test:editor 152 green.
+
+### P4-12 — a39af34
+
+client/lib/zoom.ts: fitWidthScale(desk, page, padding, steps=config.zoom.steps), twoPagesScale(desk, page, gap, padding, steps) -> fraction clamped to step range.
+client/ui/zoomControl.ts: createZoomControl(editor) -> {select (aria-label "Zoom": steps %, "fit", "two"), set(value), state()}; ZOOM_EVENT "nebula-zoom" on desk (detail {label, scale}); desk.dataset.zoomLabel; sheet transform scale with origin 0 0 + margins sized to the scaled footprint (no wrapper: lockLine/notices insertBefore(sheet) in desk); --nebula-scale on desk. Two pages: adopted CSSStyleSheet rules on .nebula-two-pages (multicol column-height/column-wrap, off during .nebula-measuring), remap of .nebula-pages/.nebula-page-overlay children via MutationObserver (data-one-top/left, data-two-top).
+toolbar.ts: zoom select in zoomSlot, in rove after Redo; statusBar.ts: .nebula-status-zoom label from the event.
+Changed tests/editor/toolbar-marks.spec.ts (Zoom step in arrow-key order).
+Known limitation: Two pages mode, footnote page assignment and pageReport use multicol positions.
+Codebase note: Chromium 159 supports column-height + column-wrap (CSS multicol level 2).
+Tests: zoom.test.ts (4), zoom.spec.ts (5). test:editor 157 green.
