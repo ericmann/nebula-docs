@@ -147,7 +147,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P7-01 Phase 7 wiring: converter dependencies and the import seam
 - [x] P7-02 Converter worker and lazy loading
 - [x] P7-03 Document to HTML for export
-- [ ] P7-04 Reference document and Word export
+- [x] P7-04 Reference document and Word export
 - [ ] P7-05 Data and endpoint: import a body
 - [ ] P7-06 Word import
 - [ ] P7-07 Import and export controls
@@ -1192,3 +1192,13 @@ client/convert/exportHtml.ts: async exportHtml(editor) -> {html, files}; exports
 tools/harness/harness.ts (outside Files touched): nebulaHarness.exportHtml().
 Note: block ids in editor specs need the 12-char form (e.g. "blockaaa0001") or the block-id plugin replaces them and thread anchors do not resolve.
 Tests: exportModel.test.ts (3), export-html.spec.ts (5). test:editor 235 green.
+
+### P7-04 — b2c8f75
+
+tools/gen-reference-docx.mjs -> client/convert/reference.docx (deterministic; sha256 ea144b8b...). Styles: defaults/Normal Source Serif 4 11pt; Title 26 bold; H1 16, H2 13, H3/H4 11 bold; BlockText 11; FootnoteText 9; SourceCode/VerbatimChar Geist Mono 10; custom "Page Break" style (styleId PageBreak) with pageBreakBefore.
+pandoc footgun: an output-file named reference.docx is read as the user reference doc ("runGet ... not enough bytes"); name it otherwise.
+client/convert/exportDocx.ts: exportDocx(editor, setup: DocSetup, title) -> downloads "<title>.docx" (docxFileName); buildDocx(editor, setup) -> bytes; patchReference(ref, setup); sectionGeometry(setup). reference fetched once from converterAssetUrl("reference.docx").
+converter.ts: + converterAssetUrl(file). build-client copies reference.docx beside the worker.
+exportHtml change: title is now div[data-custom-style=Title] > p.title (pandoc applies custom-style only on divs).
+harness.ts: setConverterBase("../client/") at load; nebulaHarness.exportDocx(setup, title).
+Tests: export-docx.spec.ts (5). test:editor 240 green.
