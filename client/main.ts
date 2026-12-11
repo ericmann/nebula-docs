@@ -24,6 +24,7 @@ import { buildOutlineRail } from "./ui/outlineRail";
 import { bindSaveStatus, type SaveStatus } from "./ui/saveStatus";
 import { buildSetupPanel } from "./ui/setupPanel";
 import { buildStatusBar } from "./ui/statusBar";
+import { mountThumbnails } from "./ui/thumbs";
 import { buildToolbar, type Toolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
@@ -241,6 +242,7 @@ export function mount(root: HTMLElement): MountHandle {
   if (kind === "library") {
     mountLibraryFilter(root);
     void showDraftNotice(root);
+    void mountThumbnails(root);
   }
   if (kind === "editor") handle.editor = mountEditor(root);
   handles.set(root, handle);

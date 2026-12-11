@@ -351,3 +351,20 @@
     display: none !important;
   }
 }
+
+/* Thumbnails on /home/ (client/ui/thumbs.ts): the work area lays a document out unseen, at full size; the copy in
+   the 155 x 201 px frame is scaled from its top left corner and inert. */
+.nebula-thumb-work {
+  position: fixed;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.thumb-sheet > .nebula-thumb-sheet {
+  margin: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  user-select: none;
+}
