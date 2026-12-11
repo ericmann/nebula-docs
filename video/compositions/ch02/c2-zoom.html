@@ -1,0 +1,70 @@
+<!-- Chapter 2, scene 7 (SPEC 6.9 row 2): zoom to two pages and back. The pointer sets the zoom, and each
+     zoom is a page-frame transition between two aligned stills. Back at 100%, the page's text is ringed and held
+     still while "not a single line moves" is said. The chapter ends as the frame turns over onto chapter 3's first
+     capture (the paper motif: a page turns). -->
+<template>
+  <style>
+    #c2-zoom {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+  </style>
+  <div id="c2-zoom" data-composition-id="c2-zoom" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c2-zoom-next" class="nd-frame">
+      <div id="c2-zoom-next-cam" class="nd-cam"><img id="c2-zoom-next-img" src="assets/captures/ch3-plan.png" alt="" /></div>
+    </div>
+    <div class="nd-frame-turn">
+      <div id="c2-zoom-turn" class="nd-turn">
+      <div id="c2-zoom-frame" class="nd-face nd-frame-face">
+        <div id="c2-zoom-cam" class="nd-cam">
+          <img id="c2-zoom-img" src="assets/captures/ch2-insert-menu.png" data-file="assets/captures/ch2-insert-menu.png" alt="" />
+          <img id="c2-zoom-two" class="nd-over" src="assets/captures/ch2-zoom-two.png" data-file="assets/captures/ch2-zoom-two.png" alt="" />
+          <img id="c2-zoom-back" class="nd-over" src="assets/captures/ch2-zoom-back.png" data-file="assets/captures/ch2-zoom-back.png" alt="" />
+          <div id="c2-zoom-ring" class="nd-ring"></div>
+          <div id="c2-zoom-caret" class="nd-caret"></div>
+          <svg id="c2-zoom-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+      </div>
+      <div class="nd-face nd-face-back nd-frame-face" style="transform: rotateY(180deg)"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c2-zoom";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-zoom-two");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      document.getElementById("c2-zoom-next-img").style.width = H.img("ch3-plan").width + "px";
+      P.place(tl, "#c2-zoom-next-cam", 0, H.wide(H.img("ch3-plan")));
+
+      const zoom = H.box("ch2-zoom-two", "zoom", 2);
+      const page = H.box("ch2-zoom-back", "page");
+      const toTwo = S.cue(ID, "Zoom") + 0.75;
+      const toOne = S.cue(ID, "back");
+      H.point(tl, "#c2-zoom-pointer", H.mid(H.box("ch2-insert-menu", "menu")), H.mid(zoom), toTwo, WIDE.scale, 0.6);
+      H.reveal(tl, "#c2-zoom-two", toTwo, null, image);
+      window.NDPointer.press(tl, "#c2-zoom-pointer", toOne);
+      H.away(tl, "#c2-zoom-pointer", toOne + 0.4);
+      H.reveal(tl, "#c2-zoom-back", toOne, null, image);
+
+      // The camera stays on the whole page (a 4% drift) so the lines can be seen not to move.
+      H.glide(tl, "#c2-zoom-cam", image, WIDE, [], null, end - 0.9);
+      H.ring(tl, "#c2-zoom-ring", S.cue(ID, "never reflows"), end - 1.2, page, WIDE.scale);
+
+      // The chapter change: the frame turns over onto chapter 3's first capture (0.8 s, power2.inOut).
+      P.turn(tl, "#c2-zoom-turn", end - 0.9, 0.8);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

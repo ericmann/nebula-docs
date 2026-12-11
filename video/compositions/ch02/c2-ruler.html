@@ -1,0 +1,50 @@
+<!-- Chapter 2, scene 2 (SPEC 6.9 row 2): the ruler and the margins, then the grey desk round the sheet. The
+     camera glides to the ruler as it is named and rings it, then pulls back to the page and rings its edge on
+     "edge". -->
+<template>
+  <style>
+    #c2-ruler {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+  </style>
+  <div id="c2-ruler" data-composition-id="c2-ruler" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c2-ruler-frame" class="nd-frame">
+        <div id="c2-ruler-cam" class="nd-cam">
+          <img id="c2-ruler-img" src="assets/captures/ch2-ruler.png" data-file="assets/captures/ch2-ruler.png" alt="" />
+          <div id="c2-ruler-ring" class="nd-ring"></div>
+          <div id="c2-ruler-caret" class="nd-caret"></div>
+          <svg id="c2-ruler-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c2-ruler";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-ruler");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const ruler = H.box("ch2-ruler", "ruler", 4);
+      const page = H.box("ch2-ruler", "page");
+      const onRuler = P.view(image, ruler, 2.0);
+      const onPage = P.view(image, page, 1.0);
+      H.glide(tl, "#c2-ruler-cam", image, WIDE, [
+        { at: S.cue(ID, "ruler"), state: onRuler },
+        { at: S.cue(ID, "grey desk"), state: onPage },
+      ], WIDE, end);
+      H.ring(tl, "#c2-ruler-ring", S.cue(ID, "margins"), S.cue(ID, "grey desk") - 0.5, ruler, onRuler.scale);
+      H.ring(tl, "#c2-ruler-ring", S.cue(ID, "edge"), end - 1.3, page, onPage.scale);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

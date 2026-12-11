@@ -1,0 +1,87 @@
+<!-- Chapter 2, scene 3 (SPEC 6.9 row 2): she types a title, a heading and a paragraph. The captured stills
+     (one per word, one per action) appear at the cadence that fits each phrase, with the drawn caret on each
+     still's measured caret box. The pointer goes to the style menu before each style is set. -->
+<template>
+  <style>
+    #c2-type {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+  </style>
+  <div id="c2-type" data-composition-id="c2-type" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c2-type-frame" class="nd-frame">
+        <div id="c2-type-cam" class="nd-cam">
+          <img id="c2-type-img" src="assets/captures/ch2-ruler.png" data-file="assets/captures/ch2-ruler.png" alt="" />
+          <img id="c2-type-s01" class="nd-over" src="assets/captures/ch2-type-title-01.png" data-file="assets/captures/ch2-type-title-01.png" alt="" />
+          <img id="c2-type-s02" class="nd-over" src="assets/captures/ch2-type-title-02.png" data-file="assets/captures/ch2-type-title-02.png" alt="" />
+          <img id="c2-type-s03" class="nd-over" src="assets/captures/ch2-type-title-03.png" data-file="assets/captures/ch2-type-title-03.png" alt="" />
+          <img id="c2-type-s04" class="nd-over" src="assets/captures/ch2-type-heading-01.png" data-file="assets/captures/ch2-type-heading-01.png" alt="" />
+          <img id="c2-type-s05" class="nd-over" src="assets/captures/ch2-type-heading-02.png" data-file="assets/captures/ch2-type-heading-02.png" alt="" />
+          <img id="c2-type-s06" class="nd-over" src="assets/captures/ch2-type-heading-03.png" data-file="assets/captures/ch2-type-heading-03.png" alt="" />
+          <img id="c2-type-s07" class="nd-over" src="assets/captures/ch2-type-heading-04.png" data-file="assets/captures/ch2-type-heading-04.png" alt="" />
+          <img id="c2-type-s08" class="nd-over" src="assets/captures/ch2-type-paragraph-01.png" data-file="assets/captures/ch2-type-paragraph-01.png" alt="" />
+          <img id="c2-type-s09" class="nd-over" src="assets/captures/ch2-type-paragraph-02.png" data-file="assets/captures/ch2-type-paragraph-02.png" alt="" />
+          <img id="c2-type-s10" class="nd-over" src="assets/captures/ch2-type-paragraph-03.png" data-file="assets/captures/ch2-type-paragraph-03.png" alt="" />
+          <img id="c2-type-s11" class="nd-over" src="assets/captures/ch2-type-paragraph-04.png" data-file="assets/captures/ch2-type-paragraph-04.png" alt="" />
+          <img id="c2-type-s12" class="nd-over" src="assets/captures/ch2-type-paragraph-05.png" data-file="assets/captures/ch2-type-paragraph-05.png" alt="" />
+          <img id="c2-type-s13" class="nd-over" src="assets/captures/ch2-type-paragraph-06.png" data-file="assets/captures/ch2-type-paragraph-06.png" alt="" />
+          <img id="c2-type-s14" class="nd-over" src="assets/captures/ch2-type-paragraph-07.png" data-file="assets/captures/ch2-type-paragraph-07.png" alt="" />
+          <img id="c2-type-s15" class="nd-over" src="assets/captures/ch2-type-paragraph-08.png" data-file="assets/captures/ch2-type-paragraph-08.png" alt="" />
+          <img id="c2-type-s16" class="nd-over" src="assets/captures/ch2-type-paragraph-09.png" data-file="assets/captures/ch2-type-paragraph-09.png" alt="" />
+          <img id="c2-type-s17" class="nd-over" src="assets/captures/ch2-type-paragraph-10.png" data-file="assets/captures/ch2-type-paragraph-10.png" alt="" />
+          <img id="c2-type-s18" class="nd-over" src="assets/captures/ch2-type-paragraph-11.png" data-file="assets/captures/ch2-type-paragraph-11.png" alt="" />
+          <img id="c2-type-s19" class="nd-over" src="assets/captures/ch2-type-paragraph-12.png" data-file="assets/captures/ch2-type-paragraph-12.png" alt="" />
+          <div id="c2-type-ring" class="nd-ring"></div>
+          <div id="c2-type-caret" class="nd-caret"></div>
+          <svg id="c2-type-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c2-type";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch2-type-title");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const style = H.box("ch2-type-title", "style");
+      const text = H.union([style, H.box("ch2-type-title", "title"), H.box("ch2-type-paragraph", "paragraph")]);
+      const onText = P.view(image, text, 1.1);
+      H.glide(tl, "#c2-type-cam", image, WIDE, [{ at: S.cue(ID, "type"), state: onText }], WIDE, end);
+
+      // Three runs, each across the words that name it.
+      const caret = "#c2-type-caret";
+      const runs = [
+        ["ch2-type-title", S.cue(ID, "type"), S.cue(ID, "heading") - 0.1],
+        ["ch2-type-heading", S.cue(ID, "heading"), S.cue(ID, "paragraph") - 0.1],
+        ["ch2-type-paragraph", S.cue(ID, "paragraph"), S.voiceEnd(ID) - 0.3],
+      ];
+      const actions = [];
+      let typedTo = 0;
+      runs.forEach(function (r) {
+        const stills = H.stillsOf(r[0], root);
+        const cadence = Math.max(0.12, (r[2] - r[1]) / stills.length);
+        S.shot(r[0]).frames.forEach(function (f, i) { if (f.label === "action") actions.push(r[1] + i * cadence); });
+        typedTo = H.type(tl, stills, caret, r[1], r[2], onText.scale, S.shot(r[0]).dsf);
+      });
+      window.NDCaret.blink(tl, caret, typedTo, end - 1.2);
+
+      // The pointer sets each style from the menu: it arrives before the still that shows the change.
+      const pointer = "#c2-type-pointer";
+      const at = H.mid(style);
+      H.point(tl, pointer, H.mid(H.box("ch2-type-title", "title")), at, actions[0], onText.scale, 0.5);
+      for (let i = 1; i < actions.length; i++) window.NDPointer.press(tl, pointer, actions[i]);
+      H.away(tl, pointer, actions[actions.length - 1] + 0.5);
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

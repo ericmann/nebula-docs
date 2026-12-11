@@ -86,3 +86,61 @@
   letter-spacing: -0.01em;
   color: var(--nd-ink);
 }
+
+/* Inside the camera layer (video/lib/shot.js): a later still laid exactly over the first, the drawn caret, and the
+   drawn pointer. All are placed in image pixels and sized for the camera's scale by the timeline. */
+.nd-cam .nd-over {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.nd-caret {
+  position: absolute;
+  z-index: 2;
+  width: 4px;
+  background: var(--nd-ink);
+  opacity: 0;
+}
+.nd-pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  overflow: visible;
+}
+.nd-cam .nd-ring {
+  z-index: 1;
+}
+/* A page of the frame that can turn over at a chapter change: front and back faces, like the sheet. */
+.nd-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.nd-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: var(--nd-sheet);
+}
+.nd-face-back {
+  background: var(--nd-sheet-back);
+}
+/* The frame as a page that can turn over: the same place, edge and shadow as .nd-frame. */
+.nd-frame-turn {
+  position: absolute;
+  left: 240px;
+  top: 90px;
+  width: 1440px;
+  height: 900px;
+}
+.nd-frame-face {
+  border-radius: 16px;
+  box-shadow: var(--nd-shadow);
+  outline: 1px solid var(--nd-hair);
+}
