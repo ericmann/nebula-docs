@@ -66,5 +66,11 @@
     "round": 0,
     "progress": "f8ad1cc0306a5f06fedc897d733160da2c0121da4303f504d71d8c835c6e5759",
     "count": 1
+  },
+  "streams": {
+    "client": {
+      "branch": "build/2026-12-10--client",
+      "preexistingUntracked": []
+    }
   }
 }
