@@ -184,7 +184,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P9-06 Smoke check the live Space
 - [x] P9-07 Persona walk and fixes
 - [x] P9-08 Run the daily cron once
-- [ ] P9-09 Phase 9 end: push and manual check
+- [x] P9-09 Phase 9 end: push and manual check
 - [ ] P10-01 Read the HyperFrames references; storylines and film spec
 - [ ] P10-02 Scaffold video/: init, fonts, config, lint and scripts
 - [ ] P10-03 The script
@@ -1405,3 +1405,9 @@ Lesson: verify Python str.replace edits actually matched (assert) - the P8-12 ed
 
 tools/cron-once.mjs: reads CRON_KEY from .flight/env (memory only), spawns node tools/sf.mjs crons run /api/cron/daily/scheduled --header "authorization: Bearer <key>" --json as argv, prints only statuses; then GET without header via session expecting 404.
 Outcome: Cron: NOT RUN (human) - no .flight/env / CRON_KEY in this checkout. Note: spacefast.config.ts declares no cron schedule; sf crons run may need the path declared (human to confirm).
+
+### P9-09 — 11dabcc
+
+docs/manual-checks.md "## Phase 9": Tidewater with ten documents; plan nine pages, 4 open/1 detached/11 resolved, eight versions; View as each persona vs docs/persona-walk.md; cron with CRON_KEY (may need a cron declaration in spacefast.config.ts); drop spike tables; decide whether to open the Space. Each NOT VERIFIED (human).
+Push: build/2026-12-10 pushed to origin.
+Manual check: NOT VERIFIED (human)
