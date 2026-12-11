@@ -13,10 +13,11 @@ import { config } from "../../sp/lib/config";
 import { pageBox, type PageBox, type PageSetup } from "../../sp/lib/pagesetup";
 import { paginate, type Measured, type PageBreak } from "../lib/paging";
 import { measureBlocks } from "./measure";
+import { drawFurniture, furnitureOf, PAGE_SETUP_EVENT } from "./pageFurniture";
 import { installPageReport } from "./pageReport";
 
 // The event frame.ts sends on the sheet when the page setup changes; the setup itself is in data-page-setup.
-export const PAGE_SETUP_EVENT = "nebula-page-setup";
+export { PAGE_SETUP_EVENT };
 
 export type PagingState = { breaks: PageBreak[]; count: number; decorations: DecorationSet };
 
@@ -269,11 +270,14 @@ function drawPages(view: EditorView, box: PageBox, count: number): void {
       page.className = "nebula-page";
       layer.appendChild(page);
     }
+    const furniture = furnitureOf(sheet);
     Array.from(layer.children).forEach((child, i) => {
-      const s = (child as HTMLElement).style;
+      const page = child as HTMLElement;
+      const s = page.style;
       s.top = `${i * pitch}px`;
       s.width = `${box.widthPx}px`;
       s.height = `${box.heightPx}px`;
+      drawFurniture(page, i + 1, count, box, furniture);
     });
   }
   sheet.style.minHeight = `${count * box.heightPx + (count - 1) * config.page.gapPx}px`;
