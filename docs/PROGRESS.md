@@ -200,7 +200,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P10-13 Chapter 3: a real document
 - [x] P10-14 Chapter 4: it keeps your work
 - [x] P10-15 Chapter 5: share with the people you choose
-- [ ] P10-16 Chapter 6: review
+- [x] P10-16 Chapter 6: review
 - [ ] P10-17 Chapter 7: Word in, paper out
 - [ ] P10-18 Chapter 8: who runs it
 - [ ] P10-19 Chapter 9: how it is built
@@ -1737,3 +1737,13 @@ Gotchas:
 - ch5 captures are full-page (3200x2082 and 3200x2100). Start and end on H.wide(img, true), and pass the overlay's own image to H.reveal for a whole-image wipe when heights differ.
 - gen naming: a scene with turn_next already owns the id <scene>-next (the next frame), so no overlay suffix may be "next" in such a scene.
 Chapter seam ch5 to ch6: a page turn onto ch6-dev-select.png at the top-wide view, so c6-dev must start there with the turned back sliding away, as in c3-plan.
+
+### P10-16 — f0948e6
+
+Eight scenes in video/compositions/ch06/: c6-dev, c6-role, c6-card, c6-reply, c6-detached, c6-resolve, c6-notify, c6-no-tracking. Snapshots were read across all eight.
+Interpretation:
+- The "Viewing as" bar is scrolled out of the ch6 captures, so the persona change is carried by the narration and the label "Back as Maya".
+- Off-viewport targets: ch6-detached paragraph (y -11) and ch6-resolve resolved (y -978). The paragraph is ringed from ch6-rewrite's measurement at the same scroll; resolve has no ring.
+- The Resolve and Reply controls were not measured, so the pointer targets the measured card or reply box.
+Gotcha: H.glide starts each glide 0.9 to 1.4 s before its cue. When two cues are close, the camera leaves the first target early, so ring windows must end before the next glide starts.
+Chapter seam ch6 to ch7: a sheet slides on carrying ch7-import.png at the top-wide view, so c7-import starts there in a plain .nd-frame.
