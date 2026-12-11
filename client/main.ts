@@ -8,6 +8,7 @@ import { fromAsciiJson } from "./lib/ascii";
 import { getServer } from "./platform/server";
 import { applyDocType, applyPageSetup, buildFrame, showStatusLine, type Frame } from "./ui/frame";
 import { mountLibraryFilter } from "./ui/libraryFilter";
+import { buildToolbar } from "./ui/toolbar";
 
 export type MountHandle = { editor: Editor | null };
 
@@ -35,13 +36,15 @@ function syncDocType(frame: Frame, editor: Editor): void {
   applyDocType(frame, String(attrs.bodyFont), Number(attrs.bodySizePt));
 }
 
-// Builds the frame and the editor at once (blank and read-only), then loads the head: the body, the page setup,
-// and editing only when caps.edit is true. Without data-doc-id (the bare harness page) there is nothing to load and
-// the blank sheet stays editable.
+// Builds the frame, the editor and the toolbar at once (blank, read-only, toolbar hidden), then loads the head:
+// the body, the page setup, and editing (with the toolbar) only when caps.edit is true. Without data-doc-id (the
+// bare harness page) there is nothing to load and the blank sheet stays editable.
 function mountEditor(root: HTMLElement): Editor {
   const frame = buildFrame(root);
   const docId = readDocId(root);
   const editor = createEditor(frame.sheet, { editable: docId === null });
+  const toolbar = buildToolbar(frame.toolbar, editor);
+  toolbar.setVisible(editor.isEditable);
   syncDocType(frame, editor);
   editor.on("transaction", ({ transaction }) => {
     if (transaction.docChanged) syncDocType(frame, editor);
@@ -55,6 +58,7 @@ function mountEditor(root: HTMLElement): Editor {
       syncDocType(frame, editor);
       const caps = readCaps(root) ?? head.caps;
       editor.setEditable(caps.edit === true);
+      toolbar.setVisible(caps.edit === true);
       root.dataset.nebulaLoaded = "1";
     })
     .catch(() => {

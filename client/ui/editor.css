@@ -121,3 +121,112 @@
 .nebula-sheet .nebula-editor[contenteditable="false"] {
   cursor: default;
 }
+
+/* Toolbar controls: 28 px high, 6 px radius (docs/mock/README.md "Controls"). */
+.nebula-toolbar[hidden] {
+  display: none;
+}
+.nebula-toolbar {
+  gap: 2px;
+  overflow-x: auto;
+}
+.nebula-control {
+  height: 28px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  color: #16181d;
+  font: inherit;
+}
+.nebula-button {
+  min-width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.nebula-button:hover {
+  background: #eef0f2;
+}
+.nebula-button[aria-pressed="true"] {
+  background: #eef0ff;
+  color: #3d4ee8;
+}
+.nebula-button[aria-disabled="true"] {
+  color: #5f646d;
+  opacity: 0.5;
+  cursor: default;
+}
+.nebula-control:focus-visible {
+  outline: 2px solid #3d4ee8;
+  outline-offset: 1px;
+}
+.nebula-select {
+  padding: 0 6px;
+  border: 1px solid #e4e6ea;
+  background: #ffffff;
+}
+.nebula-separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: #e4e6ea;
+}
+.nebula-zoom-slot:empty {
+  display: none;
+}
+.nebula-glyph-bold {
+  font-weight: 700;
+}
+.nebula-glyph-italic {
+  font-style: italic;
+  font-family: "Source Serif 4", serif;
+}
+.nebula-glyph-underline {
+  text-decoration: underline;
+}
+.nebula-glyph-strike {
+  text-decoration: line-through;
+}
+.nebula-menu {
+  position: relative;
+  display: inline-flex;
+}
+.nebula-menu-list[hidden] {
+  display: none;
+}
+.nebula-menu-list {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  z-index: 20;
+  min-width: 160px;
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid #e4e6ea;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.08);
+}
+.nebula-menu-item {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.nebula-menu-item:hover,
+.nebula-menu-item:focus {
+  background: #eef0f2;
+  outline: none;
+}
+.nebula-menu-item[aria-checked="true"]::after {
+  content: "on";
+  margin-left: auto;
+  padding-left: 12px;
+  color: #5f646d;
+  font-size: 12px;
+}
