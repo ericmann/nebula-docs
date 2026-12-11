@@ -79,7 +79,7 @@ Started: 2026-12-10T16:47:38.850Z
 - [x] P3-23 Save state machine and the title bar {stream: client}
 - [x] P3-24 Draft buffer {stream: client}
 - [x] P3-25 Editing lock in the client {stream: client}
-- [ ] P3-26 Conflict and failure flows {stream: client}
+- [x] P3-26 Conflict and failure flows {stream: client}
 - [ ] P3-27 Outline rail and status bar {stream: client}
 - [ ] P3-28 Find and replace {stream: client}
 - [ ] P3-29 Images in the editor {stream: client}
@@ -707,3 +707,11 @@ client/editor/saver.ts: options.reacquire; no_lock -> reacquire once + immediate
 main.ts: startEditing(): lock first (editable + toolbar only while mine), saver, Mod+S, draft offer; data-nebula-loaded after the first lock answer.
 HARNESS: page.clock.install() before goto works with the harness; page.clock.runFor(config.lock.heartbeatMs) drives heartbeats. Memory server's acquireLock grabs a free lock, so specs that never set a holder now save successfully.
 Tests: tests/editor/lock.spec.ts (7).
+
+### P3-26 — d825a6e
+
+client/editor/toHtml.ts: documentToHtml(editor, title), htmlFileName(title). client/ui/conflictNotice.ts: showConflictNotice(desk, sheet, name, {reload, saveCopy}) -> NoticeHandle; noticeBox, noticeButton helpers. client/ui/failureNotice.ts: showFailureNotice(desk, sheet, onDownload), downloadFile(name, text, mime).
+client/editor/saver.ts: Saver.reset(rev); saveAsCopy(editor, title) -> Promise<newId>.
+Interpretation: main.ts (outside Files touched) wires onStale/onGiveUp: client/editor cannot import client/ui and main is the composition point. Stale -> read-only + alert; Reload -> readHead, loadBody, saver.reset, editable iff lock mine; draft buffer untouched. Failure notice persists until a later save succeeds.
+HARNESS: page.exposeFunction is a clean way to observe server calls across a navigation (Save as a copy goes to /d/2/; the test fulfils that route).
+Tests: tests/editor/conflict.spec.ts (7).
