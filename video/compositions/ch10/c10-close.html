@@ -1,0 +1,84 @@
+<!-- Chapter 10, scene 3 (SPEC 6.9 row 10): the close, drawn. The sheet the recap uncovered: the name lands as it
+     is said, then the one closing line in the script's own words; the name takes the accent, and the last 2.5 s hold
+     still on the desk. No address: the Space is private. -->
+<template>
+  <style>
+    #c10-close {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c10-close-cam {
+      position: absolute;
+      inset: 0;
+    }
+    #c10-close .c10-sheet {
+      left: 620px;
+      top: 100px;
+    }
+    #c10-close-name {
+      position: absolute;
+      left: 64px;
+      top: 96px;
+      width: 560px;
+      font-size: 120px;
+      line-height: 1;
+    }
+    #c10-close-line {
+      position: absolute;
+      left: 64px;
+      top: 400px;
+      width: 552px;
+      font-size: 48px;
+      line-height: 1.18;
+    }
+    #c10-close-name span,
+    #c10-close-line span {
+      display: inline-block;
+    }
+  </style>
+  <div id="c10-close" data-composition-id="c10-close" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c10-close-cam">
+      <div class="nd-sheet c10-sheet">
+        <div id="c10-close-name" class="nd-display"></div>
+        <div id="c10-close-line" class="nd-display"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c10-close";
+      const S = window.NDScene;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const still = end - window.NDFilm.maxFreeze;
+
+      // A slow push until the hold begins (camera: power2.inOut), then nothing moves.
+      tl.set("#c10-close-cam", { transformOrigin: "50% 50%" }, 0);
+      tl.fromTo("#c10-close-cam", { scale: 1 }, { scale: 1.02, duration: P.dur(still), ease: "power2.inOut" }, 0);
+
+      // The name, as it is said (whole-line blur-in).
+      const name = S.spans(document.getElementById("c10-close-name"), S.phrase(ID, "Nebula Docs"));
+      name.forEach(function (el) { el.style.opacity = "0"; });
+      window.NDHighlight.label(tl, name, S.cue(ID, "Nebula Docs"), "line");
+
+      // The closing line, in the script's words, word by word from the moment it is said (per-word blur-in). It
+      // lands a little ahead of the voice, so the last 2.5 s (motion.maxFreezeSeconds) can hold still.
+      const words = S.spans(document.getElementById("c10-close-line"), S.phrase(ID, "your documents, and everything around them, in a place that you own"));
+      words.forEach(function (el) { el.style.opacity = "0"; });
+      const first = S.cue(ID, "your documents");
+      words.forEach(function (el, i) {
+        const at = first + i * ((still - 0.6 - first) / words.length);
+        tl.fromTo(el, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, ease: "power4.out", immediateRender: false }, at);
+      });
+
+      // The name takes the accent (colour: power2.inOut) and lands before the hold.
+      tl.fromTo(name, { color: "#16181D" }, { color: "#3D4EE8", duration: 0.4, ease: "power2.inOut", immediateRender: false }, still - 0.4);
+
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
