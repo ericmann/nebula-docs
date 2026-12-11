@@ -1,0 +1,62 @@
+<!-- Chapter 7, scene 2 (SPEC 6.9 row 7): the imported document. Its first heading is ringed as headings are
+     named, then the outline that lists every imported heading with its page. The table and footnotes were measured
+     below the fold of this capture, so the outline carries the structure. -->
+<template>
+  <style>
+    #c7-imported {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c7-imported-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c7-imported-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+  </style>
+  <div id="c7-imported" data-composition-id="c7-imported" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c7-imported-frame" class="nd-frame">
+        <div id="c7-imported-cam" class="nd-cam">
+          <img id="c7-imported-img" src="assets/captures/ch7-imported.png" data-file="assets/captures/ch7-imported.png" alt="" />
+          <div id="c7-imported-ring" class="nd-ring"></div>
+          <div id="c7-imported-caret" class="nd-caret"></div>
+          <svg id="c7-imported-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+    </div>
+    <div id="c7-imported-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c7-imported";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch7-imported");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      const heading = H.box("ch7-imported", "heading", 4);
+      const outline = H.box("ch7-imported", "outline");
+      const onHeading = P.view(image, heading, 1.6);
+      const onOutline = P.view(image, outline, 1.4);
+      H.glide(tl, "#c7-imported-cam", image, WIDE, [
+        { at: S.cue(ID, "headings"), state: onHeading },
+        { at: S.cue(ID, "footnotes") + 0.4, state: onOutline },
+      ], WIDE, end);
+      H.ring(tl, "#c7-imported-ring", S.cue(ID, "headings"), S.cue(ID, "footnotes") - 0.6, heading, onHeading.scale);
+      H.ring(tl, "#c7-imported-ring", S.cue(ID, "intact"), end - 1.3, outline, onOutline.scale);
+      H.label(tl, "#c7-imported-label", ID, "arrive intact", S.cue(ID, "arrive"), end - 1.3, "ink");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>

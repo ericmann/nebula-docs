@@ -1,0 +1,107 @@
+<!-- Chapter 7, scene 4 (SPEC 6.9 row 7): print, line for line. The editor wipes in without the panel; the
+     camera brings its first page to the left half of the frame at a scale both pages share, and the PDF page (the
+     rasterized print of the same page, at the same pixel scale) wipes in beside it on the desk, top edges aligned.
+     The PDF page is ringed, then the editor page, then the same heading across both. Both go back before the
+     download. -->
+<template>
+  <style>
+    #c7-print {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    #c7-print-label {
+      left: 240px;
+      top: 994px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    #c7-print-label span {
+      display: inline-block;
+      opacity: 0;
+    }
+    #c7-print-pdf {
+      position: absolute;
+      left: 735px;
+      top: 0;
+      width: 705px;
+      height: 900px;
+      background: var(--nd-desk);
+      opacity: 0;
+    }
+    #c7-print-pdf img {
+      position: absolute;
+      left: 5px;
+      top: 6px;
+      box-shadow: var(--nd-shadow);
+    }
+    #c7-print-pair-ring {
+      z-index: 2;
+    }
+  </style>
+  <div id="c7-print" data-composition-id="c7-print" data-width="1920" data-height="1080">
+    <div class="nd-desk"></div>
+    <div id="c7-print-frame" class="nd-frame">
+        <div id="c7-print-cam" class="nd-cam">
+          <img id="c7-print-img" src="assets/captures/ch7-repaginated.png" data-file="assets/captures/ch7-repaginated.png" alt="" />
+          <img id="c7-print-editor" class="nd-over" src="assets/captures/ch7-pdf.png" data-file="assets/captures/ch7-pdf.png" alt="" />
+          <div id="c7-print-ring" class="nd-ring"></div>
+          <div id="c7-print-caret" class="nd-caret"></div>
+          <svg id="c7-print-pointer" class="nd-pointer" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2 L3 22 L8.5 17 L12.5 26 L16 24.5 L12 16 L19.5 16 Z" fill="#16181D" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" /></svg>
+        </div>
+        <div id="c7-print-pdf"><img id="c7-print-pdf-img" src="assets/captures/ch7-pdf.pdfpage.png" data-file="assets/captures/ch7-pdf.pdfpage.png" alt="" /></div>
+        <div id="c7-print-pair-ring" class="nd-ring"></div>
+    </div>
+    <div id="c7-print-label" class="nd-label"></div>
+  </div>
+  <script>
+    (function () {
+      const ID = "c7-print";
+      const S = window.NDScene;
+      const H = window.NDShot;
+      const P = window.NDPaper;
+      const scene = S.scene(ID);
+      const root = document.getElementById(ID);
+      const end = scene.duration;
+      const tl = gsap.timeline({ paused: true });
+      const image = H.img("ch7-pdf");
+      root.querySelectorAll(".nd-cam img").forEach(function (el) { el.style.width = image.width + "px"; });
+      const WIDE = H.wide(image);
+
+      // Both pages at one scale: the PDF page is 2112 px tall, and must fit the frame's 900 px with 6 px of air.
+      const shot = S.shot("ch7-pdf");
+      const pdf = { width: 1632, height: 2112 };
+      const s = Math.floor((888 / pdf.height) * 1000) / 1000;
+      const pdfImg = document.getElementById("c7-print-pdf-img");
+      pdfImg.style.width = Math.round(pdf.width * s) + "px";
+      const page = H.box("ch7-pdf", "page");
+      // The editor's page at the left of the frame, its top edge level with the PDF page's.
+      const pair = { x: 40 - page.x * s, y: 6 - page.y * s, scale: s };
+      H.reveal(tl, "#c7-print-editor", 0.3, null, image);
+      const paired = S.cue(ID, "Here");
+      // The camera drifts, glides into the pair and holds it still (the rings keep the picture changing), then
+      // glides back to the whole editor for the download. A drift would break the alignment, so none runs here.
+      const back = end - 1.2;
+      P.place(tl, "#c7-print-cam", 0, WIDE);
+      const drifted = P.drift(tl, "#c7-print-cam", 0, paired - 1.1, WIDE, image);
+      P.glide(tl, "#c7-print-cam", paired - 1.1, drifted, pair, 1.1);
+      P.glide(tl, "#c7-print-cam", back, pair, WIDE, 1.1);
+      tl.set("#c7-print-pdf", { opacity: 1 }, paired - 0.5);
+      tl.fromTo("#c7-print-pdf", { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power2.inOut", immediateRender: false }, paired - 0.5);
+      tl.fromTo("#c7-print-pdf", { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.3, ease: "power3.in", immediateRender: false }, back - 0.35);
+
+      // Rings in frame pixels: the PDF page, the editor page, then the first heading across both pages. The heading
+      // sits where ch7-imported measured it on the same document's first page.
+      const pdfBox = { x: 740, y: 6, width: Math.round(pdf.width * s), height: Math.round(pdf.height * s) };
+      const editorBox = { x: 40, y: 6, width: Math.round(page.width * s), height: Math.round((shot.image.height - page.y) * s) };
+      const h = S.shot("ch7-imported").targets.heading;
+      const headY = 6 + (h.y - shot.targets.page.y) * shot.dsf * s;
+      const across = { x: 40, y: Math.round(headY), width: 740 + pdfBox.width - 40, height: Math.round(h.height * shot.dsf * s) };
+      H.ring(tl, "#c7-print-pair-ring", S.cue(ID, "PDF page"), S.cue(ID, "editor page") - 0.2, pdfBox, 1);
+      H.ring(tl, "#c7-print-pair-ring", S.cue(ID, "editor page"), S.cue(ID, "line for") - 0.2, editorBox, 1);
+      H.ring(tl, "#c7-print-pair-ring", S.cue(ID, "line for"), back - 0.4, across, 1);
+      H.label(tl, "#c7-print-label", ID, "line for line", S.cue(ID, "line for"), back - 0.3, "line");
+      window.__timelines[ID] = tl;
+    })();
+  </script>
+</template>
