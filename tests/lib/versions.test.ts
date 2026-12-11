@@ -72,3 +72,71 @@ describe("versions", () => {
     expect(pruneAuto(autos(keepAuto), keepAuto)).toEqual([]);
   });
 });
+
+// Simulated editing (docs/tuning.md "snapshot.minIntervalMs", "snapshot.keepAuto"): saves at the fastest rate the
+// saver allows (config.save.minIntervalMs) for `hours`, by the author `who(ms)` returns at each moment. Returns the
+// reasons of the snapshots taken, in order.
+function simulate(hours: number, who: (elapsedMs: number) => number, startMs = lastAtMs): string[] {
+  const reasons: string[] = [];
+  let lastSnapshotAt = 0;
+  let lastEditedBy = 0;
+  for (let t = 0; t < hours * 3_600_000; t += config.save.minIntervalMs) {
+    const now = startMs + t;
+    const author = who(t);
+    const reason = snapshotReason(now, lastSnapshotAt, lastEditedBy, author, interval);
+    if (reason === "interval" || reason === "author_change") {
+      reasons.push(reason);
+      lastSnapshotAt = Math.floor(now / 1000);
+    }
+    lastEditedBy = author;
+  }
+  return reasons;
+}
+
+describe("snapshot schedule", () => {
+  it("a day of one author's saves yields one snapshot per interval", () => {
+    const reasons = simulate(8, () => 1);
+    expect(reasons.every((r) => r === "interval")).toBe(true);
+    expect(reasons.length).toBe(Math.ceil((8 * 3_600_000) / interval));
+  });
+
+  it("alternating authors add one snapshot per change of author", () => {
+    // Two authors swap every hour, five minutes past the hour.
+    const who = (ms: number) => (Math.floor((ms + 3_300_000) / 3_600_000) % 2 === 0 ? 1 : 2);
+    const reasons = simulate(8, who);
+    let changes = 0;
+    let last = 0;
+    for (let t = 0; t < 8 * 3_600_000; t += config.save.minIntervalMs) {
+      const a = who(t);
+      if (last !== 0 && a !== last) changes += 1;
+      last = a;
+    }
+    expect(changes).toBeGreaterThan(0);
+    expect(reasons.filter((r) => r === "author_change").length).toBe(changes);
+    // Each change adds one snapshot over the single-author day.
+    expect(reasons.length).toBeGreaterThan(simulate(8, () => 1).length);
+  });
+
+  it("pruning after a simulated month leaves exactly keepAuto automatic snapshots", () => {
+    // Twenty working days of one author at the fastest rate, plus a few named versions that are never pruned.
+    const snaps: Snap[] = [];
+    let id = 0;
+    for (let day = 0; day < 20; day++) {
+      const start = lastAtMs + day * 86_400_000;
+      for (let i = 0; i < simulate(8, () => 1, start).length; i++) {
+        id += 1;
+        snaps.push({ id, kind: "auto", createdAt: Math.floor(start / 1000) + i * (interval / 1000) });
+      }
+      if (day % 5 === 0) {
+        id += 1;
+        snaps.push({ id, kind: "named", createdAt: Math.floor(start / 1000) });
+      }
+    }
+    const autosBefore = snaps.filter((x) => x.kind === "auto").length;
+    expect(autosBefore).toBeGreaterThan(keepAuto);
+    const doomed = new Set(pruneAuto(snaps, keepAuto));
+    const kept = snaps.filter((x) => !doomed.has(x.id));
+    expect(kept.filter((x) => x.kind === "auto").length).toBe(keepAuto);
+    expect(kept.filter((x) => x.kind === "named").length).toBe(snaps.filter((x) => x.kind === "named").length);
+  });
+});

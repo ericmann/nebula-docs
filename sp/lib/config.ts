@@ -19,8 +19,8 @@ export const config = {
     ttlMs: 120000, // tuned P8-14: kept (docs/tuning.md)
   },
   snapshot: {
-    minIntervalMs: 600000, // ⚠️ ASSUMPTION
-    keepAuto: 200, // ⚠️ ASSUMPTION
+    minIntervalMs: 600000, // tuned P8-15: kept (docs/tuning.md)
+    keepAuto: 200, // tuned P8-15: kept (docs/tuning.md)
   },
   trash: {
     keepDays: 30,
