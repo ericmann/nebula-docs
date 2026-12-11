@@ -208,10 +208,10 @@ Started: 2026-12-10T16:47:38.850Z
 - [-] P10-21 Sound and the mix
 - [-] P10-22 Captions
 - [x] P10-23 Film README
-- [ ] P10-24 Review before render
-- [ ] P10-25 Render and verify
-- [ ] P10-26 Record narration spend against the budget
-- [ ] P10-27 Delivery and Phase 10 end
+- [-] P10-24 Review before render
+- [-] P10-25 Render and verify
+- [-] P10-26 Record narration spend against the budget
+- [x] P10-27 Delivery and Phase 10 end
 
 ## Log
 
@@ -1514,3 +1514,20 @@ SKIPPED: depends on P10-08
 ### P10-23 — 4725f6a
 
 video/README.md written: purpose, files table, rebuild steps (video:build, capture [writes, runs once, --resume/--fresh-film/--static], narrate [key, ledger, --dry-run], captions, check, render, verify) and what each needs; ignored media; owner decisions. It notes that captions/render/verify come from later tasks (P10-21, P10-25, which are skipped behind the blocked narration).
+
+### P10-24 — skipped
+
+SKIPPED: depends on P10-21
+
+### P10-25 — skipped
+
+SKIPPED: depends on P10-24
+
+### P10-26 — skipped
+
+SKIPPED: depends on P10-08
+
+### P10-27 — d0ef7f1
+
+Film NOT rendered: no video/out/nebula-docs-walkthrough.mp4, so no duration or size to record. Capture source: none (P10-06 blocked because the host permission classifier refused the live-writing capture). Narration spent: 0 characters (P10-08 blocked, no ELEVENLABS_API_KEY). Upload: NOT DONE (human). docs/manual-checks.md "## Phase 10" lists the operator steps. Branch pushed.
+Manual check: NOT VERIFIED (human)
