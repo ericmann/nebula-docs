@@ -214,6 +214,40 @@ describe("paginate tables, images and oversized blocks", () => {
   }
 });
 
+describe("paginate continuation pages", () => {
+  const cases: { name: string; blocks: Measured[]; height: number; breaks: PageBreak[] }[] = [
+    {
+      // Page 1: a (50 px), then the 20 px header and three 10 px rows (50 px); row 4 starts page 2. Page 2: the
+      // repeated header (20) and rows 4-8 (50) leave 30 px, so b keeps two of its four lines there and two go over.
+      // Without the header's charge page 2 would have 50 px left and b would fit whole.
+      name: "after a split table, the repeated header takes room from the next block on the continuation page",
+      blocks: [text("a", lines(5)), table("t", [20, 10, 10, 10, 10, 10, 10, 10, 10], 1), text("b", lines(4))],
+      height: 100,
+      breaks: [row("t", 4), at("b", 2)],
+    },
+    {
+      // 21 lines: ten on page 1; page 2 could hold ten more, but that would leave one line alone on page 3, so it
+      // holds nine and two go to page 3.
+      name: "a paragraph spanning three pages leaves at least two lines on the last page",
+      blocks: [text("a", lines(21))],
+      height: 100,
+      breaks: [at("a", 10), at("a", 19)],
+    },
+    {
+      // 20 lines: ten on page 1; the other ten fill page 2 exactly and are not split again.
+      name: "a remainder that exactly fills a page is not split again",
+      blocks: [text("a", lines(20))],
+      height: 100,
+      breaks: [at("a", 10)],
+    },
+  ];
+  for (const c of cases) {
+    it(c.name, () => {
+      expect(paginate(c.blocks, c.height, {})).toEqual(c.breaks);
+    });
+  }
+});
+
 describe("paginate footnotes", () => {
   const cases: { name: string; blocks: Measured[]; height: number; notes: Record<string, number>; breaks: PageBreak[] }[] = [
     {
