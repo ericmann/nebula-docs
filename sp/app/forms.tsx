@@ -21,7 +21,7 @@ import {
 import { createFolder, moveFolder, renameFolder, trashFolder } from "../actions/folders";
 import { shareFolderRemove, shareFolderSet, shareRemoveGrant, shareSetGrant } from "../actions/grants";
 import { approveMember, deactivateMember, reactivateMember, setMemberRole, startViewAs } from "../actions/members";
-import { saveDefaultAccess, saveJoinCode } from "../actions/org";
+import { saveDefaultAccess } from "../actions/org";
 import { copyVersion, nameVersion, restoreVersion } from "../actions/snapshots";
 import { AddFields, type AccessItem, type AccessKind, type PersonChoice } from "../components/accessTable";
 import type { OwnerChoice, RecoveryItem } from "../components/counts";
@@ -266,26 +266,6 @@ export function peopleActionForms(people: PeopleRow[]): JSX.Element[] {
   const out: JSX.Element[] = [];
   for (const p of people) out.push(peopleAction(p));
   return out;
-}
-
-// The organization settings: the join code.
-export function joinCodeForm(joinCode: string, codeError: string): JSX.Element {
-  return (
-    <form action={saveJoinCode} className="stack narrow-form">
-      <label>
-        Join code ({String(config.join.codeMinLength)} characters or more)
-        <input id="joinCode" name="joinCode" type="text" required aria-describedby={codeError ? "joinCode-error" : undefined} aria-invalid={codeError ? "true" : undefined} defaultValue={joinCode} minLength={config.join.codeMinLength} maxLength={config.limits.titleMax} />
-      </label>
-      {codeError ? (
-        <p role="alert" id="joinCode-error">
-          {codeError}
-        </p>
-      ) : null}
-      <div>
-        <button type="submit">Save join code</button>
-      </div>
-    </form>
-  );
 }
 
 // The organization settings: the access new documents start with.

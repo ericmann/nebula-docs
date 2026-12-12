@@ -5,7 +5,7 @@ import { loadDemo } from "../../actions/demo";
 import { optionalActor } from "../../platform/actor";
 import * as demo from "../../data/demo";
 import { DemoSection } from "../../components/demoSection";
-import { saveDefaultAccess, saveJoinCode } from "../../actions/org";
+import { saveDefaultAccess } from "../../actions/org";
 import { AdminPage } from "../../components/adminPage";
 import { adminRestoreDocument, adminTransferDocument } from "../../actions/documents";
 import { nowMs } from "../../platform/clock";
@@ -17,7 +17,6 @@ import { isGuest } from "../../lib/policy";
 import { Counts, Recovery, type OwnerChoice } from "../../components/counts";
 import {
   defaultAccessForm,
-  joinCodeForm,
   loadDemoForm,
   peopleActionForms,
   peopleRoleForms,
@@ -49,7 +48,6 @@ export default async function Admin(props: PageProps) {
   const role = useFormState(setMemberRole);
   const deactivate = useFormState(deactivateMember);
   const reactivate = useFormState(reactivateMember);
-  const code = useFormState(saveJoinCode);
   const level = useFormState(saveDefaultAccess);
   const viewAs = useFormState(startViewAs);
   const loaded = useFormState(loadDemo);
@@ -116,7 +114,6 @@ export default async function Admin(props: PageProps) {
       peopleError={peopleError}
       roleForms={peopleRoleForms(d.people)}
       actionForms={peopleActionForms(d.people)}
-      joinCodeForm={joinCodeForm(d.joinCode, code.error ? errorText(code.error.message) : "")}
       accessForm={defaultAccessForm(d.defaultAccess, level.error ? errorText(level.error.message) : "")}
       extra={
         <div className="admin-extra">

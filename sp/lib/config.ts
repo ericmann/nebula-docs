@@ -57,9 +57,6 @@ export const config = {
     document: ["Source Serif 4", "Geist", "Geist Mono"],
     sizesPt: [9, 10, 11, 12, 14, 18, 26],
   },
-  join: {
-    codeMinLength: 16,
-  },
   rate: {
     write: "30/min",
     save: "30/min",

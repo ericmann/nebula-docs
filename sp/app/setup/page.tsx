@@ -13,8 +13,6 @@ const MESSAGES: Record<string, string> = {
   org_too_long: "The organization's name is too long.",
   name_empty: "Enter your name as others will see it.",
   name_too_long: "Your name is too long.",
-  code_too_short: "The join code is too short.",
-  code_too_long: "The join code is too long.",
   already_set_up: "The organization is already set up.",
 };
 
@@ -34,7 +32,7 @@ export default async function Setup(props: PageProps) {
     return (
       <div className="narrow">
         <h1 className="page-title">Nebula Docs is ready</h1>
-        <p>You are the first admin. Share the join code with the people you want to invite.</p>
+        <p>You are the first admin. Anyone who signs in to this Space can now join.</p>
         <p>
           <a href="/home/" className="button primary">
             Go to your documents
@@ -52,7 +50,7 @@ export default async function Setup(props: PageProps) {
   return (
     <div className="narrow">
       <h1 className="page-title">Set up Nebula Docs</h1>
-      <p>Name the organization and choose a join code. You become its first admin.</p>
+      <p>Name the organization. You become its first admin, and anyone who signs in after you can join.</p>
       <form action={setupOrg} className="stack">
         <label>
           Organization name
@@ -61,11 +59,6 @@ export default async function Setup(props: PageProps) {
         <label>
           Your name
           <input id="displayName" name="displayName" type="text" required defaultValue={v.name} maxLength={config.limits.titleMax} />
-        </label>
-        <label>
-          Join code
-          <input id="joinCode" name="joinCode" type="text" required minLength={config.join.codeMinLength} maxLength={config.limits.titleMax} />
-          <span className="muted">At least {String(config.join.codeMinLength)} characters. People type it to ask to join.</span>
         </label>
         {errors.map((e) => (
           <p role="alert">{e}</p>

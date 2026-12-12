@@ -1,9 +1,9 @@
 import type { PageProps } from "spacepress/app";
 import { notFound, useFormState } from "spacepress/app";
 import { approveMember, deactivateMember, reactivateMember, setMemberRole } from "../../../../../actions/members";
-import { saveDefaultAccess, saveJoinCode } from "../../../../../actions/org";
+import { saveDefaultAccess } from "../../../../../actions/org";
 import { AdminPage } from "../../../../../components/adminPage";
-import { defaultAccessForm, joinCodeForm, peopleActionForms, peopleRoleForms } from "../../../../forms";
+import { defaultAccessForm, peopleActionForms, peopleRoleForms } from "../../../../forms";
 import { adminData, errorText } from "../../../load";
 
 export const access = "authenticated";
@@ -14,7 +14,6 @@ export default async function AdminPeoplePage(props: PageProps) {
   const role = useFormState(setMemberRole);
   const deactivate = useFormState(deactivateMember);
   const reactivate = useFormState(reactivateMember);
-  const code = useFormState(saveJoinCode);
   const level = useFormState(saveDefaultAccess);
   const n = Number(props.params.n);
   if (!Number.isInteger(n)) notFound();
@@ -37,7 +36,6 @@ export default async function AdminPeoplePage(props: PageProps) {
       peopleError={peopleError}
       roleForms={peopleRoleForms(d.people)}
       actionForms={peopleActionForms(d.people)}
-      joinCodeForm={joinCodeForm(d.joinCode, code.error ? errorText(code.error.message) : "")}
       accessForm={defaultAccessForm(d.defaultAccess, level.error ? errorText(level.error.message) : "")}
     />
   );

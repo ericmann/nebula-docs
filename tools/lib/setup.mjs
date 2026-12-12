@@ -21,7 +21,6 @@ export async function completeSetup(page) {
   await page.fill("#orgName", demo.org.name);
   const name = (await page.inputValue("#displayName")).trim();
   if (name.length === 0) await page.fill("#displayName", "Home Account");
-  await page.fill("#joinCode", demo.org.joinCode);
   await submit(page, "form:has(#orgName)");
   await page.screenshot({ path: join(STILLS, "setup-after.png"), fullPage: true });
   const ready = await page.locator("h1").first().textContent();

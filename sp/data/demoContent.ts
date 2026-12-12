@@ -15,7 +15,6 @@ export type DemoVersion = { rev: number; kind: string; label: string; authorKey:
 export type DemoContent = { key: string; headerText: string; blocks: string[]; footnotes: string | null; blockWords: number[]; footnoteWords: number; threads: DemoThread[]; versions: DemoVersion[] };
 
 export const DEMO_ORG_NAME: string = "Tidewater Supply Co.";
-export const DEMO_JOIN_CODE: string = "tidewater-docs-2027-q1";
 
 export const DEMO_PEOPLE: DemoPerson[] = [
   { key: "maya", displayName: "Maya Lindqvist", orgRole: "admin", status: "active" },

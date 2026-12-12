@@ -15,7 +15,6 @@ export type AdminData = {
   meId: number;
   page: number;
   pages: number;
-  joinCode: string;
   defaultAccess: Access;
 };
 
@@ -25,8 +24,6 @@ const MESSAGES: Record<string, string> = {
   bad_role: "Choose a role.",
   already_deactivated: "That person is already deactivated.",
   not_deactivated: "That person is not deactivated.",
-  too_short: "The join code is too short.",
-  too_long: "The join code is too long.",
   bad_access: "Choose a default access level.",
 };
 
@@ -55,11 +52,9 @@ export async function adminData(ctx: HasUser, page: number): Promise<AdminData |
   if (page > pages) return null;
   const o = await org.find();
   const rail = await railData(actor, nowMs());
-  let joinCode = "";
   let defaultAccess: Access = "none";
   if (o) {
-    joinCode = o.joinCode;
     defaultAccess = o.defaultGeneralAccess;
   }
-  return { rail: rail, people: listed.people, meId: actor.memberId, page: page, pages: pages, joinCode: joinCode, defaultAccess: defaultAccess };
+  return { rail: rail, people: listed.people, meId: actor.memberId, page: page, pages: pages, defaultAccess: defaultAccess };
 }
