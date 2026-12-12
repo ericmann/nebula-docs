@@ -12,6 +12,7 @@ export type DocRowItem = {
   starred: boolean;
   canEdit: boolean;
   canTrash: boolean;
+  canShare: boolean;
 };
 
 export type FolderChoice = { id: number; label: string };

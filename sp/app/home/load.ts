@@ -37,6 +37,7 @@ export async function rowItems(actor: Actor, rows: ListRow[], now: number): Prom
       starred: r.starred,
       canEdit: can(actor, "doc.edit", subject),
       canTrash: can(actor, "doc.trash", subject),
+      canShare: can(actor, "doc.share", subject),
     });
   }
   return out;
