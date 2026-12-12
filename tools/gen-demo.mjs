@@ -283,7 +283,6 @@ lines.push(
 );
 lines.push("");
 lines.push(`export const DEMO_ORG_NAME: string = ${lit(fixture.org.name)};`);
-lines.push(`export const DEMO_JOIN_CODE: string = ${lit(fixture.org.joinCode)};`);
 lines.push("");
 lines.push("export const DEMO_PEOPLE: DemoPerson[] = [");
 for (const p of fixture.people) {

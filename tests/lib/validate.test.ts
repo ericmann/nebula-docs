@@ -8,7 +8,6 @@ import {
   validateFolderName,
   validateFooterKind,
   validateHeaderText,
-  validateJoinCode,
   validatePaper,
   validateRev,
   validateTitle,
@@ -80,15 +79,6 @@ describe("validateDisplayName", () => {
   it("valid", () => expect(validateDisplayName("Maya Lindqvist", max)).toEqual([]));
   it("empty", () => expect(validateDisplayName(" ", max)).toEqual(["empty"]));
   it("too_long", () => expect(validateDisplayName("z".repeat(max + 1), max)).toEqual(["too_long"]));
-});
-
-describe("validateJoinCode", () => {
-  const min = config.join.codeMinLength;
-  const max = config.limits.titleMax;
-  it("valid", () => expect(validateJoinCode("k".repeat(min), min, max)).toEqual([]));
-  it("too_short", () => expect(validateJoinCode("k".repeat(min - 1), min, max)).toEqual(["too_short"]));
-  it("too_long", () => expect(validateJoinCode("k".repeat(max + 1), min, max)).toEqual(["too_long"]));
-  it("trims before measuring", () => expect(validateJoinCode(`  ${"k".repeat(min - 1)}  `, min, max)).toEqual(["too_short"]));
 });
 
 describe("validateComment", () => {

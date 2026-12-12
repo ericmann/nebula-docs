@@ -17,7 +17,7 @@ Done means all of the following:
 
 ## 2. Goals and non-goals
 
-- Goal: sign-in with Spacefast, first-run setup, joining by code with admin approval as a member or a guest, deactivation.
+- Goal: sign-in with Spacefast, first-run setup, open joining (a signed-in visitor confirms a display name and is an active member at once; no join code, no approval), deactivation.
 - Goal: a library with nested folders, recent, shared with me, starred, and trash with restore; a title filter.
 - Goal: a paged rich-text editor: paragraph styles (Title, Heading 1 to 4, Body, Quote, Code), bold, italic, underline, strikethrough, subscript, superscript, links, bulleted, numbered and check lists with nesting, tables, images, footnotes, hard page breaks, alignment, horizontal rules, undo and redo.
 - Goal: pages as the editing surface: paper size and orientation, four margins, a running header and footer with page numbers, a first-page rule, a ruler, zoom (percent, fit width, two pages) that never reflows text.
@@ -147,7 +147,6 @@ Config keys in `sp/lib/config.ts`:
 | `paging.debounceMs`, `paging.budgetMs` | 60, 150 | ⚠️ ASSUMPTION. Repaginate after a keystroke within the budget on a 50-page document |
 | `zoom.steps` | 50, 75, 90, 100, 125, 150, 200 | plus fit width and two pages |
 | `fonts.document` | `Source Serif 4`, `Geist`, `Geist Mono` | the only document fonts in this version |
-| `join.codeMinLength` | 16 | |
 | `rate.write`, `rate.save` | `"30/min"`, `"30/min"` | every mutation uses one of the two |
 | `notify.email.enabled` | `false` | no email path is built |
 
@@ -222,7 +221,7 @@ Film settings live in `video/film.config.json`:
 
 **`sp/lib/validate.ts`**, each returning `string[]` of error codes, empty meaning valid; text is trimmed before length checks.
 - `validateBody(body: string, maxBytes, schemaVersion)`. Codes: `too_large`, `not_ascii`, `bad_envelope`. The envelope check is textual: the body starts with `{"schemaVersion":<n>,"type":"doc",` and ends with `}`. The server never interprets node content.
-- `validateTitle`, `validateFolderName`, `validateDisplayName`, `validateJoinCode`, `validateComment`, `validateHeaderText`.
+- `validateTitle`, `validateFolderName`, `validateDisplayName`, `validateComment`, `validateHeaderText`.
 - `validateAnchor(a: { blockId: string; start: number; end: number; quote: string }, quoteMax)`. Codes: `bad_block`, `bad_range`, `quote_too_long`. `blockId` matches `^[a-z0-9]{8,32}$`.
 - `validateRev(baseRev: number)`.
 
@@ -258,7 +257,7 @@ Film settings live in `video/film.config.json`:
 
 ### 6.2 Data layer (`sp/data/`)
 
-Every function takes `actor: Actor` first (except `accounts.findByUserId`, `members.createPending`, `org.setup`, and the cron-only `maintenance.tick`), takes `nowMs: number` last when time is needed, throws `Forbidden` when `can(...)` is false and `NotFound` when the subject does not exist or is not readable, and returns plain objects. A reader without access gets `NotFound`, never `Forbidden`, on every read.
+Every function takes `actor: Actor` first (except `accounts.findByUserId`, `members.createJoined`, `org.setup`, and the cron-only `maintenance.tick`), takes `nowMs: number` last when time is needed, throws `Forbidden` when `can(...)` is false and `NotFound` when the subject does not exist or is not readable, and returns plain objects. A reader without access gets `NotFound`, never `Forbidden`, on every read.
 
 - **Loading facts.** `documents.factsFor(actor, id)` reads the document row, the actor's grant on it, and the actor's grants on its ancestor folders (via `ancestors`), and returns `DocFacts`. Every document function calls it once and passes the result to `can`.
 - **Saving.** `bodies.save(actor, id, body, baseRev, wordCount, anchors, nowMs): { rev: number }`. In order: `can(doc.edit)`; `validateBody`; `lockState` must be `mine` (a save without the lock is `Conflict` with code `no_lock`); `baseRev === documents.rev` or `Conflict` with code `stale`, carrying the head `rev` and the last editor's display name; write the chunks under a new `bodyKey`; if `snapshotReason` is not `none`, insert a snapshot row pointing at the old `bodyKey`, else delete the old chunks; update the `documents` row last (`bodyKey`, `rev + 1`, `sizeBytes`, `wordCount`, `lastEditedBy`, `updatedAt`, `lastSnapshotAt` when a snapshot was taken, `lockAt`); apply `anchors` (refreshed offsets) to the named threads of this document only.
@@ -269,7 +268,7 @@ Every function takes `actor: Actor` first (except `accounts.findByUserId`, `memb
 - **Threads.** `threads.create(actor, documentId, anchor, body, nowMs)`, `reply`, `editComment` (author only), `deleteComment` (author, or owner), `resolve`, `reopen`, `list`. Creating a thread never changes `documents.rev`. A deleted comment keeps its row with `deletedAt` set and renders as "Comment deleted"; a thread whose only comment is deleted is removed.
 - **Library.** `documents.create`, `rename`, `move`, `trash`, `restoreFromTrash`, `deleteForever`, `star`, `unstar`; `documents.listHome`, `listFolder`, `listShared` (readable documents the actor does not own), `listStarred`, `listTrash` (own only); `folders.create`, `rename`, `move`, `trash`.
 - **Images.** `images.put(actor, documentId, mime, bytes)`, `images.get(actor, imageId)`; access follows the document (`doc.edit` to put, `doc.read` to get).
-- **Admin.** `adminApprove(actor, memberId, orgRole)`, `adminSetRole`, `adminDeactivate`, `adminReactivate`, `adminSetJoinCode`, `adminSetDefaultAccess`, `adminListDocuments` (titles, owners, sizes, trash state; never a body), `adminCounts`. An organization always keeps at least one active admin.
+- **Admin.** `adminApprove(actor, memberId, orgRole)`, `adminSetRole`, `adminDeactivate`, `adminReactivate`, `adminSetDefaultAccess`, `adminListDocuments` (titles, owners, sizes, trash state; never a body), `adminCounts`. An organization always keeps at least one active admin.
 - **Maintenance.** `maintenance.tick(nowMs)`: purge trash past `trash.keepDays`, prune automatic snapshots with `pruneAuto`, clear locks past `lock.ttlMs`. Every one of these states is also treated correctly on read if the tick never runs.
 
 ### 6.3 Routes
@@ -278,8 +277,8 @@ Pages cannot read a query string, and links always carry the trailing slash (`do
 
 | Path | Access | Purpose |
 |---|---|---|
-| `/` | anyone | signed out: landing with a link to `/__spacefast/sign-in?return=/`. Signed in without a member: `/setup/` when no `org` row exists, else `/join/`. Pending: waiting page. Active: redirect to `/home/` |
-| `/setup/`, `/join/` | authenticated | first run; join code and display name |
+| `/` | anyone | signed out: landing (title bar, an introduction set as a page, a screenshot) with "Sign in with Spacefast" linking to `/__spacefast/sign-in?return=/`. Signed in without a member: `/setup/` when no `org` row exists, else `/join/`. Pending: waiting page. Active: redirect to `/home/` |
+| `/setup/`, `/join/` | authenticated | first run (organization name and display name); joining (display name only, active at once) |
 | `/home/`, `/home/page/[n]/` | active | recently opened thumbnails, then all readable documents the actor owns or has opened |
 | `/folder/[id]/` | `folder.read` | subfolders and documents |
 | `/shared/`, `/starred/`, `/trash/` | active | filtered lists |

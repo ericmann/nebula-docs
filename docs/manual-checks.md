@@ -10,7 +10,7 @@ What only a person can check, per phase. Every item is `NOT VERIFIED (human)` un
 ## Phase 1
 
 - Sign in as the first admin (the operator's account) and land on `/home/`. NOT VERIFIED (human)
-- A second real account opens `/`, joins at `/join/` with the join code, waits, is approved on `/admin/` as a guest, and then sees an empty library at `/home/`. This needs a second person. NOT VERIFIED (human)
+- A second real account opens `/`, joins at `/join/` by confirming a display name (joining is open: no join code, no approval), and then sees the library at `/home/`. This needs a second person. NOT VERIFIED (human)
 - The library shell matches `docs/mock/Main.dc.html` in structure (208 px rail with New document, Home, Shared with me, Starred, Trash, Folders, Notifications, Admin), and the document shell's 48 px title bar matches `docs/mock/Editor.dc.html`. NOT VERIFIED (human)
 - "View as" a demo member from `/admin/` shows the bar "Viewing as <name> (demo)", and "Return to your account" removes it. NOT VERIFIED (human)
 

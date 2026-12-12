@@ -1,8 +1,7 @@
 {
   "note": "Tidewater Supply Co. is fictional, as is every person and document here (docs/SPEC.md 6.7). Edited times are days before the load; 0 is today.",
   "org": {
-    "name": "Tidewater Supply Co.",
-    "joinCode": "tidewater-docs-2027-q1"
+    "name": "Tidewater Supply Co."
   },
   "people": [
     { "key": "maya", "displayName": "Maya Lindqvist", "orgRole": "admin", "status": "active", "part": "author and owner of the plan" },

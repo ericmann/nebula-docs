@@ -11,10 +11,9 @@ export type AdminPageProps = {
   pages: number;
   peopleError: string;
   extra?: JSX.Element;
-  // The bound forms, built by the page (sp/app/forms.tsx): per person, in the order of people, and the two settings.
+  // The bound forms, built by the page (sp/app/forms.tsx): per person, in the order of people, and the organization setting.
   roleForms: JSX.Element[];
   actionForms: JSX.Element[];
-  joinCodeForm: JSX.Element;
   accessForm: JSX.Element;
 };
 
@@ -24,7 +23,7 @@ export function AdminPage(props: AdminPageProps) {
       <div className="admin">
         {props.extra ? props.extra : null}
         <PeopleTable people={props.people} meId={props.meId} page={props.page} pages={props.pages} error={props.peopleError} roleForms={props.roleForms} actionForms={props.actionForms} />
-        <OrgSettings joinCodeForm={props.joinCodeForm} accessForm={props.accessForm} />
+        <OrgSettings accessForm={props.accessForm} />
       </div>
     </LibraryShell>
   );

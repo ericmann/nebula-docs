@@ -69,12 +69,11 @@ export function PeopleTable(props: { people: PeopleRow[]; meId: number; page: nu
   );
 }
 
-// The two bound forms (join code, default access), built by the page.
-export function OrgSettings(props: { joinCodeForm: JSX.Element; accessForm: JSX.Element }) {
+// The bound form (default access), built by the page.
+export function OrgSettings(props: { accessForm: JSX.Element }) {
   return (
     <section aria-label="Organization" className="section">
       <h2 className="section-title">Organization</h2>
-      {props.joinCodeForm}
       {props.accessForm}
     </section>
   );

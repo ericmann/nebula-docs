@@ -51,19 +51,6 @@ export const steps = [
     },
   },
   {
-    name: "save the join code unchanged",
-    run: async ({ page }) => {
-      await get(page, "/admin/");
-      const before = await page.inputValue("#joinCode");
-      await submit(page, "form:has(#joinCode)");
-      await get(page, "/admin/");
-      const after = await page.inputValue("#joinCode");
-      if (before !== after) throw new Error("join code changed");
-      if ((await page.locator("[role=alert]").count()) > 0) throw new Error(await page.locator("[role=alert]").first().textContent());
-      return "saved";
-    },
-  },
-  {
     name: "Load demo data twice, people count unchanged by the second",
     run: async ({ page }) => {
       await get(page, "/admin/");

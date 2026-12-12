@@ -61,14 +61,6 @@ export function validateComment(body: string, max: number): string[] {
   return requiredText(body, max);
 }
 
-export function validateJoinCode(code: string, minLength: number, max: number): string[] {
-  const codes: string[] = [];
-  const trimmed = code.trim();
-  if (trimmed.length < minLength) codes.push("too_short");
-  if (trimmed.length > max) codes.push("too_long");
-  return codes;
-}
-
 export function validateHeaderText(text: string, max: number): string[] {
   const codes: string[] = [];
   if (text.trim().length > max) codes.push("too_long");

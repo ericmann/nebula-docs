@@ -80,7 +80,7 @@ Nebula Docs was built from one specification, [`docs/SPEC.md`](docs/SPEC.md), by
 
 - Eight spikes answered the platform questions before the build started. Their notes are in [`docs/spikes/`](docs/spikes/README.md).
 - Every number the specification guessed at was measured, then kept or changed with a reason, in [`docs/tuning.md`](docs/tuning.md).
-- 621 unit tests cover the two pure cores, and 49 Playwright specs drive the editor in headless Chromium.
+- 617 unit tests cover the two pure cores, and 49 Playwright specs drive the editor in headless Chromium.
 - What a person still has to check by hand is listed, phase by phase, in [`docs/manual-checks.md`](docs/manual-checks.md).
 
 The archive of the whole flight, with its plan, progress log and summary, is in [`docs/flights/nebula-docs/`](docs/flights/nebula-docs/).
@@ -113,7 +113,7 @@ npm run space:status
 
 ### Then
 
-1. Open the Space and sign in. The first person to sign in names the organization and becomes its first admin. Everyone after that joins and waits for an admin to approve them.
+1. Open the Space and sign in. The first person to sign in names the organization and becomes its first admin. Everyone after that confirms the name others will see and is in.
 2. On `/admin/`, press "Load demo data" to meet Tidewater Supply Co. It is safe to press twice; the second run adds nothing.
 3. Set `CRON_KEY` as a secret variable of the Space. It protects the daily maintenance route. Never commit it.
 
