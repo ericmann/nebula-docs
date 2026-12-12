@@ -312,6 +312,61 @@ label {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The bar's Share disclosure (sp/components/topbar.tsx): a summary in words, then who can open the document. */
+.share-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.share-summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-menu details {
+  position: relative;
+}
+.share-menu summary {
+  list-style: none;
+}
+.share-menu summary::-webkit-details-marker {
+  display: none;
+}
+.share-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 110;
+  box-sizing: border-box;
+  width: 320px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--chrome);
+  box-shadow: 0 6px 20px rgba(22, 24, 29, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.share-people {
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.share-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.share-note {
+  margin: 0;
+}
 .document-body {
   flex: 1;
   min-height: 0;
@@ -781,6 +836,9 @@ details.inline {
   display: none;
 }
 @media screen and (max-width: 899px) {
+  .share-summary {
+    display: none;
+  }
   .library {
     flex-direction: column;
   }

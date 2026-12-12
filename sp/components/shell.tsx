@@ -51,6 +51,7 @@ export function DocumentShell(props: { bar: TopbarProps; children?: JSX.Element 
         backHref={props.bar.backHref}
         backLabel={props.bar.backLabel}
         saveSlot={props.bar.saveSlot}
+        sharing={props.bar.sharing}
       />
       <div className="document-body">{props.children}</div>
     </div>

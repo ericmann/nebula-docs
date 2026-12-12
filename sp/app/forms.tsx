@@ -38,6 +38,11 @@ export function docRowMore(d: DocRowItem, folders: FolderChoice[]): JSX.Element 
   const id = String(d.id);
   return (
     <div className="more-panel">
+      {d.canShare ? (
+        <a href={"/d/" + id + "/share/"} className="button" aria-label={"Share " + d.title}>
+          Share
+        </a>
+      ) : null}
       {d.canEdit ? (
         <form action={renameDocument} className="stack">
           <input type="hidden" name="documentId" value={id} />
